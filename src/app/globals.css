@@ -164,7 +164,7 @@
     text-decoration-line: underline;
     text-decoration-style: double;
     text-decoration-color: rgb(var(--brass));
-    text-decoration-thickness: 1px;
+    text-decoration-thickness: 3px;
     text-underline-offset: 0.28em;
     text-decoration-skip-ink: none;
   }

@@ -93,7 +93,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{t('dashboard.title')}</h1>
+        <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-[1.9rem]">{t('dashboard.title')}</h1>
         <MonthPicker month={month} basePath="/" locale={locale} labels={{ prev: t('common.previous'), next: t('common.next'), today: t('common.today') }} />
       </div>
 
@@ -115,28 +115,28 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {/* 1 — the four answers: how much I have, spent, saved and can still spend */}
       <section className="card mb-4 grid gap-6 lg:grid-cols-[1.3fr_2fr] lg:items-end">
-        <div>
+        <div className="pb-1">
           <div className="eyebrow">{t('dashboard.netWorth')}</div>
-          <div className="mt-1 text-[2.25rem] font-semibold leading-tight tracking-tight tabular-nums sm:text-display">{money(netWorth)}</div>
+          <div className="figure total mt-1 text-[2.4rem] font-semibold leading-tight tracking-tight sm:text-[2.9rem]">{money(netWorth)}</div>
           <div className="muted mt-1 text-xs">{t('dashboard.netWorthHint')}</div>
         </div>
-        <dl className="grid grid-cols-3 gap-3 border-t border-line pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-          <div>
+        <dl className="grid grid-cols-3 divide-x divide-line border-t border-line pt-4 lg:border-l lg:border-t-0 lg:pl-0 lg:pt-0">
+          <div className="px-3 first:pl-0 lg:first:pl-6">
             <dt className="eyebrow">{t('dashboard.spentMonth')}</dt>
-            <dd className="mt-1 text-lg font-semibold tabular-nums sm:text-xl">{money(spent)}</dd>
+            <dd className="mt-1 text-lg figure font-semibold sm:text-[1.4rem]">{money(spent)}</dd>
             {s.mealCardSpent > 0 && <dd className="muted mt-0.5 text-xs">{t('dashboard.ofWhichMeal', { amount: money(s.mealCardSpent) })}</dd>}
           </div>
-          <div>
+          <div className="px-3 first:pl-0 lg:first:pl-6">
             <dt className="eyebrow">{t('dashboard.savedMonth')}</dt>
-            <dd className="mt-1 text-lg font-semibold tabular-nums text-positive sm:text-xl">{money(saved)}</dd>
+            <dd className="mt-1 text-lg figure font-semibold text-positive sm:text-[1.4rem]">{money(saved)}</dd>
             {s.savingsTotal > 0 && <dd className="muted mt-0.5 text-xs">{t('dashboard.ofPlanned', { amount: money(s.savingsTotal) })}</dd>}
           </div>
-          <div>
+          <div className="px-3 first:pl-0 lg:first:pl-6">
             <dt className="eyebrow">
               {t('dashboard.canSpend')}
               <Hint text={t('dashboard.canSpendHint')} />
             </dt>
-            <dd className={`mt-1 text-lg font-semibold tabular-nums sm:text-xl ${hasIncome && s.realAvailable < 0 ? 'text-negative' : ''}`}>{hasIncome ? money(s.realAvailable) : '—'}</dd>
+            <dd className={`mt-1 text-lg figure font-semibold sm:text-[1.4rem] ${hasIncome && s.realAvailable < 0 ? 'text-negative' : ''}`}>{hasIncome ? money(s.realAvailable) : '—'}</dd>
             {!hasIncome && !setupMode && (
               <dd className="mt-0.5 text-xs">
                 <Link href={`/budget?m=${month}#income`} className="link !text-xs">

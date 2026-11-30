@@ -147,18 +147,19 @@ export function AccountsPanel({ rows, recentTransfers, today, wide = false }: { 
             <li key={row.id} className="py-1">
               <div className="flex items-center gap-2">
                 <Link href={`/transactions?account=${row.id}`} className="-ml-2 flex min-w-0 flex-1 items-center gap-3 rounded-control px-2 py-2 transition hover:bg-raised/60">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold" style={{ background: `${meta.color}1f`, color: meta.color }} aria-hidden>
-                    {accountName(row.id, t).charAt(0)}
-                  </span>
+                  <span aria-hidden className="w-1 self-stretch rounded-full" style={{ background: meta.color }} />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium leading-snug">{accountName(row.id, t)}</span>
-                    <span className="muted block truncate text-xs">{t(`accounts.purpose.${row.id}`)}</span>
-                  </span>
-                  <span className="shrink-0 text-right">
-                    <span className={`block text-sm font-semibold tabular-nums ${row.balance < 0 ? 'text-negative' : ''}`}>
-                      {row.balanceText || <span className="muted font-normal">{t('accounts.noCheckIn')}</span>}
+                    <span className="flex items-baseline gap-2">
+                      <span className="text-sm font-medium leading-snug">{accountName(row.id, t)}</span>
+                      <span aria-hidden className="mb-1 min-w-4 flex-1 border-b border-dotted border-line" />
+                      <span className={`figure shrink-0 text-[0.95rem] font-semibold ${row.balance < 0 ? 'text-negative' : ''}`}>
+                        {row.balanceText || <span className="muted font-sans text-sm font-normal">{t('accounts.noCheckIn')}</span>}
+                      </span>
                     </span>
-                    {row.extraText && <span className={`block text-xs tabular-nums ${toneClass[row.extraTone ?? 'muted']}`}>{row.extraText}</span>}
+                    <span className="mt-0.5 flex items-baseline justify-between gap-3 text-xs">
+                      <span className="muted truncate">{t(`accounts.purpose.${row.id}`)}</span>
+                      {row.extraText && <span className={`shrink-0 tabular-nums ${toneClass[row.extraTone ?? 'muted']}`}>{row.extraText}</span>}
+                    </span>
                   </span>
                 </Link>
                 <button
@@ -174,7 +175,7 @@ export function AccountsPanel({ rows, recentTransfers, today, wide = false }: { 
               </div>
 
               {isEditing && (
-                <div className="mb-2 ml-12 rounded-control border border-line bg-raised/50 p-3">
+                <div className="mb-2 ml-4 rounded-control border border-line bg-raised/50 p-3">
                   {row.apiSynced ? (
                     <p className="muted text-xs">
                       {t('dashboard.apiSyncedHint')}{' '}

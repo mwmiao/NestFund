@@ -59,7 +59,7 @@ export function Stat({ label, value, hint, tone = 'default', boxed = true }: { l
   return (
     <div className={boxed ? 'card' : ''}>
       <div className="eyebrow">{label}</div>
-      <div className={`mt-1 text-xl font-semibold tabular-nums tracking-tight sm:text-2xl ${toneText[tone]}`}>{value}</div>
+      <div className={`mt-1 text-xl figure font-semibold tracking-tight sm:text-2xl ${toneText[tone]}`}>{value}</div>
       {hint && <div className="muted mt-1 text-xs">{hint}</div>}
     </div>
   );
@@ -94,7 +94,7 @@ export function ProgressBar({
   const resolved = tone === 'auto' ? budgetTone(ratio) : tone;
   return (
     <div
-      className={`w-full overflow-hidden rounded-full bg-raised ${size === 'sm' ? 'h-1.5' : 'h-2'}`}
+      className={`w-full overflow-hidden rounded-sm bg-raised ring-1 ring-inset ring-line/70 ${size === 'sm' ? 'h-1.5' : 'h-2'}`}
       role="progressbar"
       aria-label={label}
       aria-valuenow={Math.round(pct)} aria-valuetext={`${Math.round(ratio * 100)} %`}
@@ -102,7 +102,7 @@ export function ProgressBar({
       aria-valuemax={100}
     >
       <div
-        className={`h-full rounded-full transition-[width] duration-500 ${resolved ? barFill[resolved] : ''}`}
+        className={`h-full rounded-sm transition-[width] duration-500 ${resolved ? barFill[resolved] : ''}`}
         style={{ width: `${pct}%`, background: resolved ? undefined : (color ?? 'rgb(var(--bar-positive))') }}
       />
     </div>

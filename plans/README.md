@@ -36,12 +36,10 @@ and update your row when done.
 | [026](026-repeat-a-recent-purchase-in-one-tap.md) | Repeat a recent purchase in one tap, and autocomplete the description | P2 | M | LOW–MED | 022–025 (same files) | DONE |
 | [027](027-validated-money-fields-everywhere.md) | Every money field rejects a mistyped amount instead of saving 0 | P2 | S–M | LOW | — | DONE |
 | [028](028-consistent-save-feedback.md) | One consistent "saved" / "deleted" confirmation (toast + button tick) | P3 | M | MED | 024, 027; run last | DONE |
-
 | [029](029-ledger-design-foundation.md) | "Private ledger" design foundation: paper/ink/brass palette, serif face, small-caps labels, double-rule utilities | P1 | M | LOW | — | DONE (reviewed: typecheck + 500 tests pass, contrast tests pass, scope clean; on branch `advisor/029-032-ledger-design` in worktree `.claude/worktrees/agent-a907d44a19915682e`, not merged; `.total` thickness raised 1px to 3px in review) |
 | [030](030-ledger-brand-mark-and-navigation.md) | New logo (brass coin in a nest), serif wordmark, ledger-styled sidebar / top bar / bottom bar | P1 | M | LOW | 029 | DONE (reviewed: scope clean, tests pass; icons regenerated; logo may read like a smiley at 512px, subjective; same branch, not merged) |
 | [031](031-dashboard-balance-statement.md) | Dashboard as a balance statement: serif figures, double-rule total, dotted-leader account rows, flat progress bars | P1 | M | LOW | 029 | DONE (reviewed: scope clean, tests pass; Trading 212 gain line and goal/budget bars not visually checked; same branch, not merged) |
 | [032](032-statement-transactions-and-pigment-palette.md) | Statement-style transaction rows and a muted "ink pigment" palette (accounts, categories, goals, charts) with a contrast test | P2 | M | LOW–MED | 029 | DONE (reviewed: scope clean, palette test failed before and passes after; transfer row and compact dashboard list not visually checked; same branch, not merged) |
-
 | [034](034-monogram-logo.md) | Replace the coin-in-a-nest logo (read as a smiley) with a serif N over a brass double rule | P2 | S | LOW | 030 | DONE (reviewed: 512 icon inspected, typecheck + 500 tests pass, scope clean; merged to main as 244ef10) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)

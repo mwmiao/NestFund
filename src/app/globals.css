@@ -5,38 +5,37 @@
 /* ---------------------------------------------------------------- design tokens */
 @layer base {
   :root {
-    --canvas: 246 246 247;
-    --surface: 255 255 255;
-    --raised: 241 241 243;
-    --line: 228 228 231;
-    --ink: 24 24 27;
-    --subtle: 101 101 110;
-    /* semantic: calm, not alarmist */
-    /* AA contrast on white (≥ 4.5:1) */
-    --positive: 4 120 87;
-    --caution: 180 83 9;
-    --negative: 190 18 60;
-    --info: 3 105 161;
-    /* progress-bar fills: lighter than text colours so bars stay calm */
-    --bar-positive: 16 185 129;
-    --bar-caution: 245 158 11;
-    --bar-negative: 244 114 133;
+    --canvas: 244 239 228; /* ledger paper */
+    --surface: 251 248 241; /* cards: lighter page of the same paper */
+    --raised: 238 232 218;
+    --line: 214 206 188; /* ruled-line tan */
+    --ink: 27 38 33; /* green-black ink */
+    --subtle: 92 98 90;
+    --brass: 138 100 24; /* accents: rules, markers, the coin in the logo */
+    --positive: 27 110 72;
+    --caution: 146 88 8;
+    --negative: 160 32 40; /* red ink */
+    --info: 30 92 138; /* blue ink */
+    --bar-positive: 58 138 98;
+    --bar-caution: 201 150 48;
+    --bar-negative: 196 84 80;
     color-scheme: light;
   }
   .dark {
-    --canvas: 11 11 13;
-    --surface: 21 21 24;
-    --raised: 31 31 35;
-    --line: 42 42 48;
-    --ink: 240 240 242;
-    --subtle: 157 157 168;
-    --positive: 52 211 153;
-    --caution: 251 191 36;
-    --negative: 251 113 133;
-    --info: 56 189 248;
-    --bar-positive: 52 211 153;
-    --bar-caution: 251 191 36;
-    --bar-negative: 251 113 133;
+    --canvas: 12 20 17; /* deep ink-green, not neutral black */
+    --surface: 18 29 25;
+    --raised: 27 41 35;
+    --line: 42 60 52;
+    --ink: 236 232 219; /* cream */
+    --subtle: 148 162 152;
+    --brass: 214 172 78;
+    --positive: 110 205 160;
+    --caution: 226 180 84;
+    --negative: 240 126 116;
+    --info: 124 178 222;
+    --bar-positive: 111 191 148;
+    --bar-caution: 226 180 84;
+    --bar-negative: 232 120 110;
     color-scheme: dark;
   }
 
@@ -136,12 +135,12 @@
   .table-row {
     @apply border-b border-line/70 last:border-0;
   }
-  /* Section heading inside cards and pages: sentence case, calm. */
+  /* Section heading inside cards and pages: serif, ledger style. */
   .section-title {
-    @apply text-[0.95rem] font-semibold text-ink;
+    @apply font-serif text-[1.05rem] font-semibold tracking-tight text-ink;
   }
   .eyebrow {
-    @apply text-xs font-medium text-subtle;
+    @apply text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-subtle;
   }
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-subtle transition hover:text-ink;
@@ -154,5 +153,23 @@
   }
   .skeleton {
     @apply animate-pulse rounded-control bg-raised;
+  }
+  /* Figures printed like a statement: serif, lining and tabular numerals. */
+  .figure {
+    @apply font-serif tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  /* The accountant's total: a double rule in brass under the figure. */
+  .total {
+    text-decoration-line: underline;
+    text-decoration-style: double;
+    text-decoration-color: rgb(var(--brass));
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+    text-decoration-skip-ink: none;
+  }
+  /* A short brass rule under a page title. */
+  .title-rule {
+    @apply mt-3 h-px w-14 bg-brass/70;
   }
 }

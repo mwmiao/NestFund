@@ -5,8 +5,9 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{title}</h1>
+        <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-[1.9rem]">{title}</h1>
         {subtitle && <div className="muted mt-1 text-sm">{subtitle}</div>}
+        <div className="title-rule" aria-hidden />
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

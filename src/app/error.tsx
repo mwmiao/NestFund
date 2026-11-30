@@ -15,7 +15,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   }, [error]);
   return (
     <div role="alert" className="mx-auto max-w-md py-20 text-center">
-      <h1 className="text-xl font-semibold">{t('error.title')}</h1>
+      <h1 className="font-serif text-xl font-semibold">{t('error.title')}</h1>
       <p className="muted mt-2 text-sm">{t('error.hint')}</p>
       {error.digest && <p className="muted mt-2 text-xs">{t('error.reference', { id: error.digest })}</p>}
       <div className="mt-6 flex justify-center gap-2">

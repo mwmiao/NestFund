@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Wordmark } from './Wordmark';
 import { usePathname } from 'next/navigation';
 import { useI18n } from '@/i18n/client';
 import { Icon } from './Icon';
@@ -22,21 +23,18 @@ export function Sidebar({ theme }: { theme: 'dark' | 'light' }) {
         href={item.href}
         aria-current={active ? 'page' : undefined}
         className={`flex items-center gap-3 rounded-control px-3 py-2 text-sm transition ${
-          active ? 'bg-raised font-medium text-ink' : 'text-subtle hover:bg-raised/60 hover:text-ink'
+          active ? 'bg-raised font-medium text-ink shadow-[inset_2px_0_0_rgb(var(--brass))]' : 'text-subtle hover:bg-raised/60 hover:text-ink'
         }`}
       >
-        <Icon d={item.icon} className={`h-[18px] w-[18px] ${active ? 'text-brand-500' : ''}`} />
+        <Icon d={item.icon} className={`h-[18px] w-[18px] ${active ? 'text-brand-600 dark:text-brand-400' : ''}`} />
         {t(item.key)}
       </Link>
     );
   };
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-surface/60 px-3 py-5 backdrop-blur lg:flex">
-      <Link href="/" className="mb-6 flex items-center gap-2.5 px-3 text-[15px] font-semibold">
-        <img src="/icon.svg" alt="" className="h-7 w-7" />
-        NestFund
-      </Link>
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r-[3px] border-double border-line bg-surface px-3 py-5 lg:flex">
+      <Wordmark className="mb-5 px-3" />
       <Link href="/transactions/new" className="btn-primary mb-5 w-full">
         <Icon d={NAV_ICONS.plus} className="h-4 w-4" />
         {t('common.quickAdd')}

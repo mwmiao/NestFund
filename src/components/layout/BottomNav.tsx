@@ -58,17 +58,17 @@ export function BottomNav() {
         <Link
           href="/transactions/new"
           aria-label={t('common.quickAdd')}
-          className="fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-pop transition active:scale-95 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:hidden"
+          className="fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-pop ring-2 ring-brass/70 ring-offset-2 ring-offset-canvas transition active:scale-95 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:hidden"
         >
           <Icon d={NAV_ICONS.plus} className="h-7 w-7" />
         </Link>
       )}
-      <nav aria-label={t('nav.main')} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <nav aria-label={t('nav.main')} className="fixed inset-x-0 bottom-0 z-40 border-t-[3px] border-double border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-xl">
           {PRIMARY_NAV.map((i) => {
             const active = isActive(pathname, i.href);
             return (
-              <Link key={i.href} href={i.href} aria-current={active ? 'page' : undefined} className={`${TAB} ${active ? 'text-brand-500' : 'text-subtle'}`}>
+              <Link key={i.href} href={i.href} aria-current={active ? 'page' : undefined} className={`${TAB} ${active ? 'text-brand-700 dark:text-brand-400' : 'text-subtle'}`}>
                 <Icon d={i.icon} className="h-[22px] w-[22px] shrink-0" />
                 <span className="max-w-full truncate">{t(i.key)}</span>
               </Link>
@@ -83,7 +83,7 @@ export function BottomNav() {
               setOpen(true);
               sheet.current?.showModal();
             }}
-            className={`${TAB} ${open || isMoreActive(pathname) ? 'text-brand-500' : 'text-subtle'}`}
+            className={`${TAB} ${open || isMoreActive(pathname) ? 'text-brand-700 dark:text-brand-400' : 'text-subtle'}`}
           >
             <Icon d={NAV_ICONS.more} className="h-[22px] w-[22px] shrink-0" />
             <span className="max-w-full truncate">{t('nav.more')}</span>

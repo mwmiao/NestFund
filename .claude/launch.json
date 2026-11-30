@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 7777
+    },
+    {
+      "name": "nestfund-throwaway",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set DATA_DIR=%TEMP%\\nf-throwaway&& npx next dev -p 7788"],
+      "port": 7788
     }
   ]
 }

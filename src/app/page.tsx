@@ -117,8 +117,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <section className="card mb-4 grid gap-6 lg:grid-cols-[1.3fr_2fr] lg:items-end">
         <div className="pb-1">
           <div className="eyebrow">{t('dashboard.netWorth')}</div>
-          <div className="figure total mt-1 text-[2.4rem] font-semibold leading-tight tracking-tight sm:text-[2.9rem]">{money(netWorth)}</div>
-          <div className="muted mt-1 text-xs">{t('dashboard.netWorthHint')}</div>
+          <div className="figure mt-1 text-[2.4rem] font-semibold leading-tight tracking-tight sm:text-[2.9rem]"><span className="total">{money(netWorth)}</span></div>
+          <div className="muted mt-2 text-xs">{t('dashboard.netWorthHint')}</div>
         </div>
         <dl className="grid grid-cols-3 divide-x divide-line border-t border-line pt-4 lg:border-l lg:border-t-0 lg:pl-0 lg:pt-0">
           <div className="px-3 first:pl-0 lg:first:pl-6">

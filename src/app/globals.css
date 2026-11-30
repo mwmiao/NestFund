@@ -159,14 +159,11 @@
     @apply font-serif tabular-nums;
     font-variant-numeric: lining-nums tabular-nums;
   }
-  /* The accountant's total: a double rule in brass under the figure. */
+  /* The accountant's total: a double border rule in brass under the figure. */
   .total {
-    text-decoration-line: underline;
-    text-decoration-style: double;
-    text-decoration-color: rgb(var(--brass));
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.28em;
-    text-decoration-skip-ink: none;
+    display: inline-block;
+    border-bottom: 3px double rgb(var(--brass));
+    padding-bottom: 0.08em;
   }
   /* A short brass rule under a page title. */
   .title-rule {

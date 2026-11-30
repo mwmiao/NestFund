@@ -50,9 +50,9 @@ export async function TransactionList({
         const daySpent = list.filter((x) => isSpending(x.type)).reduce((s, x) => s + x.amount, 0);
         return (
           <section key={date}>
-            <div className="mb-1 flex items-center justify-between px-0.5 text-xs font-medium text-subtle">
+            <div className="mb-1.5 flex items-center justify-between border-b border-line px-0.5 pb-1 text-xs font-medium text-subtle">
               <h3 className="first-letter:uppercase">{dayLabel(date, locale, t)}</h3>
-              {!compact && daySpent > 0 && <span className="tabular-nums">−{formatMoney(daySpent, locale)}</span>}
+              {!compact && daySpent > 0 && <span className="figure">−{formatMoney(daySpent, locale)}</span>}
             </div>
             <ul className="divide-y divide-line/70">
               {list.map((tx) => {
@@ -63,13 +63,7 @@ export async function TransactionList({
                 return (
                   <li key={tx.id}>
                     <Link href={txEditHref(tx.id, from)} className="-mx-2 flex items-center gap-3 rounded-control px-2 py-2.5 transition hover:bg-raised/60">
-                      <span
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold"
-                        style={{ background: `${color}1f`, color }}
-                        aria-hidden
-                      >
-                        {transfer ? '⇄' : categoryName(cat, t).slice(0, 2)}
-                      </span>
+                      <span aria-hidden className="w-1 self-stretch rounded-full" style={{ background: transfer ? 'rgb(var(--subtle))' : color }} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 text-sm font-medium">
                           <span className="truncate">{tx.description}</span>
@@ -98,7 +92,7 @@ export async function TransactionList({
                           )}
                         </div>
                       </div>
-                      <span className={`shrink-0 text-sm font-semibold tabular-nums ${income ? 'text-positive' : transfer ? 'text-subtle' : ''}`}>
+                      <span className={`figure shrink-0 text-[0.95rem] font-semibold ${income ? 'text-positive' : transfer ? 'text-subtle' : ''}`}>
                         {income ? '+' : transfer ? '' : '−'}
                         {formatMoney(tx.amount, locale)}
                       </span>

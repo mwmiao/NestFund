@@ -94,8 +94,8 @@ export async function HistoryView() {
               label={t('history.savingsEvolution')}
               stacked
               series={[
-                { key: 'etf', name: t('budget.kinds.etf'), color: '#10b981' },
-                { key: 'savings', name: t('budget.kinds.savings'), color: '#0ea5e9' },
+                { key: 'etf', name: t('budget.kinds.etf'), color: '#3a8a62' },
+                { key: 'savings', name: t('budget.kinds.savings'), color: '#4482a7' },
               ]}
             />
           ) : (
@@ -103,7 +103,7 @@ export async function HistoryView() {
           )}
         </Card>
         <Card title={t('history.cumulativeSavings')}>
-          {savingsChart.length >= 2 ? <LinesChart data={savingsChart} xKey="label" label={t('history.cumulativeSavings')} series={[{ key: 'cumulative', name: t('history.cumulativeSavings'), color: '#10b981' }]} /> : emptyMonths}
+          {savingsChart.length >= 2 ? <LinesChart data={savingsChart} xKey="label" label={t('history.cumulativeSavings')} series={[{ key: 'cumulative', name: t('history.cumulativeSavings'), color: '#3a8a62' }]} /> : emptyMonths}
         </Card>
         <Card title={t('history.etfEvolution')}>
           {etfChart.length >= 2 ? (
@@ -112,8 +112,8 @@ export async function HistoryView() {
               xKey="label"
               label={t('history.etfEvolution')}
               series={[
-                { key: 'value', name: t('portfolio.value'), color: '#10b981' },
-                { key: 'invested', name: t('portfolio.invested'), color: '#6366f1' },
+                { key: 'value', name: t('portfolio.value'), color: '#3a8a62' },
+                { key: 'invested', name: t('portfolio.invested'), color: '#6077be' },
               ]}
             />
           ) : (
@@ -121,7 +121,7 @@ export async function HistoryView() {
           )}
         </Card>
         <Card title={t('history.houseEvolution')}>
-          {cashChart.length >= 2 ? <LinesChart data={cashChart} xKey="label" label={t('history.houseEvolution')} series={[{ key: 'value', name: 'Trade Republic', color: '#a855f7' }]} /> : emptyBalances}
+          {cashChart.length >= 2 ? <LinesChart data={cashChart} xKey="label" label={t('history.houseEvolution')} series={[{ key: 'value', name: 'Trade Republic', color: '#9467c1' }]} /> : emptyBalances}
         </Card>
         <Card title={t('history.spendingByCategory')} className="lg:col-span-2">
           {byMonth.size >= 1 ? <BarsChart data={[...byMonth.values()]} xKey="label" label={t('history.spendingByCategory')} stacked series={spendSeries} height={300} /> : emptyMonths}

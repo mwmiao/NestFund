@@ -27,13 +27,13 @@ export interface AccountMeta {
 }
 
 export const ACCOUNTS: Record<AccountId, AccountMeta> = {
-  ctt: { id: 'ctt', name: 'Banco CTT', role: 'salary', color: '#e11d48', primary: true },
-  revolut: { id: 'revolut', name: 'Revolut', role: 'leisure', color: '#3b82f6', primary: true },
-  trading212: { id: 'trading212', name: 'Trading 212', role: 'etf', color: '#06b6d4', primary: true },
-  traderepublic: { id: 'traderepublic', name: 'Trade Republic', role: 'savings', color: '#a855f7', primary: true },
-  meal_card: { id: 'meal_card', name: 'Cartão de refeição', role: 'meal', color: '#f59e0b', primary: true },
-  cash: { id: 'cash', name: 'Dinheiro', role: 'cash', color: '#84cc16', primary: false },
-  other: { id: 'other', name: 'Outro', role: 'other', color: '#71717a', primary: false },
+  ctt: { id: 'ctt', name: 'Banco CTT', role: 'salary', color: '#bc5c5c', primary: true },
+  revolut: { id: 'revolut', name: 'Revolut', role: 'leisure', color: '#4482a7', primary: true },
+  trading212: { id: 'trading212', name: 'Trading 212', role: 'etf', color: '#378686', primary: true },
+  traderepublic: { id: 'traderepublic', name: 'Trade Republic', role: 'savings', color: '#9467c1', primary: true },
+  meal_card: { id: 'meal_card', name: 'Cartão de refeição', role: 'meal', color: '#8d783a', primary: true },
+  cash: { id: 'cash', name: 'Dinheiro', role: 'cash', color: '#5e8637', primary: false },
+  other: { id: 'other', name: 'Outro', role: 'other', color: '#7d8279', primary: false },
 };
 
 /** Accounts whose money is a contribution (investment / long-term savings), never spending money. */

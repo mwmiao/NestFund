@@ -413,8 +413,8 @@ export async function setupGoalsAction(fd: FormData) {
   const existing = repo.listGoals();
   const { t } = await getI18n();
   const goals = [
-    { kind: 'emergency' as const, name: t('goals.kinds.emergency'), color: '#0ea5e9', prefix: 'emergency' },
-    { kind: 'house' as const, name: t('goals.kinds.house'), color: '#a855f7', prefix: 'house' },
+    { kind: 'emergency' as const, name: t('goals.kinds.emergency'), color: '#4482a7', prefix: 'emergency' },
+    { kind: 'house' as const, name: t('goals.kinds.house'), color: '#9467c1', prefix: 'house' },
   ];
   for (const g of goals) {
     const target = optNum(fd, `${g.prefix}Target`);

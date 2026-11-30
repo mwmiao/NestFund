@@ -68,7 +68,7 @@ export function GoalForm({ goal, manualCurrent }: { goal?: Goal; manualCurrent?:
         <input type="month" name="targetDate" defaultValue={goal?.targetDate ?? ''} className="input" />
       </Field>
       <Field label={t('common.color')}>
-        <input type="color" name="color" defaultValue={goal?.color ?? '#10b981'} className="h-[2.75rem] w-16 cursor-pointer rounded-control border border-line bg-transparent p-1" />
+        <input type="color" name="color" defaultValue={goal?.color ?? '#3a8a62'} className="h-[2.75rem] w-16 cursor-pointer rounded-control border border-line bg-transparent p-1" />
       </Field>
 
       <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-3 sm:col-span-2">

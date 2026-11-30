@@ -25,8 +25,8 @@ export function EtfSimulator({ defaults }: { defaults: { monthlyContribution: nu
   const yearly = useMemo(() => points.filter((p) => p.month % 12 === 0).map((p) => ({ label: `${p.month / 12}`, contributed: p.contributed, value: p.value })), [points]);
   const series = useMemo(
     () => [
-      { key: 'contributed', name: t('sim.contributed'), color: '#6366f1' },
-      { key: 'value', name: t('sim.projectedValue'), color: '#10b981' },
+      { key: 'contributed', name: t('sim.contributed'), color: '#6077be' },
+      { key: 'value', name: t('sim.projectedValue'), color: '#3a8a62' },
     ],
     [t],
   );

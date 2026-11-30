@@ -11,11 +11,11 @@ export function AccountBadge({ id, label, size = 'sm' }: { id: AccountId; label:
   const color = ACCOUNTS[id].color;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full font-medium ${size === 'xs' ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-0.5 text-xs'}`}
-      style={{ background: `${color}1f`, color }}
+      className={`inline-flex items-center gap-1 rounded-full font-medium text-ink ${size === 'xs' ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-0.5 text-xs'}`}
+      style={{ background: `${color}26` }}
     >
       {id === 'meal_card' ? (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-2.5 w-2.5" aria-hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-2.5 w-2.5" style={{ color }} aria-hidden>
           <path d={MEAL_ICON} />
         </svg>
       ) : (

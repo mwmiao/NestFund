@@ -210,8 +210,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               label={t('reports.contributions')}
               stacked
               series={[
-                { key: 'trading212', name: accountName('trading212', t), color: '#10b981' },
-                { key: 'traderepublic', name: accountName('traderepublic', t), color: '#0ea5e9' },
+                { key: 'trading212', name: accountName('trading212', t), color: '#3a8a62' },
+                { key: 'traderepublic', name: accountName('traderepublic', t), color: '#4482a7' },
               ]}
             />
           ) : (
@@ -225,8 +225,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               xKey="label"
               label={t('reports.t212Value')}
               series={[
-                { key: 'value', name: t('portfolio.value'), color: '#10b981' },
-                { key: 'invested', name: t('portfolio.invested'), color: '#6366f1' },
+                { key: 'value', name: t('portfolio.value'), color: '#3a8a62' },
+                { key: 'invested', name: t('portfolio.invested'), color: '#6077be' },
               ]}
             />
           ) : (
@@ -234,7 +234,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           )}
         </Card>
         <Card title={t('reports.trValue')} className="lg:col-span-2">
-          {r.traderepublic.length >= 2 ? <LinesChart data={curve(r.traderepublic)} xKey="label" label={t('reports.trValue')} series={[{ key: 'value', name: accountName('traderepublic', t), color: '#0ea5e9' }]} /> : portfolioEmpty}
+          {r.traderepublic.length >= 2 ? <LinesChart data={curve(r.traderepublic)} xKey="label" label={t('reports.trValue')} series={[{ key: 'value', name: accountName('traderepublic', t), color: '#4482a7' }]} /> : portfolioEmpty}
         </Card>
       </div>
     </>

@@ -121,8 +121,8 @@ export function HouseSimulator({ defaults }: { defaults: HouseDefaults }) {
         xKey="label"
         label={t('sim.projection')}
         series={[
-          { key: 'deposited', name: t('sim.deposited'), color: '#6366f1' },
-          { key: 'balance', name: t('sim.balance'), color: '#10b981' },
+          { key: 'deposited', name: t('sim.deposited'), color: '#6077be' },
+          { key: 'balance', name: t('sim.balance'), color: '#3a8a62' },
         ]}
       />
       <p className="muted text-xs">{t('sim.netNote', { tax: formatPercent(v.taxRate / 100, locale, 0) })}</p>

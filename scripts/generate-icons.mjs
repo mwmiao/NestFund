@@ -1,4 +1,4 @@
-// Regenerates the PWA icons from the NestFund coin-in-a-nest mark. Run with: npm run icons
+// Regenerates the PWA icons from the NestFund serif N over a brass double rule mark. Run with: npm run icons
 // Needs `sharp` (installed as an optional dependency of Next.js). The generated PNGs are committed, so this is only
 // needed when the artwork changes.
 import fs from 'node:fs';
@@ -10,10 +10,8 @@ fs.mkdirSync(path.join(root, 'icons'), { recursive: true });
 
 const GREEN = '#1d5a40';
 const mark = `
-  <circle cx="32" cy="24" r="9.5" fill="#d9ae4a"/>
-  <circle cx="32" cy="24" r="6.2" fill="none" stroke="#8a6418" stroke-width="1.8"/>
-  <path d="M13 35c3 13 12 19 19 19s16-6 19-19" fill="none" stroke="#f1ebdc" stroke-width="4.5" stroke-linecap="round"/>
-  <path d="M20 38c3 7 7 10.5 12 10.5s9-3.5 12-10.5" fill="none" stroke="#f1ebdc" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round"/>`;
+  <path d="M14 12H24L41 32.5V16H37V12H50V16H46V42H41L22 19V38H26V42H14V38H18V16H14Z" fill="#f1ebdc"/>
+  <path d="M14 47.5h36M14 52.5h36" stroke="#d9ae4a" stroke-width="2.2" fill="none"/>`;
 
 /** `radius`: corner radius of the tile (0 = full-bleed square, which maskable and iOS icons need). `scale`: size of the mark. */
 const svg = ({ radius, scale }) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">

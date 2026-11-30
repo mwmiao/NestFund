@@ -37,6 +37,11 @@ and update your row when done.
 | [027](027-validated-money-fields-everywhere.md) | Every money field rejects a mistyped amount instead of saving 0 | P2 | S–M | LOW | — | DONE |
 | [028](028-consistent-save-feedback.md) | One consistent "saved" / "deleted" confirmation (toast + button tick) | P3 | M | MED | 024, 027; run last | DONE |
 
+| [029](029-ledger-design-foundation.md) | "Private ledger" design foundation: paper/ink/brass palette, serif face, small-caps labels, double-rule utilities | P1 | M | LOW | — | DONE (reviewed: typecheck + 500 tests pass, contrast tests pass, scope clean; on branch `advisor/029-032-ledger-design` in worktree `.claude/worktrees/agent-a907d44a19915682e`, not merged; `.total` thickness raised 1px to 3px in review) |
+| [030](030-ledger-brand-mark-and-navigation.md) | New logo (brass coin in a nest), serif wordmark, ledger-styled sidebar / top bar / bottom bar | P1 | M | LOW | 029 | DONE (reviewed: scope clean, tests pass; icons regenerated; logo may read like a smiley at 512px, subjective; same branch, not merged) |
+| [031](031-dashboard-balance-statement.md) | Dashboard as a balance statement: serif figures, double-rule total, dotted-leader account rows, flat progress bars | P1 | M | LOW | 029 | DONE (reviewed: scope clean, tests pass; Trading 212 gain line and goal/budget bars not visually checked; same branch, not merged) |
+| [032](032-statement-transactions-and-pigment-palette.md) | Statement-style transaction rows and a muted "ink pigment" palette (accounts, categories, goals, charts) with a contrast test | P2 | M | LOW–MED | 029 | DONE (reviewed: scope clean, palette test failed before and passes after; transfer row and compact dashboard list not visually checked; same branch, not merged) |
+
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
 
 ## Dependency notes
@@ -129,3 +134,20 @@ From the UX and accessibility audit (3ca9a94): all three remaining findings are 
 - CSP `unsafe-inline`, in-memory rate limits, `secret.key` on the same volume as the database: documented limitations in `SECURITY.md`.
 - Attachment type trust: files are served with a fixed type derived from the extension, `nosniff` and a `sandbox` CSP — safe.
 - Unbounded `listTransactions()` in history/reports/backup: fine at personal-finance scale and memoized.
+
+## Design direction plans (029–032), 2026-11-30, commit `2352233`
+
+Requested: "the overall UI looks like generic AI slop with no identity; make it more personal-finance themed".
+Chosen with the user: **private ledger** look, scope **tokens + key surfaces**.
+
+- Execution order: 029 first (tokens/fonts), then 030, 031, 032 in any order (they touch disjoint files; 031 and 029 both
+  touch `src/components/ui.tsx` in different functions, so run them one after another, not in parallel).
+- Findings behind the plans: neutral grey/black surfaces and stock emerald (`globals.css`, `tailwind.config.ts`); Inter
+  for everything including big money figures; house-icon logo and plain-sans wordmark (`public/icon.svg`, `Sidebar.tsx`);
+  letter-bubble avatars and a Tailwind rainbow for accounts/categories (`AccountsPanel.tsx`, `TransactionList.tsx`,
+  `types.ts`, `seed.ts`); 20px bubbly cards and pill progress bars.
+- Not planned (deliberately): redesign of reports, charts internals, simulators, portfolio, setup wizard (they inherit
+  tokens and the chart colour swap in 032); restyling Goals/Budget/Investments/Income card internals; a migration that
+  recolours existing categories/goals; "follow the system theme"; re-shooting `docs/screenshots/*` (do after 029–032 merge).
+- Considered and rejected: Google-Fonts/CDN serif (app is self-hosted, must work offline); a paper-texture background
+  image (hurts legibility, adds weight); changing the default theme from dark (user preference, separate decision).

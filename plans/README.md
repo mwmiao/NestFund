@@ -42,6 +42,8 @@ and update your row when done.
 | [031](031-dashboard-balance-statement.md) | Dashboard as a balance statement: serif figures, double-rule total, dotted-leader account rows, flat progress bars | P1 | M | LOW | 029 | DONE (reviewed: scope clean, tests pass; Trading 212 gain line and goal/budget bars not visually checked; same branch, not merged) |
 | [032](032-statement-transactions-and-pigment-palette.md) | Statement-style transaction rows and a muted "ink pigment" palette (accounts, categories, goals, charts) with a contrast test | P2 | M | LOW–MED | 029 | DONE (reviewed: scope clean, palette test failed before and passes after; transfer row and compact dashboard list not visually checked; same branch, not merged) |
 
+| [034](034-monogram-logo.md) | Replace the coin-in-a-nest logo (read as a smiley) with a serif N over a brass double rule | P2 | S | LOW | 030 | DONE (reviewed: 512 icon inspected, typecheck + 500 tests pass, scope clean; merged to main as 244ef10) |
+
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
 
 ## Dependency notes

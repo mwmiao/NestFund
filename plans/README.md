@@ -41,8 +41,34 @@ and update your row when done.
 | [031](031-dashboard-balance-statement.md) | Dashboard as a balance statement: serif figures, double-rule total, dotted-leader account rows, flat progress bars | P1 | M | LOW | 029 | DONE (reviewed: scope clean, tests pass; Trading 212 gain line and goal/budget bars not visually checked; same branch, not merged) |
 | [032](032-statement-transactions-and-pigment-palette.md) | Statement-style transaction rows and a muted "ink pigment" palette (accounts, categories, goals, charts) with a contrast test | P2 | M | LOW–MED | 029 | DONE (reviewed: scope clean, palette test failed before and passes after; transfer row and compact dashboard list not visually checked; same branch, not merged) |
 | [034](034-monogram-logo.md) | Replace the coin-in-a-nest logo (read as a smiley) with a serif N over a brass double rule | P2 | S | LOW | 030 | DONE (reviewed: 512 icon inspected, typecheck + 500 tests pass, scope clean; merged to main as 244ef10) |
+| [035](035-theme-system-and-azulejo-foundation.md) | Theme token system with four palettes; Azulejo default | P1 | M | MED | — | DONE (reviewed; merged to main at fe28435) |
+| [036](036-theme-switcher.md) | Switch theme (Azulejo, Caderneta, Talão, Ledger) in Settings | P1 | S–M | LOW | 035 | DONE (reviewed; merged to main at fe28435) |
+| [037](037-azulejo-mark-and-navigation.md) | Azulejo logo, app icons and flat navigation | P2 | S–M | LOW | 035, 036 | DONE (reviewed; nav label fit fixed in 82d4dae; merged to main at fe28435) |
+| [038](038-dashboard-tile-hero-and-order.md) | Dashboard tile hero sized by balance; daily information first | P1 | M | MED | 035 | DONE (reviewed; merged to main at fe28435) |
+| [039](039-flatten-lists-figures-and-charts.md) | No side stripes or nested boxes; one number style; theme-aware charts | P2 | M | LOW | 035, 038 | DONE (reviewed; transaction totals overflow fixed by 043; merged to main at fe28435) |
+| [040](040-one-icon-set.md) | One drawn icon set instead of emoji and glyphs | P3 | S | LOW | 039 | DONE (reviewed; merged to main at fe28435) |
+| [041](041-say-less-on-screen.md) | Explanations move behind "i" hints | P3 | S | LOW | 038–040 | DONE (reviewed; merged to main at fe28435) |
+| [042](042-calmer-new-transaction-form.md) | Calmer new-transaction form | P2 | M | MED | 035, 039 | DONE (reviewed after two revisions, 1b2c7f4 and 82d4dae: names, action bar, kind selector, dark selected state; merged to main at fe28435) |
+| [043](043-transaction-totals-fit-phones.md) | Transaction summary totals fit on narrow screens | P1 | S | LOW | 035–042 | DONE (reviewed, fe28435: rows below `xl` instead of `sm`, because seven-figure amounts overflowed three columns up to 1024px; measured in dark pt-PT only; merged to main at fe28435) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
+
+## Azulejo and switchable themes (035–042), 2026-12-02, commit `3ee86b5`
+
+Chosen by the owner: the **Azulejo** direction, plus additional switchable themes (Caderneta, Talão, and the previous
+ledger look). Run 035 → 042 in order on one branch (`advisor/035-042-azulejo`); they share files. This supersedes the
+look from 029–034 as the default; it survives as the "Ledger" theme.
+
+- Themes change colour, type and corners. The Caderneta running-balance columns and the Talão receipt layout from the
+  concept sketches are not planned.
+- Not planned: re-shooting `docs/screenshots/*` (after merge), migrating category colours stored in existing databases,
+  following the system light/dark setting.
+- Not audited in this pass: bugs, security, performance and the other non-UX categories.
+- Review (2026-12-02, head `82d4dae`): type check and build pass; 849 of 850 tests pass. The failure
+  (`tests/interest-db.test.ts`, "does nothing before the month is over") depends on the date and also fails on `main`.
+  Browser checks were run by the executor on throwaway data; the reviewer did not repeat them.
+- The overflowing `/transactions` totals are fixed by 043 (head `fe28435`; type check, tests and build re-run). Fast-forwarded into `main` on 2026-12-02; not pushed.
+- Open: the search placeholder on `/transactions` is cut at 360px, and the income card repeats its "paid early" note.
 
 ## Dependency notes
 

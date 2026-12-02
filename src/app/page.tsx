@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { AccountsPanel, type AccountRow, type RecentTransfer } from '@/components/dashboard/AccountsPanel';
 import { GoalsCard } from '@/components/dashboard/GoalsCard';
+import { Hero } from '@/components/dashboard/Hero';
 import { InvestmentsCard } from '@/components/dashboard/InvestmentsCard';
 import { MonthBudgetCard } from '@/components/dashboard/MonthBudgetCard';
 import { SetupPanel } from '@/components/dashboard/SetupPanel';
 import { IncomeCard } from '@/components/income/IncomeCard';
 import { MonthPicker } from '@/components/MonthPicker';
 import { TransactionList } from '@/components/transactions/TransactionList';
-import { Alert, Card, Hint } from '@/components/ui';
+import { Alert, Card } from '@/components/ui';
 import { getI18n, pageTitle } from '@/i18n/server';
 import { computeMonthSummary } from '@/lib/calc';
 import { currentMonth, formatDate, isMonth, todayISO } from '@/lib/dates';
@@ -30,10 +31,13 @@ import {
 } from '@/lib/repo';
 import { etfSummary } from '@/lib/portfolio';
 import { getT212Status, listT212History } from '@/lib/t212';
+import { accountTiles } from '@/lib/tiles';
 import type { AccountId } from '@/lib/types';
 
 const ACCOUNT_ROWS: AccountId[] = ['ctt', 'revolut', 'trading212', 'traderepublic', 'meal_card'];
 const NET_WORTH_ACCOUNTS: AccountId[] = ['ctt', 'revolut', 'trading212', 'traderepublic', 'cash', 'other'];
+/** A dashboard grid item on a row of its own. */
+const FULL = 'min-w-0 lg:col-span-5';
 
 export const generateMetadata = pageTitle('dashboard.title');
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
@@ -90,6 +94,29 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     .filter((x) => x.toAccount)
     .map((x) => ({ id: x.id, from: x.account, to: x.toAccount as AccountId, amountText: money(x.amount), dateText: formatDate(x.date) }));
 
+  // 1 — recent activity, 2 — this month's budget, 3 — balances per account (inline updates and quick transfers),
+  // 4 — goals, 5 — the month's income, 6 — Trading 212 at a glance.
+  const recentCard = (
+    <Card
+      title={t('dashboard.recent')}
+      className="lg:col-span-3"
+      actions={
+        txs.length > 0 && (
+          <Link href={`/transactions?month=${month}`} className="link">
+            {t('dashboard.seeAll')}
+          </Link>
+        )
+      }
+    >
+      <TransactionList transactions={txs.slice(0, 6)} categories={categories} locale={locale} compact from={isMonth(m) ? `/?m=${month}` : '/'} />
+    </Card>
+  );
+  const budgetCard = <MonthBudgetCard month={month} summary={s} hasIncome={hasIncome} categories={categories} t={t} locale={locale} />;
+  const accountsPanel = <AccountsPanel rows={accountRows} recentTransfers={recentTransfers} today={todayISO()} wide={setupMode} />;
+  const goalsCard = <GoalsCard goals={goals} t={t} locale={locale} />;
+  const incomeCard = <IncomeCard month={month} budget={budget} income={monthIncome} incomes={incomes} profile={profile} salaryTotal={s.salary} t={t} locale={locale} />;
+  const investmentsCard = <InvestmentsCard etf={etf} t212={t212} trend={t212Trend} t={t} locale={locale} />;
+
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -113,66 +140,42 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {setupMode && <SetupPanel onboarding={onboarding} t={t} />}
 
-      {/* 1 — the four answers: how much I have, spent, saved and can still spend */}
-      <section className="card mb-4 grid gap-6 lg:grid-cols-[1.3fr_2fr] lg:items-end">
-        <div className="pb-1">
-          <div className="eyebrow">{t('dashboard.netWorth')}</div>
-          <div className="figure mt-1 text-[2.4rem] font-semibold leading-tight tracking-tight sm:text-[2.9rem]"><span className="total">{money(netWorth)}</span></div>
-          <div className="muted mt-2 text-xs">{t('dashboard.netWorthHint')}</div>
-        </div>
-        <dl className="grid grid-cols-3 divide-x divide-line border-t border-line pt-4 lg:border-l lg:border-t-0 lg:pl-0 lg:pt-0">
-          <div className="px-3 first:pl-0 lg:first:pl-6">
-            <dt className="eyebrow">{t('dashboard.spentMonth')}</dt>
-            <dd className="mt-1 text-lg figure font-semibold sm:text-[1.4rem]">{money(spent)}</dd>
-            {s.mealCardSpent > 0 && <dd className="muted mt-0.5 text-xs">{t('dashboard.ofWhichMeal', { amount: money(s.mealCardSpent) })}</dd>}
-          </div>
-          <div className="px-3 first:pl-0 lg:first:pl-6">
-            <dt className="eyebrow">{t('dashboard.savedMonth')}</dt>
-            <dd className="mt-1 text-lg figure font-semibold text-positive sm:text-[1.4rem]">{money(saved)}</dd>
-            {s.savingsTotal > 0 && <dd className="muted mt-0.5 text-xs">{t('dashboard.ofPlanned', { amount: money(s.savingsTotal) })}</dd>}
-          </div>
-          <div className="px-3 first:pl-0 lg:first:pl-6">
-            <dt className="eyebrow">
-              {t('dashboard.canSpend')}
-              <Hint text={t('dashboard.canSpendHint')} />
-            </dt>
-            <dd className={`mt-1 text-lg figure font-semibold sm:text-[1.4rem] ${hasIncome && s.realAvailable < 0 ? 'text-negative' : ''}`}>{hasIncome ? money(s.realAvailable) : '—'}</dd>
-            {!hasIncome && !setupMode && (
-              <dd className="mt-0.5 text-xs">
-                <Link href={`/budget?m=${month}#income`} className="link !text-xs">
-                  {t('dashboard.setIncome')}
-                </Link>
-              </dd>
-            )}
-          </div>
-        </dl>
-      </section>
+      <Hero
+        netWorth={netWorth}
+        tiles={accountTiles(NET_WORTH_ACCOUNTS.filter((a) => visible.includes(a)).map((id) => ({ id, balance: balances[id].balance })))}
+        spent={spent}
+        mealSpent={s.mealCardSpent}
+        saved={saved}
+        savingsPlanned={s.savingsTotal}
+        canSpend={hasIncome ? s.realAvailable : null}
+        showSetIncome={!hasIncome && !setupMode}
+        month={month}
+        t={t}
+        locale={locale}
+      />
 
-      {show.incomeCard && <IncomeCard month={month} budget={budget} income={monthIncome} incomes={incomes} profile={profile} salaryTotal={s.salary} t={t} locale={locale} />}
-
+      {/* Daily information first. In setup mode every card takes the full width and the accounts lead. */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-        {/* 2 — balances per account, with inline balance updates and quick transfers */}
-        <AccountsPanel rows={accountRows} recentTransfers={recentTransfers} today={todayISO()} wide={setupMode} />
-        {/* 3 — goals, 4 — this month's budget, 5 — Trading 212 at a glance */}
-        {show.goals && <GoalsCard goals={goals} t={t} locale={locale} />}
-        {show.budget && <MonthBudgetCard month={month} summary={s} hasIncome={hasIncome} categories={categories} t={t} locale={locale} />}
-        {show.investments && <InvestmentsCard etf={etf} t212={t212} trend={t212Trend} t={t} locale={locale} />}
+        {setupMode ? (
+          <>
+            <div className={FULL}>{accountsPanel}</div>
+            {show.incomeCard && <div className={FULL}>{incomeCard}</div>}
+            {show.goals && <div className={FULL}>{goalsCard}</div>}
+            {show.budget && <div className={FULL}>{budgetCard}</div>}
+            {show.investments && <div className={FULL}>{investmentsCard}</div>}
+            <div className={FULL}>{recentCard}</div>
+          </>
+        ) : (
+          <>
+            {recentCard}
+            {budgetCard}
+            {accountsPanel}
+            {goalsCard}
+            <div className="min-w-0 lg:col-span-3">{incomeCard}</div>
+            {investmentsCard}
+          </>
+        )}
       </div>
-
-      {/* 6 — recent activity */}
-      <Card
-        title={t('dashboard.recent')}
-        className="mt-4"
-        actions={
-          txs.length > 0 && (
-            <Link href={`/transactions?month=${month}`} className="link">
-              {t('dashboard.seeAll')}
-            </Link>
-          )
-        }
-      >
-        <TransactionList transactions={txs.slice(0, 6)} categories={categories} locale={locale} compact from={isMonth(m) ? `/?m=${month}` : '/'} />
-      </Card>
     </>
   );
 }

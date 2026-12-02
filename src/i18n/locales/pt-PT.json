@@ -107,6 +107,9 @@
     "etfValue": "ETF na Trading 212",
     "canSpend": "Resta para gastar",
     "canSpendHint": "Rendimento − despesas fixas − ETF − poupança − o que já gastaste",
+    "freeToSpend": "Ainda podes gastar {amount} este mês",
+    "overBy": "Já passaste {amount} do disponível",
+    "noIncomeYet": "Falta o rendimento deste mês.",
     "houseFundHint": "{pct} de {target}",
     "transferred": "Transferido este mês: {amount}",
     "actions": {

@@ -37,7 +37,7 @@ export function IncomeCard({
   const notes = [nextSalary && payNote(nextSalary.pay, t), nextMeal && payNote(nextMeal.pay, t)].filter(Boolean) as string[];
 
   return (
-    <section className="card mb-4" id="income-card">
+    <section className="card" id="income-card">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="section-title">{t('income.title')}</h2>
         <Link href={editHref} className="link">
@@ -47,7 +47,7 @@ export function IncomeCard({
 
       {income ? (
         <>
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-3">
             <div>
               <dt className="eyebrow">{t('income.salary')}</dt>
               <dd className="mt-1 text-lg font-semibold tabular-nums">{money(salaryTotal)}</dd>

@@ -107,6 +107,9 @@
     "etfValue": "ETF at Trading 212",
     "canSpend": "Left to spend",
     "canSpendHint": "Income − fixed costs − ETF − savings − what you have spent",
+    "freeToSpend": "{amount} still free to spend this month",
+    "overBy": "{amount} over what was available",
+    "noIncomeYet": "This month's income is not set.",
     "houseFundHint": "{pct} of {target}",
     "transferred": "Transferred this month: {amount}",
     "actions": {

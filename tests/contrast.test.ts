@@ -58,6 +58,8 @@ describe.each(PALETTES)('text contrast (WCAG AA, 4.5:1), %s', (p) => {
       }
     }
     it(`hero text (${mode})`, () => readable(token(vars, 'on-hero'), token(vars, 'hero')));
+    // Non-text contrast (WCAG 1.4.11): the edge that sets a filled button or a selected cell apart.
+    it(`control edge against the surface, 3:1 (${mode})`, () => expect(ratio(token(vars, 'control-edge'), token(vars, 'surface'))).toBeGreaterThanOrEqual(3));
     for (const id of ACCOUNT_IDS) {
       it(`${id} tile text (${mode})`, () => readable(token(vars, `on-tile-${id}`), token(vars, `tile-${id}`)));
     }

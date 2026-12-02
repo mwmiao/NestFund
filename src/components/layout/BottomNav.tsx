@@ -7,7 +7,8 @@ import { useI18n } from '@/i18n/client';
 import { Icon } from './Icon';
 import { NAV_GROUPS, PRIMARY_NAV, NAV_ICONS, isActive, isMoreActive } from './nav';
 
-const TAB = 'flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-[10px] font-medium min-[380px]:text-[11px]';
+// Equal widths while the labels fit. No min-w-0: a long label (a wide face, a narrow phone) widens its own tab instead of being cut.
+const TAB = 'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-[10px] font-medium min-[380px]:text-[11px]';
 
 /**
  * Mobile/tablet navigation (below lg): the five main tabs, a floating add button and a "More" tab that opens the rest in a modal sheet.

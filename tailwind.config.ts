@@ -24,6 +24,7 @@ const config: Config = {
         negative: token('negative'),
         info: token('info'),
         accent: token('accent'),
+        'control-edge': token('control-edge'), // at least 3:1 against the surface
         hero: token('hero'), // the dashboard's opening block
         'on-hero': token('on-hero'),
         'bar-positive': token('bar-positive'),

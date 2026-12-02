@@ -64,7 +64,7 @@ function AccountChips({ name, value, onChange, exclude, accounts }: { name: stri
             role="radio"
             aria-checked={active}
             onClick={() => onChange(a)}
-            className={`relative flex min-h-12 min-w-0 items-center gap-2 px-2 py-1 text-left text-[13px] font-medium leading-tight transition focus-visible:z-10 ${active ? 'bg-brand-700 text-white' : 'bg-surface text-subtle hover:text-ink'}`}
+            className={`relative flex min-h-12 min-w-0 items-center gap-2 px-2 py-1 text-left text-[13px] font-medium leading-tight transition focus-visible:z-10 ${active ? 'bg-brand-700 text-white outline outline-2 -outline-offset-2 outline-control-edge' : 'bg-surface text-subtle hover:text-ink'}`}
           >
             <span className="h-2.5 w-2.5 shrink-0" style={{ background: ACCOUNTS[a].color }} aria-hidden />
             {/* A long name wraps rather than being cut: two accounts must never look alike. */}
@@ -200,7 +200,8 @@ export function TransactionForm({
         </p>
       )}
 
-      <div className="grid grid-cols-3 gap-1 rounded-control bg-raised p-1" role="radiogroup" aria-label={t('tx.type')}>
+      {/* Equal thirds, except that a label too long for its third takes the room it needs. */}
+      <div className="flex gap-1 rounded-control bg-raised p-1" role="radiogroup" aria-label={t('tx.type')}>
         {KINDS.map((k) => (
           <button
             key={k}
@@ -208,7 +209,7 @@ export function TransactionForm({
             role="radio"
             aria-checked={kind === k}
             onClick={() => changeKind(k)}
-            className={`min-h-11 truncate rounded-control px-1 py-2 text-[13px] font-medium transition sm:text-sm ${kind === k ? 'bg-surface text-ink shadow-sm' : 'text-subtle hover:text-ink'}`}
+            className={`min-h-11 flex-1 whitespace-nowrap rounded-control px-1 py-2 text-[13px] font-medium transition sm:text-sm ${kind === k ? 'bg-surface text-ink shadow-sm' : 'text-subtle hover:text-ink'}`}
           >
             {t(`tx.kinds.${k}`)}
           </button>
@@ -454,11 +455,12 @@ export function TransactionForm({
         </div>
       </details>
 
-      <div className="sticky bottom-[calc(3.6rem+env(safe-area-inset-bottom))] -mx-4 flex gap-2 border-t border-line bg-surface/95 px-4 py-2.5 backdrop-blur sm:static sm:mx-0 sm:justify-end sm:border-0 sm:bg-transparent sm:p-0">
-        <Link href={back} className={`btn-ghost order-1 sm:flex-none ${transaction ? 'flex-1' : '!px-3'}`}>
+      {/* The bar wraps when the labels do not fit on one line (wide faces on narrow phones): Save then takes its own row. */}
+      <div className="sticky bottom-[calc(3.6rem+env(safe-area-inset-bottom))] -mx-4 flex flex-wrap gap-2 border-t border-line bg-surface/95 px-4 py-2.5 backdrop-blur sm:static sm:mx-0 sm:justify-end sm:border-0 sm:bg-transparent sm:p-0">
+        <Link href={back} className={`btn-ghost order-1 sm:flex-none ${transaction ? 'flex-1' : '!px-2 sm:!px-3'}`}>
           {t('common.cancel')}
         </Link>
-        <SubmitButton className={`btn-primary order-3 min-h-12 sm:flex-none ${transaction ? 'flex-[2]' : 'flex-1'}`}>{t('common.save')}</SubmitButton>
+        <SubmitButton className={`btn-primary order-3 min-h-12 !px-3 sm:flex-none sm:!px-4 ${transaction ? 'flex-[2]' : 'flex-1'}`}>{t('common.save')}</SubmitButton>
         {!transaction && (
           <SubmitButton name="again" value="1" className="btn-secondary order-2 min-h-12 flex-1 whitespace-nowrap !px-2 sm:flex-none sm:!px-4">
             {t('tx.saveAndNew')}

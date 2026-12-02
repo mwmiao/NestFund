@@ -48,6 +48,7 @@
     --chart-2: var(--positive);
     --chart-3: var(--accent);
     --chart-muted: var(--subtle);
+    --control-edge: var(--brand-700); /* boundary of filled buttons and selected cells, resolved per palette */
     --font-sans: 'Bricolage Grotesque Variable', system-ui, sans-serif;
     --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
     --radius-card: 0px;
@@ -74,6 +75,7 @@
     --bar-positive: 79 191 148;
     --bar-caution: 242 194 48;
     --bar-negative: 236 117 99;
+    --control-edge: var(--brand-400); /* the dark fill alone is too close to a dark surface */
     color-scheme: dark;
   }
   :root[data-palette='caderneta'] {
@@ -347,7 +349,7 @@
     @apply inline-flex items-center justify-center gap-1.5 rounded-control px-4 py-2.5 text-sm font-medium transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-brand-700 text-white shadow-sm hover:bg-brand-600;
+    @apply btn border border-control-edge bg-brand-700 text-white shadow-sm hover:bg-brand-600;
   }
   .btn-secondary {
     @apply btn border border-line bg-surface text-ink hover:bg-raised;

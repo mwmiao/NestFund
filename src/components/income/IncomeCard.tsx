@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { TFunction } from '@/i18n/config';
-import { Badge } from '@/components/ui';
+import { Badge, Hint } from '@/components/ui';
 import { formatDate, todayISO } from '@/lib/dates';
 import { expectedPayDate } from '@/lib/payday';
 import { incomeDifference, nextPayment, payNote } from '@/lib/income-view';
@@ -68,9 +68,11 @@ export function IncomeCard({
               <dd className="muted mt-0.5 text-xs">{t('income.holidayWorkedCount', { n: String(income.holidayDays) })}</dd>
             </div>
             <div>
-              <dt className="eyebrow">{t('income.totalIncome')}</dt>
+              <dt className="eyebrow">
+                {t('income.totalIncome')}
+                <Hint text={t('income.totalHint')} />
+              </dt>
               <dd className="figure mt-1 text-lg font-semibold">{money(salaryTotal + budget.extraIncome + budget.mealCard)}</dd>
-              <dd className="muted mt-0.5 text-xs">{t('income.totalHint')}</dd>
             </div>
           </dl>
           {diff.total != null && (

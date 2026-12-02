@@ -85,7 +85,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               >
                 {children}
               </main>
-              <footer className="muted mx-auto hidden max-w-5xl px-10 pb-8 text-xs lg:block">{t('app.disclaimer')}</footer>
             </div>
             <BottomNav />
             <PwaClient />

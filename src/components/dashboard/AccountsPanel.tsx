@@ -155,10 +155,7 @@ export function AccountsPanel({ rows, recentTransfers, today, wide = false }: { 
                         {row.balanceText || <span className="muted font-sans text-sm font-normal">{t('accounts.noCheckIn')}</span>}
                       </span>
                     </span>
-                    <span className="mt-0.5 flex items-baseline justify-between gap-3 text-xs">
-                      <span className="muted truncate">{t(`accounts.purpose.${row.id}`)}</span>
-                      {row.extraText && <span className={`shrink-0 tabular-nums ${toneClass[row.extraTone ?? 'muted']}`}>{row.extraText}</span>}
-                    </span>
+                    {row.extraText && <span className={`mt-0.5 block text-xs tabular-nums ${toneClass[row.extraTone ?? 'muted']}`}>{row.extraText}</span>}
                   </span>
                 </Link>
                 <button

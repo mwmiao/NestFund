@@ -121,20 +121,22 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </>
         )}
 
-        <ul className="muted mt-5 space-y-1 border-t border-line pt-4 text-xs">
-          <li className="flex items-start gap-1.5">
-            <Icon d={GLYPHS.lock} className="mt-px h-3.5 w-3.5 shrink-0" />
-            <span>{t('t212.securityStorage')}</span>
-          </li>
-          <li className="flex items-start gap-1.5">
-            <Icon d={GLYPHS.eye} className="mt-px h-3.5 w-3.5 shrink-0" />
-            <span>{t('t212.securityReadOnly')}</span>
-          </li>
-          <li className="flex items-start gap-1.5">
-            <Icon d={GLYPHS.repeat} className="mt-px h-3.5 w-3.5 shrink-0" />
-            <span>{t('t212.securitySchedule')}</span>
-          </li>
-        </ul>
+        <details className="muted mt-5 border-t border-line pt-3 text-xs">
+          <summary className="cursor-pointer select-none">
+            <Icon d={GLYPHS.eye} className="mr-1.5 inline-block h-3.5 w-3.5 shrink-0 align-text-bottom" />
+            {t('t212.securityReadOnly')}
+          </summary>
+          <ul className="mt-2 space-y-1">
+            <li className="flex items-start gap-1.5">
+              <Icon d={GLYPHS.lock} className="mt-px h-3.5 w-3.5 shrink-0" />
+              <span>{t('t212.securityStorage')}</span>
+            </li>
+            <li className="flex items-start gap-1.5">
+              <Icon d={GLYPHS.repeat} className="mt-px h-3.5 w-3.5 shrink-0" />
+              <span>{t('t212.securitySchedule')}</span>
+            </li>
+          </ul>
+        </details>
       </Card>
 
       <h2 className="section-title mb-3">{t('settings.dataSection')}</h2>
@@ -206,6 +208,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <Card>
         <OfflineDataCard />
       </Card>
+
+      <p className="muted mt-6 text-xs">{t('app.disclaimer')}</p>
     </div>
   );
 }

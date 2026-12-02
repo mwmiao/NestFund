@@ -35,12 +35,15 @@ export function Hero({
   const money = (v: number) => formatMoney(v, locale);
   return (
     <section className="mb-4">
+      {/* Each "i" takes the hero's own colour: its usual muted one disappears on the block. */}
       <div className="rounded-card bg-hero p-5 text-on-hero sm:p-7">
-        <div className="text-sm">{t('dashboard.netWorth')}</div>
+        <div className="text-sm [&_button]:border-current [&_button]:text-on-hero">
+          {t('dashboard.netWorth')}
+          <Hint text={t('dashboard.netWorthHint')} />
+        </div>
         <div className="figure mt-1 text-[2.6rem] font-bold leading-tight tracking-tight sm:text-6xl">
           <span className="total">{money(netWorth)}</span>
         </div>
-        {/* The "i" takes the hero's own colour: its usual muted one disappears on the block. */}
         <p className="mt-2 text-lg [&_button]:border-current [&_button]:text-on-hero">
           {canSpend === null ? (
             <>

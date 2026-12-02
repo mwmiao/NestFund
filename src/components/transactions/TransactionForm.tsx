@@ -49,8 +49,11 @@ function shiftDay(iso: string, days: number) {
 function AccountChips({ name, value, onChange, exclude, accounts }: { name: string; value: AccountId | ''; onChange: (a: AccountId) => void; exclude?: AccountId; accounts: readonly AccountId[] }) {
   const { t } = useI18n();
   const shown = accounts.filter((a) => a !== exclude);
+  // Empty cells in the last row: two columns on a phone, three from `sm` up.
+  const gapsNarrow = (2 - (shown.length % 2)) % 2;
+  const gapsWide = (3 - (shown.length % 3)) % 3;
   return (
-    <div className="grid grid-cols-3 gap-px border border-line bg-line" role="radiogroup">
+    <div className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3" role="radiogroup">
       <input type="hidden" name={name} value={value} />
       {shown.map((a) => {
         const active = a === value;
@@ -61,16 +64,17 @@ function AccountChips({ name, value, onChange, exclude, accounts }: { name: stri
             role="radio"
             aria-checked={active}
             onClick={() => onChange(a)}
-            className={`relative flex min-h-12 min-w-0 items-center gap-2 px-2 text-left text-[13px] font-medium transition focus-visible:z-10 ${active ? 'bg-brand-700 text-white' : 'bg-surface text-subtle hover:text-ink'}`}
+            className={`relative flex min-h-12 min-w-0 items-center gap-2 px-2 py-1 text-left text-[13px] font-medium leading-tight transition focus-visible:z-10 ${active ? 'bg-brand-700 text-white' : 'bg-surface text-subtle hover:text-ink'}`}
           >
             <span className="h-2.5 w-2.5 shrink-0" style={{ background: ACCOUNTS[a].color }} aria-hidden />
-            <span className="truncate">{accountName(a, t)}</span>
+            {/* A long name wraps rather than being cut: two accounts must never look alike. */}
+            <span className="min-w-0 break-words">{accountName(a, t)}</span>
           </button>
         );
       })}
       {/* Fill the last row, so the line colour behind the grid only shows between cells. */}
-      {Array.from({ length: (3 - (shown.length % 3)) % 3 }, (_, i) => (
-        <span key={i} className="bg-surface" aria-hidden />
+      {Array.from({ length: Math.max(gapsNarrow, gapsWide) }, (_, i) => (
+        <span key={i} className={`bg-surface ${i < gapsNarrow ? 'block' : 'hidden'} ${i < gapsWide ? 'sm:block' : 'sm:hidden'}`} aria-hidden />
       ))}
     </div>
   );

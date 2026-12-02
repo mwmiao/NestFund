@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import Database from 'better-sqlite3';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MIGRATIONS, SCHEMA, migrate } from '@/lib/schema';
 
 // Real repository code on a throwaway database: the Trade Republic interest is booked once a month, never twice,
@@ -16,6 +16,9 @@ type Interest = typeof import('@/lib/interest-repo');
 let db: Db;
 let repo: Repo;
 let interest: Interest;
+
+// accountBalances() books every month finished by the system clock, so the tests pin it instead of using the real date.
+const setToday = (date: string) => vi.setSystemTime(new Date(`${date}T12:00:00`));
 
 const insertTx = (date: string, amount: number, extra: { to?: string; from?: string; created?: string } = {}) =>
   db
@@ -32,10 +35,13 @@ beforeAll(async () => {
   interest = await import('@/lib/interest-repo');
 });
 afterAll(() => {
+  vi.useRealTimers();
   (globalThis as { __nestfundDb?: { close(): void } }).__nestfundDb?.close();
   fs.rmSync(dir, { recursive: true, force: true });
 });
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  setToday('2026-12-01');
   for (const t of ['interest_credits', 'transactions', 'snapshots', 'settings']) db.getDb().exec(`DELETE FROM ${t}${t === 'settings' ? " WHERE key = 'interest'" : ''}`);
 });
 
@@ -52,6 +58,7 @@ describe('the real scenario', () => {
   });
 
   it('does nothing before the month is over, so the balance is not touched', () => {
+    setToday('2026-11-30');
     expect(interest.materializeInterest('2026-11-30')).toBe(0);
     expect(credits()).toEqual([]);
     expect(repo.accountBalances().traderepublic.balance).toBe(2955.71);

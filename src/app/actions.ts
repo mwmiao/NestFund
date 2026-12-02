@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import { LOCALE_COOKIE, isLocale } from '@/i18n/config';
 import { getI18n } from '@/i18n/server';
 import { UPLOADS_DIR } from '@/lib/db';
+import { PALETTE_COOKIE, asPalette } from '@/lib/palettes';
 import { currentMonth, isISODate, isMonth, todayISO } from '@/lib/dates';
 import { expectedPayDate } from '@/lib/payday';
 import { parseDecimal, parseMoney } from '@/lib/format';
@@ -87,6 +88,11 @@ export async function setLocaleAction(locale: string) {
 
 export async function setThemeAction(theme: string) {
   (await cookies()).set('theme', theme === 'light' ? 'light' : 'dark', { path: '/', maxAge: ONE_YEAR, sameSite: 'lax' });
+  refresh();
+}
+
+export async function setPaletteAction(palette: string) {
+  (await cookies()).set(PALETTE_COOKIE, asPalette(palette), { path: '/', maxAge: ONE_YEAR, sameSite: 'lax' });
   refresh();
 }
 

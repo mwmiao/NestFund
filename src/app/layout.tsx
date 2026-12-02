@@ -17,6 +17,7 @@ import { Flash } from '@/components/Flash';
 import { PwaClient } from '@/components/pwa/PwaClient';
 import { I18nProvider } from '@/i18n/client';
 import { getI18n } from '@/i18n/server';
+import { CANVAS, PALETTE_COOKIE, asPalette } from '@/lib/palettes';
 import { visibleAccounts } from '@/lib/repo';
 import { ACCOUNT_IDS } from '@/lib/types';
 
@@ -35,15 +36,17 @@ export const metadata: Metadata = {
   other: { 'apple-mobile-web-app-capable': 'yes' },
 };
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0c1411' },
-    { media: '(prefers-color-scheme: light)', color: '#f4efe4' },
-  ],
-};
+/** The look chosen on this device: a palette, and light or dark. */
+async function appearance() {
+  const jar = await cookies();
+  const theme: 'dark' | 'light' = jar.get('theme')?.value === 'light' ? 'light' : 'dark';
+  return { theme, palette: asPalette(jar.get(PALETTE_COOKIE)?.value) };
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  const { theme, palette } = await appearance();
+  return { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: CANVAS[palette][theme] };
+}
 
 /**
  * The accounts list only personalises the pickers. If the database is unreachable the shell must still render, so the
@@ -60,9 +63,9 @@ function accountsOrAll() {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { locale, t } = await getI18n();
-  const theme = (await cookies()).get('theme')?.value === 'light' ? 'light' : 'dark';
+  const { theme, palette } = await appearance();
   return (
-    <html lang={locale} className={theme === 'dark' ? 'dark' : ''}>
+    <html lang={locale} className={theme === 'dark' ? 'dark' : ''} data-palette={palette}>
       <body className="min-h-screen">
         <a
           href="#main-content"

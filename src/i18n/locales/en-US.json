@@ -514,7 +514,15 @@
     "dataHint": "Export, restore or import your data, and choose which notices you see.",
     "accountsTitle": "Your accounts",
     "accountsHint": "Hide accounts you do not use. Hidden accounts disappear from the dashboard, forms and filters. Their data is kept.",
-    "accountsKeepOne": "At least one account must stay visible."
+    "accountsKeepOne": "At least one account must stay visible.",
+    "appearance": "Appearance",
+    "appearanceHint": "Saved on this device.",
+    "palettes": {
+      "azulejo": "Azulejo",
+      "caderneta": "Caderneta",
+      "talao": "Receipt",
+      "ledger": "Ledger"
+    }
   },
   "t212": {
     "description": "Automatically updates your ETF value, invested capital and positions.",

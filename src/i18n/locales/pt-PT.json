@@ -514,7 +514,15 @@
     "dataHint": "Exporta, restaura ou importa os teus dados e escolhe que avisos queres ver.",
     "accountsTitle": "As tuas contas",
     "accountsHint": "Esconde as contas que não usas. As contas escondidas desaparecem do painel, dos formulários e dos filtros. Os dados mantêm-se.",
-    "accountsKeepOne": "Pelo menos uma conta tem de ficar visível."
+    "accountsKeepOne": "Pelo menos uma conta tem de ficar visível.",
+    "appearance": "Aspeto",
+    "appearanceHint": "Guardado neste dispositivo.",
+    "palettes": {
+      "azulejo": "Azulejo",
+      "caderneta": "Caderneta",
+      "talao": "Talão",
+      "ledger": "Livro-razão"
+    }
   },
   "t212": {
     "description": "Atualiza automaticamente o valor, o capital investido e as posições do teu ETF.",

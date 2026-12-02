@@ -1,12 +1,15 @@
+import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { saveAccountVisibilityAction } from '@/app/actions';
 import { OfflineDataCard } from '@/components/pwa/OfflineDataCard';
+import { Appearance } from '@/components/settings/Appearance';
 import { T212Actions, T212ConnectForm } from '@/components/settings/T212Connection';
 import { Alert, Badge, Card, PageHeader } from '@/components/ui';
 import { getI18n, pageTitle } from '@/i18n/server';
 import { formatDateTime } from '@/lib/dates';
 import { formatMoney, formatPercent } from '@/lib/format';
 import { accountName } from '@/lib/labels';
+import { PALETTE_COOKIE, asPalette } from '@/lib/palettes';
 import { getHiddenAccounts } from '@/lib/repo';
 import { getT212Status } from '@/lib/t212';
 import { ACCOUNTS, ACCOUNT_IDS } from '@/lib/types';
@@ -21,6 +24,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const s = getT212Status();
   const status: 'connected' | 'error' | 'stale' | 'off' = !s.connected ? 'off' : s.lastError ? 'error' : s.stale ? 'stale' : 'connected';
   const badgeTone = { connected: 'positive', error: 'negative', stale: 'caution', off: 'muted' } as const;
+  const jar = await cookies();
+  const theme = jar.get('theme')?.value === 'light' ? 'light' : 'dark';
+  const palette = asPalette(jar.get(PALETTE_COOKIE)?.value);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -31,6 +37,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <Alert tone="info">{t('settings.noAuth')}</Alert>
         </div>
       )}
+
+      <h2 id="appearance" className="section-title mb-3 scroll-mt-20">
+        {t('settings.appearance')}
+      </h2>
+      <Card className="mb-6">
+        <p className="muted mb-4 text-sm">{t('settings.appearanceHint')}</p>
+        <Appearance palette={palette} theme={theme} />
+      </Card>
 
       <h2 className="section-title mb-3">{t('settings.connections')}</h2>
       <Card id="trading212" className="mb-6">

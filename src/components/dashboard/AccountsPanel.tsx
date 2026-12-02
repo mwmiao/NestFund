@@ -147,11 +147,10 @@ export function AccountsPanel({ rows, recentTransfers, today, wide = false }: { 
             <li key={row.id} className="py-1">
               <div className="flex items-center gap-2">
                 <Link href={`/transactions?account=${row.id}`} className="-ml-2 flex min-w-0 flex-1 items-center gap-3 rounded-control px-2 py-2 transition hover:bg-raised/60">
-                  <span aria-hidden className="w-1 self-stretch rounded-full" style={{ background: meta.color }} />
+                  <span aria-hidden className="h-3 w-3 shrink-0" style={{ background: meta.color }} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline gap-2">
-                      <span className="text-sm font-medium leading-snug">{accountName(row.id, t)}</span>
-                      <span aria-hidden className="mb-1 min-w-4 flex-1 border-b border-dotted border-line" />
+                      <span className="flex-1 text-sm font-medium leading-snug">{accountName(row.id, t)}</span>
                       <span className={`figure shrink-0 text-[0.95rem] font-semibold ${row.balance < 0 ? 'text-negative' : ''}`}>
                         {row.balanceText || <span className="muted font-sans text-sm font-normal">{t('accounts.noCheckIn')}</span>}
                       </span>

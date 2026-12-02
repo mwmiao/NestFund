@@ -63,7 +63,7 @@ export async function TransactionList({
                 return (
                   <li key={tx.id}>
                     <Link href={txEditHref(tx.id, from)} className="-mx-2 flex items-center gap-3 rounded-control px-2 py-2.5 transition hover:bg-raised/60">
-                      <span aria-hidden className="w-1 self-stretch rounded-full" style={{ background: transfer ? 'rgb(var(--subtle))' : color }} />
+                      <span aria-hidden className="h-3 w-3 shrink-0" style={{ background: transfer ? 'rgb(var(--subtle))' : color }} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 text-sm font-medium">
                           <span className="truncate">{tx.description}</span>

@@ -29,8 +29,8 @@ export interface Series {
 
 type Row = Record<string, string | number>;
 
-const AXIS = { stroke: '#71717a', fontSize: 11, tickLine: false, axisLine: false } as const;
-const GRID = <CartesianGrid strokeDasharray="3 3" stroke="#71717a" strokeOpacity={0.2} vertical={false} />;
+const AXIS = { stroke: 'rgb(var(--chart-muted))', fontSize: 11, tickLine: false, axisLine: false } as const;
+const GRID = <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--chart-muted))" strokeOpacity={0.2} vertical={false} />;
 
 function useMoney() {
   const { locale } = useI18n();
@@ -59,7 +59,7 @@ function hasValues(data: Row[], keys: string[]) {
 function ChartEmpty({ height }: { height: number }) {
   const { t } = useI18n();
   return (
-    <div className="flex items-center justify-center rounded-xl border border-dashed border-line text-sm text-subtle" style={{ height }}>
+    <div className="flex items-center justify-center rounded-control border border-dashed border-line text-sm text-subtle" style={{ height }}>
       {t('common.noDataYet')}
     </div>
   );
@@ -176,7 +176,7 @@ export function BarsChart({
         {GRID}
         <XAxis dataKey={xKey} {...AXIS} interval="preserveStartEnd" />
         <YAxis {...AXIS} width={56} tickFormatter={m.compact} />
-        <Tooltip {...tooltipStyle} formatter={(v: number) => m.full(v)} cursor={{ fill: '#71717a', fillOpacity: 0.1 }} />
+        <Tooltip {...tooltipStyle} formatter={(v: number) => m.full(v)} cursor={{ fill: 'rgb(var(--chart-muted))', fillOpacity: 0.1 }} />
         <Legend wrapperStyle={{ fontSize: 12 }} />
         {series.map((s, i) => (
           <Bar

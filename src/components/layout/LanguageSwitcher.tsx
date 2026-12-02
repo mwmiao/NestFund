@@ -13,7 +13,7 @@ export function LanguageSwitcher() {
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <div className="flex rounded-lg border border-line p-0.5 text-xs" role="group" aria-label={t('common.language')}>
+    <div className="flex rounded-control border border-line p-0.5 text-xs" role="group" aria-label={t('common.language')}>
       {LOCALES.map((l) => (
         <button
           key={l}

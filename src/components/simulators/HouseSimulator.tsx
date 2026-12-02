@@ -57,7 +57,7 @@ export function HouseSimulator({ defaults }: { defaults: HouseDefaults }) {
         <NumberField label={t('sim.initialBalance')} value={v.initialBalance} onChange={set('initialBalance')} suffix="€" />
         <NumberField label={t('sim.horizon')} value={v.years} onChange={set('years')} />
       </div>
-      <details className="rounded-xl border border-line px-3 py-2">
+      <details className="rounded-control border border-line px-3 py-2">
         <summary className="cursor-pointer select-none py-1 text-sm font-medium">{t('sim.ratesAndTax')}</summary>
         <p className="muted mt-3 text-xs">{t('sim.ratesHint')}</p>
         <div className="mt-3 grid grid-cols-2 gap-3 pb-2 md:grid-cols-4">
@@ -69,7 +69,7 @@ export function HouseSimulator({ defaults }: { defaults: HouseDefaults }) {
       </details>
 
       {v.housePrice <= 0 ? (
-        <p className="rounded-xl bg-raised px-4 py-6 text-center text-sm text-subtle">{t('sim.enterPrice')}</p>
+        <p className="rounded-control bg-raised px-4 py-6 text-center text-sm text-subtle">{t('sim.enterPrice')}</p>
       ) : (
         <>
 
@@ -79,7 +79,7 @@ export function HouseSimulator({ defaults }: { defaults: HouseDefaults }) {
           [t('sim.purchaseCosts'), result.purchaseCosts],
           [t('sim.target'), result.target],
         ].map(([label, value]) => (
-          <div key={label as string} className="rounded-xl bg-raised p-3">
+          <div key={label as string} className="rounded-control bg-raised p-3">
             <div className="muted text-xs">{label}</div>
             <div className="mt-1 font-semibold tabular-nums">{money(value as number)}</div>
           </div>
@@ -121,8 +121,8 @@ export function HouseSimulator({ defaults }: { defaults: HouseDefaults }) {
         xKey="label"
         label={t('sim.projection')}
         series={[
-          { key: 'deposited', name: t('sim.deposited'), color: '#6077be' },
-          { key: 'balance', name: t('sim.balance'), color: '#3a8a62' },
+          { key: 'deposited', name: t('sim.deposited'), color: 'rgb(var(--chart-muted))' },
+          { key: 'balance', name: t('sim.balance'), color: 'rgb(var(--chart-2))' },
         ]}
       />
       <p className="muted text-xs">{t('sim.netNote', { tax: formatPercent(v.taxRate / 100, locale, 0) })}</p>

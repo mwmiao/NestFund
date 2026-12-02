@@ -82,7 +82,7 @@ export function T212LiveStatus({ lastSyncAt, lastChangedAt, retryAt, needsAction
     status === 'rate_limited' && retry ? t('t212.live.state.rate_limited', { time: fmtTime(retry, locale) }) : t(`t212.live.state.${status}`) + (state?.errorCode && status === 'error' ? ` (${t(`t212.errors.${state.errorCode}`)})` : '');
 
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-line px-3 py-2 text-sm" data-testid="t212-live">
+    <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line pb-3 text-sm" data-testid="t212-live">
       <div>
         <div className="eyebrow">{t('t212.live.lastUpdate')}</div>
         <div className="tabular-nums">{last ? fmt(last, locale) : t('t212.live.never')}</div>

@@ -197,7 +197,7 @@ export function TransactionForm({
             role="radio"
             aria-checked={kind === k}
             onClick={() => changeKind(k)}
-            className={`min-h-11 truncate rounded-[0.6rem] px-1 py-2 text-[13px] font-medium transition sm:text-sm ${kind === k ? 'bg-surface text-ink shadow-sm' : 'text-subtle hover:text-ink'}`}
+            className={`min-h-11 truncate rounded-control px-1 py-2 text-[13px] font-medium transition sm:text-sm ${kind === k ? 'bg-surface text-ink shadow-sm' : 'text-subtle hover:text-ink'}`}
           >
             {t(`tx.kinds.${k}`)}
           </button>
@@ -402,7 +402,7 @@ export function TransactionForm({
                 type="file"
                 name="attachment"
                 accept="image/*,application/pdf"
-                className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:text-ink"
+                className="block w-full text-sm file:mr-3 file:rounded-control file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:text-ink"
               />
               {transaction?.attachment && (
                 <div className="mt-2 flex items-center gap-3 text-xs">

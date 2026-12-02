@@ -102,7 +102,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         {s.connected ? (
           <>
             <T212Actions />
-            <details className="mt-4 rounded-xl border border-line px-3 py-2">
+            <details className="mt-4 rounded-control border border-line px-3 py-2">
               <summary className="cursor-pointer select-none py-1 text-sm font-medium">{t('t212.replaceTitle')}</summary>
               <div className="pb-2 pt-3">
                 <T212ConnectForm env={s.env} replacing />

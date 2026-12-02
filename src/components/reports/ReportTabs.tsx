@@ -15,7 +15,7 @@ export function ReportTabs({ active, t }: { active: (typeof TABS)[number]['id'];
           key={tab.id}
           href={tab.href}
           aria-current={active === tab.id ? 'page' : undefined}
-          className={`min-h-10 rounded-[0.6rem] px-4 py-2 text-sm font-medium transition ${active === tab.id ? 'bg-surface text-ink shadow-sm' : 'text-subtle hover:text-ink'}`}
+          className={`min-h-10 rounded-control px-4 py-2 text-sm font-medium transition ${active === tab.id ? 'bg-surface text-ink shadow-sm' : 'text-subtle hover:text-ink'}`}
         >
           {t(tab.key)}
         </Link>

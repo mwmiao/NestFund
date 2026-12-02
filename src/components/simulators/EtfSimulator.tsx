@@ -25,8 +25,8 @@ export function EtfSimulator({ defaults }: { defaults: { monthlyContribution: nu
   const yearly = useMemo(() => points.filter((p) => p.month % 12 === 0).map((p) => ({ label: `${p.month / 12}`, contributed: p.contributed, value: p.value })), [points]);
   const series = useMemo(
     () => [
-      { key: 'contributed', name: t('sim.contributed'), color: '#6077be' },
-      { key: 'value', name: t('sim.projectedValue'), color: '#3a8a62' },
+      { key: 'contributed', name: t('sim.contributed'), color: 'rgb(var(--chart-muted))' },
+      { key: 'value', name: t('sim.projectedValue'), color: 'rgb(var(--chart-2))' },
     ],
     [t],
   );
@@ -46,7 +46,7 @@ export function EtfSimulator({ defaults }: { defaults: { monthlyContribution: nu
           [t('sim.projectedValue'), last.value, 'text-positive'],
           [t('sim.gain'), last.value - last.contributed, ''],
         ].map(([label, value, cls]) => (
-          <div key={label as string} className="rounded-xl bg-raised p-3">
+          <div key={label as string} className="rounded-control bg-raised p-3">
             <div className="muted text-xs">{label}</div>
             <div className={`mt-1 font-semibold tabular-nums ${cls}`}>{money(value as number)}</div>
           </div>

@@ -53,13 +53,20 @@ export const toneText: Record<Tone, string> = {
   muted: 'text-subtle',
 };
 
-/** A labelled figure. `boxed` wraps it in its own card. */
+/** A row of related figures between two heavy rules. Its children are unboxed `Stat`s. */
+export function StatBand({ children }: { children: ReactNode }) {
+  return <dl className="mb-4 grid grid-cols-2 border-y-2 border-ink lg:grid-cols-4">{children}</dl>;
+}
+
+/** A labelled figure. `boxed` wraps it in its own card; unboxed, it is one entry of a `StatBand`. */
 export function Stat({ label, value, hint, tone = 'default', boxed = true }: { label: string; value: ReactNode; hint?: ReactNode; tone?: Tone; boxed?: boolean }) {
+  const Label = boxed ? 'div' : 'dt';
+  const Detail = boxed ? 'div' : 'dd';
   return (
-    <div className={boxed ? 'card' : ''}>
-      <div className="eyebrow">{label}</div>
-      <div className={`mt-1 text-xl figure font-semibold tracking-tight sm:text-2xl ${toneText[tone]}`}>{value}</div>
-      {hint && <div className="muted mt-1 text-xs">{hint}</div>}
+    <div className={boxed ? 'card' : 'p-3'}>
+      <Label className="eyebrow">{label}</Label>
+      <Detail className={`mt-1 text-xl figure font-semibold tracking-tight sm:text-2xl ${toneText[tone]}`}>{value}</Detail>
+      {hint && <Detail className="muted mt-1 text-xs">{hint}</Detail>}
     </div>
   );
 }

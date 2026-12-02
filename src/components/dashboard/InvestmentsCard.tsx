@@ -32,7 +32,7 @@ export function InvestmentsCard({ etf, t212, trend, t, locale }: { etf: EtfSumma
       {etf.source !== 'none' ? (
         <>
           <div className="eyebrow">Trading 212</div>
-          <div className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{money(etf.value)}</div>
+          <div className="figure mt-1 text-2xl font-semibold tracking-tight">{money(etf.value)}</div>
           <div className={`mt-0.5 text-sm tabular-nums ${etf.gain >= 0 ? 'text-positive' : 'text-negative'}`}>
             {formatMoney(etf.gain, locale, { sign: true })}
             {etf.invested > 0 && ` (${formatPercent(etf.growthPct, locale, 2)})`}

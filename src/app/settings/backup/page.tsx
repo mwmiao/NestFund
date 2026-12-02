@@ -124,7 +124,7 @@ export default async function BackupPage({ searchParams }: { searchParams: Promi
             name="file"
             accept=".json,.csv,application/json,text/csv"
             required
-            className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:text-ink"
+            className="block w-full text-sm file:mr-3 file:rounded-control file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:text-ink"
           />
           <SubmitButton className="btn-secondary w-full sm:w-auto">⬆ {t('backup.preview')}</SubmitButton>
         </form>

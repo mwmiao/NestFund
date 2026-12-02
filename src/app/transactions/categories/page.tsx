@@ -33,7 +33,7 @@ export default async function CategoriesPage() {
             <input name="name" required className="input" />
           </Field>
           <Field label={t('common.color')}>
-            <input type="color" name="color" defaultValue="#6077be" className="h-10 w-14 cursor-pointer rounded-lg border border-line bg-transparent" />
+            <input type="color" name="color" defaultValue="#6077be" className="h-10 w-14 cursor-pointer rounded-control border border-line bg-transparent" />
           </Field>
           <Field label={t('common.kind')}>{kindSelect('expense')}</Field>
           <Field label={`${t('categories.monthlyBudget')} (€)`}>
@@ -54,7 +54,7 @@ export default async function CategoriesPage() {
                   <input name="name" defaultValue={categoryName(c, t)} className="input" />
                 </Field>
                 <Field label={t('common.color')}>
-                  <input type="color" name="color" defaultValue={c.color} className="h-10 w-14 cursor-pointer rounded-lg border border-line bg-transparent" />
+                  <input type="color" name="color" defaultValue={c.color} className="h-10 w-14 cursor-pointer rounded-control border border-line bg-transparent" />
                 </Field>
                 <Field label={t('common.kind')}>{kindSelect(c.kind)}</Field>
                 <Field label={`${t('categories.monthlyBudget')} (€)`}>

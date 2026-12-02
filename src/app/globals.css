@@ -44,6 +44,10 @@
     --on-tile-cash: 255 255 255;
     --tile-other: 76 88 115;
     --on-tile-other: 255 255 255;
+    --chart-1: var(--info); /* resolved per palette, so declared once */
+    --chart-2: var(--positive);
+    --chart-3: var(--accent);
+    --chart-muted: var(--subtle);
     --font-sans: 'Bricolage Grotesque Variable', system-ui, sans-serif;
     --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
     --radius-card: 0px;

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { BarsChart, DonutChart, LinesChart } from '@/components/charts/LazyCharts';
 import { AutoSubmitForm } from '@/components/AutoSubmitForm';
 import { ReportTabs } from '@/components/reports/ReportTabs';
-import { Card, EmptyState, PageHeader, ProgressBar, Stat } from '@/components/ui';
+import { Card, EmptyState, PageHeader, ProgressBar, Stat, StatBand } from '@/components/ui';
 import { getI18n, pageTitle } from '@/i18n/server';
 import { currentMonth, formatDate, monthLabel } from '@/lib/dates';
 import { formatMoney, formatPercent } from '@/lib/format';
@@ -108,12 +108,12 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </AutoSubmitForm>
       </Card>
 
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label={t('reports.spent')} value={money(r.totals.spent)} hint={`${t('reports.purchases', { n: r.totals.count })} · ${delta(r.totals.spent, r.previousTotals.spent)}`} />
-        <Stat label={t('reports.income')} value={money(r.totals.income)} hint={delta(r.totals.income, r.previousTotals.income)} tone="positive" />
-        <Stat label={t('reports.bank')} value={money(r.totals.bank)} hint={`${formatPercent(r.totals.bank / spentTotal, locale, 0)} ${t('reports.share').toLowerCase()}`} />
-        <Stat label={t('reports.meal')} value={money(r.totals.meal)} hint={`${formatPercent(r.totals.meal / spentTotal, locale, 0)} ${t('reports.share').toLowerCase()}`} />
-      </div>
+      <StatBand>
+        <Stat boxed={false} label={t('reports.spent')} value={money(r.totals.spent)} hint={`${t('reports.purchases', { n: r.totals.count })} · ${delta(r.totals.spent, r.previousTotals.spent)}`} />
+        <Stat boxed={false} label={t('reports.income')} value={money(r.totals.income)} hint={delta(r.totals.income, r.previousTotals.income)} tone="positive" />
+        <Stat boxed={false} label={t('reports.bank')} value={money(r.totals.bank)} hint={`${formatPercent(r.totals.bank / spentTotal, locale, 0)} ${t('reports.share').toLowerCase()}`} />
+        <Stat boxed={false} label={t('reports.meal')} value={money(r.totals.meal)} hint={`${formatPercent(r.totals.meal / spentTotal, locale, 0)} ${t('reports.share').toLowerCase()}`} />
+      </StatBand>
       {r.totals.meal > 0 && <p className="muted -mt-2 mb-4 text-xs">{t('reports.mealNote')}</p>}
 
       {!hasSpending ? (
@@ -210,8 +210,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               label={t('reports.contributions')}
               stacked
               series={[
-                { key: 'trading212', name: accountName('trading212', t), color: '#3a8a62' },
-                { key: 'traderepublic', name: accountName('traderepublic', t), color: '#4482a7' },
+                { key: 'trading212', name: accountName('trading212', t), color: 'rgb(var(--chart-1))' },
+                { key: 'traderepublic', name: accountName('traderepublic', t), color: 'rgb(var(--chart-2))' },
               ]}
             />
           ) : (
@@ -225,8 +225,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               xKey="label"
               label={t('reports.t212Value')}
               series={[
-                { key: 'value', name: t('portfolio.value'), color: '#3a8a62' },
-                { key: 'invested', name: t('portfolio.invested'), color: '#6077be' },
+                { key: 'value', name: t('portfolio.value'), color: 'rgb(var(--chart-1))' },
+                { key: 'invested', name: t('portfolio.invested'), color: 'rgb(var(--chart-muted))' },
               ]}
             />
           ) : (
@@ -234,7 +234,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           )}
         </Card>
         <Card title={t('reports.trValue')} className="lg:col-span-2">
-          {r.traderepublic.length >= 2 ? <LinesChart data={curve(r.traderepublic)} xKey="label" label={t('reports.trValue')} series={[{ key: 'value', name: accountName('traderepublic', t), color: '#4482a7' }]} /> : portfolioEmpty}
+          {r.traderepublic.length >= 2 ? <LinesChart data={curve(r.traderepublic)} xKey="label" label={t('reports.trValue')} series={[{ key: 'value', name: accountName('traderepublic', t), color: 'rgb(var(--chart-2))' }]} /> : portfolioEmpty}
         </Card>
       </div>
     </>

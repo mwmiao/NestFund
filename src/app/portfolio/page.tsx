@@ -59,7 +59,7 @@ export default async function PortfolioPage() {
               <span className="h-2 w-2 rounded-full" style={{ background: ACCOUNTS.trading212.color }} aria-hidden />
               Trading 212 · {t('accounts.purpose.trading212')}
             </div>
-            <div className="mt-2 text-[2.25rem] font-semibold leading-tight tracking-tight tabular-nums">{money(etf.value)}</div>
+            <div className="figure mt-2 text-[2.25rem] font-semibold leading-tight tracking-tight">{money(etf.value)}</div>
             {etf.invested > 0 && (
               <div className={`mt-1 text-sm font-medium tabular-nums ${etf.gain >= 0 ? 'text-positive' : 'text-negative'}`}>
                 {formatMoney(etf.gain, locale, { sign: true })} · {formatPercent(etf.growthPct, locale, 2)}
@@ -120,7 +120,7 @@ export default async function PortfolioPage() {
             height={220}
             series={[
               { key: 'value', name: t('t212.totalValue'), color: ACCOUNTS.trading212.color },
-              { key: 'invested', name: t('t212.investedCapital'), color: '#8b8b96' },
+              { key: 'invested', name: t('t212.investedCapital'), color: 'rgb(var(--chart-muted))' },
             ]}
           />
         </div>

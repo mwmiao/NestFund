@@ -65,7 +65,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               <Link
                 href={`/setup?step=${s}`}
                 aria-current={current ? 'step' : undefined}
-                className={`flex flex-col gap-1 rounded-xl border px-2 py-2 text-xs transition sm:px-3 ${
+                className={`flex flex-col gap-1 rounded-control border px-2 py-2 text-xs transition sm:px-3 ${
                   current ? 'border-brand-500 bg-brand-500/10' : 'border-line '
                 }`}
               >
@@ -114,7 +114,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         <Card title={t('setup.steps.fixed')}>
           <p className="muted mb-4 text-sm">{t('setup.fixedHint')}</p>
           {fixed.length > 0 && (
-            <ul className="mb-4 divide-y divide-line/70 rounded-xl border border-line text-sm">
+            <ul className="mb-4 divide-y divide-line/70 rounded-control border border-line text-sm">
               {fixed.map((i) => (
                 <li key={i.id} className="flex items-center justify-between px-3 py-2">
                   <span>{i.name}</span>

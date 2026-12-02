@@ -50,26 +50,26 @@ export function IncomeCard({
           <dl className="grid grid-cols-2 gap-3">
             <div>
               <dt className="eyebrow">{t('income.salary')}</dt>
-              <dd className="mt-1 text-lg font-semibold tabular-nums">{money(salaryTotal)}</dd>
+              <dd className="figure mt-1 text-lg font-semibold">{money(salaryTotal)}</dd>
               <dd className="mt-0.5">
                 <Badge tone={income.salaryConfirmed ? 'positive' : 'muted'}>{income.salaryConfirmed ? t('income.confirmed') : t('income.estimated')}</Badge>
               </dd>
             </div>
             <div>
               <dt className="eyebrow">{t('income.meal')}</dt>
-              <dd className="mt-1 text-lg font-semibold tabular-nums">{money(budget.mealCard)}</dd>
+              <dd className="figure mt-1 text-lg font-semibold">{money(budget.mealCard)}</dd>
               <dd className="mt-0.5">
                 <Badge tone={income.mealConfirmed ? 'positive' : 'muted'}>{income.mealConfirmed ? t('income.confirmed') : t('income.estimated')}</Badge>
               </dd>
             </div>
             <div>
               <dt className="eyebrow">{t('income.daysWorked')}</dt>
-              <dd className="mt-1 text-lg font-semibold tabular-nums">{income.normalDays + income.holidayDays}</dd>
+              <dd className="figure mt-1 text-lg font-semibold">{income.normalDays + income.holidayDays}</dd>
               <dd className="muted mt-0.5 text-xs">{t('income.holidayWorkedCount', { n: String(income.holidayDays) })}</dd>
             </div>
             <div>
               <dt className="eyebrow">{t('income.totalIncome')}</dt>
-              <dd className="mt-1 text-lg font-semibold tabular-nums">{money(salaryTotal + budget.extraIncome + budget.mealCard)}</dd>
+              <dd className="figure mt-1 text-lg font-semibold">{money(salaryTotal + budget.extraIncome + budget.mealCard)}</dd>
               <dd className="muted mt-0.5 text-xs">{t('income.totalHint')}</dd>
             </div>
           </dl>

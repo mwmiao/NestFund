@@ -82,10 +82,10 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       />
 
       {/* The answer first: how much went out and came in for what is on screen. */}
-      <div className={`mb-4 grid gap-3 ${meal > 0 ? 'grid-cols-3' : 'grid-cols-2'}`}>
-        <Stat label={t('tx.outflow')} value={money(outflow)} />
-        <Stat label={t('tx.inflow')} value={money(inflow)} tone="positive" />
-        {meal > 0 && <Stat label={t('tx.mealCardTotal')} value={money(meal)} />}
+      <div className={`mb-4 grid grid-cols-1 gap-2 xl:gap-3 ${meal > 0 ? 'xl:grid-cols-3' : 'xl:grid-cols-2'}`}>
+        <Stat rowOnPhone label={t('tx.outflow')} value={money(outflow)} />
+        <Stat rowOnPhone label={t('tx.inflow')} value={money(inflow)} tone="positive" />
+        {meal > 0 && <Stat rowOnPhone label={t('tx.mealCardTotal')} value={money(meal)} />}
       </div>
 
       <form id="tx-search" method="get" hidden>

@@ -58,14 +58,18 @@ export function StatBand({ children }: { children: ReactNode }) {
   return <dl className="mb-4 grid grid-cols-2 border-y-2 border-ink lg:grid-cols-4">{children}</dl>;
 }
 
-/** A labelled figure. `boxed` wraps it in its own card; unboxed, it is one entry of a `StatBand`. */
-export function Stat({ label, value, hint, tone = 'default', boxed = true }: { label: string; value: ReactNode; hint?: ReactNode; tone?: Tone; boxed?: boolean }) {
+/**
+ * A labelled figure. `boxed` wraps it in its own card; unboxed, it is one entry of a `StatBand`.
+ * `rowOnPhone` puts the label and the figure on one line below `xl`; the figure drops to its own line when both do not fit.
+ * Pair it with a single-column grid below `xl`: three columns are too narrow for a seven-figure amount in the widest faces.
+ */
+export function Stat({ label, value, hint, tone = 'default', boxed = true, rowOnPhone = false }: { label: string; value: ReactNode; hint?: ReactNode; tone?: Tone; boxed?: boolean; rowOnPhone?: boolean }) {
   const Label = boxed ? 'div' : 'dt';
   const Detail = boxed ? 'div' : 'dd';
   return (
-    <div className={boxed ? 'card' : 'p-3'}>
+    <div className={`${boxed ? 'card' : 'p-3'}${rowOnPhone ? ' max-xl:flex max-xl:flex-wrap max-xl:items-baseline max-xl:justify-between max-xl:gap-x-3 max-xl:py-2.5' : ''}`}>
       <Label className="eyebrow">{label}</Label>
-      <Detail className={`mt-1 text-xl figure font-semibold tracking-tight sm:text-2xl ${toneText[tone]}`}>{value}</Detail>
+      <Detail className={`${rowOnPhone ? 'whitespace-nowrap max-xl:ml-auto xl:mt-1' : 'mt-1'} text-xl figure font-semibold tracking-tight sm:text-2xl ${toneText[tone]}`}>{value}</Detail>
       {hint && <Detail className="muted mt-1 text-xs">{hint}</Detail>}
     </div>
   );

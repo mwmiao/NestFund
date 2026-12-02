@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ButtonHTMLAttributes } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Spinner } from '@/components/ui';
 import { useI18n } from '@/i18n/client';
+import { GLYPHS, Icon } from '@/components/layout/Icon';
 
 /**
  * Submit button for a form with a server action: while the action runs it is disabled (no double-submit),
@@ -31,7 +32,7 @@ export function SubmitButton({ children, className = 'btn-primary', disabled, sa
       <span className={overlay ? 'invisible' : undefined}>{children}</span>
       {overlay && (
         <span className="absolute inset-0 flex items-center justify-center" aria-hidden>
-          {pending ? <Spinner /> : '✓'}
+          {pending ? <Spinner /> : <Icon d={GLYPHS.check} className="h-4 w-4" />}
         </span>
       )}
       <span className="sr-only" role="status">

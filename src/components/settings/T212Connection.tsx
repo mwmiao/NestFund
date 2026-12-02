@@ -6,6 +6,7 @@ import { ConfirmButton } from '@/components/ConfirmButton';
 import { SubmitButton } from '@/components/SubmitButton';
 import { Field } from '@/components/ui';
 import { useI18n } from '@/i18n/client';
+import { GLYPHS, Icon } from '@/components/layout/Icon';
 
 function Message({ state, okKey }: { state: { ok: boolean; code?: string } | null; okKey: string }) {
   const { t } = useI18n();
@@ -51,7 +52,12 @@ export function T212Actions() {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <form action={action}>
-        <SubmitButton>{`↻ ${t('t212.syncNow')}`}</SubmitButton>
+        <SubmitButton>
+          <span className="inline-flex items-center gap-1.5">
+            <Icon d={GLYPHS.repeat} className="h-4 w-4" />
+            {t('t212.syncNow')}
+          </span>
+        </SubmitButton>
       </form>
       <form action={disconnectT212Action}>
         <ConfirmButton message={t('t212.disconnectConfirm')}>{t('t212.disconnect')}</ConfirmButton>

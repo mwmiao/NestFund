@@ -3,6 +3,7 @@ import { dismissOnboardingAction } from '@/app/actions';
 import type { TFunction } from '@/i18n/config';
 import { ONBOARDING_STEPS, type OnboardingState } from '@/lib/repo';
 import { SubmitButton } from '@/components/SubmitButton';
+import { GLYPHS, Icon } from '@/components/layout/Icon';
 
 /** "Start here" checklist shown on the dashboard until setup is finished or dismissed. */
 export function SetupPanel({ onboarding, t }: { onboarding: OnboardingState; t: TFunction }) {
@@ -32,7 +33,7 @@ export function SetupPanel({ onboarding, t }: { onboarding: OnboardingState; t: 
             <li key={step}>
               <Link href={`/setup?step=${step}`} className="flex min-h-11 items-center gap-2 rounded-control border border-line bg-surface px-3 py-2 text-sm transition hover:border-brand-500/50">
                 <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${done ? 'bg-brand-700 text-white' : 'bg-raised'}`} aria-hidden>
-                  {done ? '✓' : i + 1}
+                  {done ? <Icon d={GLYPHS.check} className="h-3.5 w-3.5" /> : i + 1}
                 </span>
                 <span className="truncate font-medium">{t(`setup.steps.${step}`)}</span>
               </Link>

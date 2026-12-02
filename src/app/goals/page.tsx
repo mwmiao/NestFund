@@ -7,6 +7,7 @@ import { formatMoney, formatPercent } from '@/lib/format';
 import { AccountBadge } from '@/components/AccountBadge';
 import { accountName } from '@/lib/labels';
 import { listGoals, listGoalsStored } from '@/lib/repo';
+import { GLYPHS, Icon } from '@/components/layout/Icon';
 
 export const generateMetadata = pageTitle('goals.title');
 export default async function GoalsPage() {
@@ -83,7 +84,18 @@ export default async function GoalsPage() {
                     {t('goals.etaLabel')}
                     <Hint text={t('glossary.expectedBy')} />
                   </dt>
-                  <dd className="mt-0.5">{reached ? '✓' : p.projectedMonth ? monthLabel(p.projectedMonth, locale, 'short') : '—'}</dd>
+                  <dd className="mt-0.5">
+                    {reached ? (
+                      <>
+                        <Icon d={GLYPHS.check} className="h-4 w-4" />
+                        <span className="sr-only">{t('goals.reached')}</span>
+                      </>
+                    ) : p.projectedMonth ? (
+                      monthLabel(p.projectedMonth, locale, 'short')
+                    ) : (
+                      '—'
+                    )}
+                  </dd>
                 </div>
               </dl>
 

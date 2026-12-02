@@ -10,6 +10,7 @@ import { accountName, categoryName } from '@/lib/labels';
 import { ONBOARDING_STEPS, accountBalances, getOnboarding, getProfile, hasSampleData, listBudgetItems, listCategories, listGoals, visibleAccounts, type OnboardingStep } from '@/lib/repo';
 import { SubmitButton } from '@/components/SubmitButton';
 import { AmountInput } from '@/components/AmountInput';
+import { GLYPHS, Icon } from '@/components/layout/Icon';
 
 type Step = OnboardingStep | 'done';
 
@@ -70,7 +71,14 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                 }`}
               >
                 <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold ${done ? 'bg-brand-700 text-white' : 'bg-raised '}`}>
-                  {done ? '✓' : i + 1}
+                  {done ? (
+                    <>
+                      <Icon d={GLYPHS.check} className="h-3.5 w-3.5" />
+                      <span className="sr-only">{t('common.saved')}</span>
+                    </>
+                  ) : (
+                    i + 1
+                  )}
                 </span>
                 <span className="truncate font-medium">{t(`setup.steps.${s}`)}</span>
               </Link>

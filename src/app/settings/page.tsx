@@ -14,6 +14,7 @@ import { getHiddenAccounts } from '@/lib/repo';
 import { getT212Status } from '@/lib/t212';
 import { ACCOUNTS, ACCOUNT_IDS } from '@/lib/types';
 import { SubmitButton } from '@/components/SubmitButton';
+import { GLYPHS, Icon } from '@/components/layout/Icon';
 
 export const generateMetadata = pageTitle('settings.title');
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ accounts?: string }> }) {
@@ -121,9 +122,18 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         )}
 
         <ul className="muted mt-5 space-y-1 border-t border-line pt-4 text-xs">
-          <li>🔒 {t('t212.securityStorage')}</li>
-          <li>👁 {t('t212.securityReadOnly')}</li>
-          <li>↻ {t('t212.securitySchedule')}</li>
+          <li className="flex items-start gap-1.5">
+            <Icon d={GLYPHS.lock} className="mt-px h-3.5 w-3.5 shrink-0" />
+            <span>{t('t212.securityStorage')}</span>
+          </li>
+          <li className="flex items-start gap-1.5">
+            <Icon d={GLYPHS.eye} className="mt-px h-3.5 w-3.5 shrink-0" />
+            <span>{t('t212.securityReadOnly')}</span>
+          </li>
+          <li className="flex items-start gap-1.5">
+            <Icon d={GLYPHS.repeat} className="mt-px h-3.5 w-3.5 shrink-0" />
+            <span>{t('t212.securitySchedule')}</span>
+          </li>
         </ul>
       </Card>
 
@@ -176,17 +186,17 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <ul className="divide-y divide-line/70 text-sm">
           <li>
             <Link href="/setup" className="flex items-center justify-between py-3 hover:text-brand-500">
-              {t('setup.title')} <span aria-hidden>›</span>
+              {t('setup.title')} <Icon d={GLYPHS.right} className="h-4 w-4" />
             </Link>
           </li>
           <li>
             <Link href="/transactions/categories" className="flex items-center justify-between py-3 hover:text-brand-500">
-              {t('nav.categories')} <span aria-hidden>›</span>
+              {t('nav.categories')} <Icon d={GLYPHS.right} className="h-4 w-4" />
             </Link>
           </li>
           <li>
             <Link href="/setup#reset" className="flex items-center justify-between py-3 text-negative hover:opacity-80">
-              {t('setup.resetTitle')} <span aria-hidden>›</span>
+              {t('setup.resetTitle')} <Icon d={GLYPHS.right} className="h-4 w-4" />
             </Link>
           </li>
         </ul>

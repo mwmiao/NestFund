@@ -7,6 +7,7 @@ import { formatMoney } from '@/lib/format';
 import { accountName, categoryName } from '@/lib/labels';
 import { isSpending, type Category, type Transaction } from '@/lib/types';
 import { txEditHref } from '@/lib/tx-links';
+import { GLYPHS, Icon } from '@/components/layout/Icon';
 
 /** "Hoje", "Ontem", or "seg., 3 nov." (with the year only when it is not the current one). */
 function dayLabel(date: string, locale: string, t: (k: string) => string) {
@@ -68,13 +69,13 @@ export async function TransactionList({
                         <div className="flex items-center gap-1.5 text-sm font-medium">
                           <span className="truncate">{tx.description}</span>
                           {(tx.recurring || tx.parentId) && (
-                            <span className="text-subtle" title={t('tx.recurring')} aria-label={t('tx.recurring')}>
-                              ↻
+                            <span className="inline-flex shrink-0 text-subtle" role="img" title={t('tx.recurring')} aria-label={t('tx.recurring')}>
+                              <Icon d={GLYPHS.repeat} className="h-3.5 w-3.5" />
                             </span>
                           )}
                           {tx.attachment && (
-                            <span className="text-subtle" title={t('tx.attachment')} aria-label={t('tx.attachment')}>
-                              📎
+                            <span className="inline-flex shrink-0 text-subtle" role="img" title={t('tx.attachment')} aria-label={t('tx.attachment')}>
+                              <Icon d={GLYPHS.clip} className="h-3.5 w-3.5" />
                             </span>
                           )}
                         </div>

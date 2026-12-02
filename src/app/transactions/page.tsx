@@ -10,6 +10,7 @@ import { accountName, categoryName } from '@/lib/labels';
 import { listCategories, listTransactionsPage, materializeRecurring, transactionTotals, visibleAccounts } from '@/lib/repo';
 import { parseTxFilters } from '@/lib/tx-filters';
 import { ACCOUNTS, PAYMENT_METHODS, TX_TYPES, type AccountId } from '@/lib/types';
+import { GLYPHS, Icon } from '@/components/layout/Icon';
 
 const FILTER_ACCOUNTS: AccountId[] = ['ctt', 'revolut', 'meal_card', 'trading212', 'traderepublic', 'cash'];
 
@@ -156,7 +157,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
           {filters.q && !filters.month && <span className="muted mr-1 text-xs">{t('tx.searchAll')}</span>}
           {activeChips.map(([param, label]) => (
             <Link key={param} href={query({ [param]: undefined })} className="chip chip-active" aria-label={`${t('tx.clearFilter')}: ${label}`}>
-              {label} <span aria-hidden>✕</span>
+              {label} <Icon d={GLYPHS.close} className="h-3.5 w-3.5" />
             </Link>
           ))}
         </div>
@@ -168,7 +169,8 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
           <nav className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3" aria-label={t('tx.pageOf', { page, pages })}>
             {page > 1 ? (
               <Link href={query({ page: String(page - 1) })} className="btn-secondary" rel="prev">
-                ‹ {t('common.previous')}
+                <Icon d={GLYPHS.left} className="h-4 w-4" />
+                {t('common.previous')}
               </Link>
             ) : (
               <span />
@@ -176,7 +178,8 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
             <span className="muted text-sm tabular-nums">{t('tx.pageOf', { page, pages })}</span>
             {page < pages ? (
               <Link href={query({ page: String(page + 1) })} className="btn-secondary" rel="next">
-                {t('common.next')} ›
+                {t('common.next')}
+                <Icon d={GLYPHS.right} className="h-4 w-4" />
               </Link>
             ) : (
               <span />
@@ -194,7 +197,8 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
           <div>
             <p className="muted mb-3 text-sm">{t('tx.exportHint')}</p>
             <a href={`/api/transactions/export${query({}) === '?month=' ? '' : query({})}`} className="btn-secondary">
-              ⬇ {t('tx.export')}
+              <Icon d={GLYPHS.download} className="h-4 w-4" />
+              {t('tx.export')}
             </a>
           </div>
           <ImportCsvForm />

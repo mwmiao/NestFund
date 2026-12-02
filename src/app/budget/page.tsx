@@ -17,6 +17,7 @@ import { ensureMonthBudget, getMonthIncome, getProfile, lastDailyRates, listBudg
 import { BUDGET_ITEM_KINDS, type BudgetItem, type Category } from '@/lib/types';
 import { SubmitButton } from '@/components/SubmitButton';
 import { AmountInput } from '@/components/AmountInput';
+import { GLYPHS, Icon } from '@/components/layout/Icon';
 
 function ItemForm({ item, categories, t }: { item?: BudgetItem; categories: Category[]; t: TFunction }) {
   return (
@@ -279,8 +280,8 @@ export default async function BudgetPage({ searchParams }: { searchParams: Promi
                           </span>
                         </span>
                         <span className="font-semibold tabular-nums">{money(item.amount)}</span>
-                        <span className="muted text-xs transition group-open:rotate-90" aria-hidden>
-                          ›
+                        <span className="muted inline-flex transition group-open:rotate-90" aria-hidden>
+                          <Icon d={GLYPHS.right} className="h-3.5 w-3.5" />
                         </span>
                       </summary>
                       <div className="pb-4">

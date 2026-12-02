@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { pollT212Action } from '@/app/actions';
 import { useI18n } from '@/i18n/client';
 import { IDLE_AFTER_MS, T212Poller, type PollerState } from '@/lib/t212-polling';
+import { GLYPHS, Icon } from '@/components/layout/Icon';
 
 interface Props {
   lastSyncAt: string | null;
@@ -100,7 +101,14 @@ export function T212LiveStatus({ lastSyncAt, lastChangedAt, retryAt, needsAction
         )}
       </div>
       <button type="button" className="btn-primary ml-auto" disabled={state?.inFlight} onClick={() => void pollerRef.current?.syncNow()}>
-        {state?.inFlight ? '…' : `↻ ${t('t212.syncNow')}`}
+        {state?.inFlight ? (
+          '…'
+        ) : (
+          <>
+            <Icon d={GLYPHS.repeat} className="h-4 w-4" />
+            {t('t212.syncNow')}
+          </>
+        )}
       </button>
     </div>
   );

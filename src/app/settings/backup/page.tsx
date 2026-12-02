@@ -6,6 +6,7 @@ import { listBackups, newestBackupMs } from '@/lib/backup';
 import { SCHEDULE_MODES, getBackupSchedule } from '@/lib/backup-schedule';
 import { formatDateTime } from '@/lib/dates';
 import { SubmitButton } from '@/components/SubmitButton';
+import { GLYPHS, Icon } from '@/components/layout/Icon';
 
 const DATASETS = ['transactions', 'accounts', 'snapshots', 'categories', 'budgets', 'goals', 't212'] as const;
 const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
@@ -95,7 +96,8 @@ export default async function BackupPage({ searchParams }: { searchParams: Promi
           <p className="muted text-xs">{t('backup.periodHint')}</p>
           <div>
             <button name="format" value="json" className="btn-primary w-full sm:w-auto">
-              ⬇ {t('backup.exportJson')}
+              <Icon d={GLYPHS.download} className="h-4 w-4" />
+              {t('backup.exportJson')}
             </button>
           </div>
           <div className="flex flex-wrap items-end gap-2 border-t border-line/70 pt-4">
@@ -110,7 +112,8 @@ export default async function BackupPage({ searchParams }: { searchParams: Promi
               </select>
             </label>
             <button name="format" value="csv" className="btn-secondary">
-              ⬇ {t('backup.exportCsv')}
+              <Icon d={GLYPHS.download} className="h-4 w-4" />
+              {t('backup.exportCsv')}
             </button>
           </div>
         </form>

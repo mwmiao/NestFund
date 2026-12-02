@@ -23,7 +23,7 @@ export function Sidebar({ theme }: { theme: 'dark' | 'light' }) {
         href={item.href}
         aria-current={active ? 'page' : undefined}
         className={`flex items-center gap-3 rounded-control px-3 py-2 text-sm transition ${
-          active ? 'bg-raised font-medium text-ink shadow-[inset_2px_0_0_rgb(var(--brass))]' : 'text-subtle hover:bg-raised/60 hover:text-ink'
+          active ? 'bg-raised font-medium text-ink shadow-[inset_2px_0_0_rgb(var(--accent))]' : 'text-subtle hover:bg-raised/60 hover:text-ink'
         }`}
       >
         <Icon d={item.icon} className={`h-[18px] w-[18px] ${active ? 'text-brand-600 dark:text-brand-400' : ''}`} />

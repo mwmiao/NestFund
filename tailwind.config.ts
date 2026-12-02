@@ -9,8 +9,8 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Inter Variable"', 'Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-        serif: ['"Source Serif 4 Variable"', '"Source Serif 4"', 'Georgia', 'Cambria', 'serif'],
+        sans: ['var(--font-sans)'],
+        display: ['var(--font-display)'],
       },
       colors: {
         canvas: token('canvas'), // page background
@@ -23,26 +23,29 @@ const config: Config = {
         caution: token('caution'),
         negative: token('negative'),
         info: token('info'),
-        brass: token('brass'),
+        accent: token('accent'),
+        hero: token('hero'), // the dashboard's opening block
+        'on-hero': token('on-hero'),
         'bar-positive': token('bar-positive'),
         'bar-caution': token('bar-caution'),
         'bar-negative': token('bar-negative'),
         brand: {
-          50: '#eef5f0',
-          100: '#d9e9de',
-          300: '#94c4a8',
-          400: '#6fbf94',
-          500: '#3a8a62',
-          600: '#2a7050',
-          700: '#1d5a40',
+          50: token('brand-50'),
+          100: token('brand-100'),
+          300: token('brand-300'),
+          400: token('brand-400'),
+          500: token('brand-500'),
+          600: token('brand-600'),
+          700: token('brand-700'),
         },
       },
       borderRadius: {
-        card: '0.75rem',
-        control: '0.5rem',
+        card: 'var(--radius-card)',
+        control: 'var(--radius-control)',
+        chip: 'var(--radius-chip)',
       },
       boxShadow: {
-        card: '0 1px 0 rgb(27 38 33 / 0.05), 0 2px 8px -3px rgb(27 38 33 / 0.12)',
+        card: 'var(--shadow-card)',
         pop: '0 12px 32px -12px rgb(27 38 33 / 0.35)',
       },
       fontSize: {

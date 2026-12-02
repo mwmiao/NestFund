@@ -1,23 +1,37 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ACCOUNT_IDS } from '@/lib/types';
 
 const css = fs.readFileSync('src/app/globals.css', 'utf8');
-const tw = fs.readFileSync('tailwind.config.ts', 'utf8');
 
 type RGB = [number, number, number];
-const block = (selector: string) => {
-  const start = css.indexOf(`${selector} {`);
-  return css.slice(start, css.indexOf('}', start));
+type Vars = Record<string, string>;
+type Mode = 'light' | 'dark';
+
+const PALETTES = ['azulejo', 'caderneta', 'talao', 'ledger'] as const;
+const selector = (p: string, mode: Mode) =>
+  p === 'azulejo' ? (mode === 'light' ? ':root' : '.dark') : `${mode === 'light' ? ':root' : '.dark'}[data-palette='${p}']`;
+const block = (sel: string): Vars => {
+  const start = css.indexOf(`${sel} {`);
+  if (start < 0) throw new Error(`block ${sel} not found`);
+  const body = css.slice(start, css.indexOf('}', start));
+  return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 };
-const token = (b: string, name: string): RGB => {
-  const m = b.match(new RegExp(`--${name}:\\s*(\\d+)\\s+(\\d+)\\s+(\\d+)`));
-  if (!m) throw new Error(`token --${name} not found`);
+/** The variables in force on <html>, in the order the cascade applies them. */
+const effective = (p: string, mode: Mode): Vars => ({
+  ...block(selector('azulejo', 'light')),
+  ...(mode === 'dark' ? block(selector('azulejo', 'dark')) : {}),
+  ...(p !== 'azulejo' ? block(selector(p, 'light')) : {}),
+  ...(p !== 'azulejo' && mode === 'dark' ? block(selector(p, 'dark')) : {}),
+});
+const token = (vars: Vars, name: string): RGB => {
+  const value = vars[name];
+  if (value === undefined) throw new Error(`token --${name} not found`);
+  const ref = value.match(/^var\(--([\w-]+)\)$/);
+  if (ref) return token(vars, ref[1]);
+  const m = value.match(/^(\d+)\s+(\d+)\s+(\d+)$/);
+  if (!m) throw new Error(`token --${name} is not a colour: ${value}`);
   return [Number(m[1]), Number(m[2]), Number(m[3])];
-};
-const brand = (shade: number): RGB => {
-  const m = tw.match(new RegExp(`${shade}:\\s*'#([0-9a-fA-F]{6})'`));
-  if (!m) throw new Error(`brand ${shade} not found`);
-  return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) as RGB;
 };
 const lum = (c: RGB) => {
   const [r, g, b] = c.map((v) => {
@@ -27,20 +41,25 @@ const lum = (c: RGB) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 const ratio = (a: RGB, b: RGB) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
-
-const light = block(':root');
-const dark = block('.dark');
 const WHITE: RGB = [255, 255, 255];
+const readable = (fg: RGB, bg: RGB) => expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
 
-describe('text contrast (WCAG AA, 4.5:1)', () => {
-  it('white text on primary buttons and badges', () => expect(ratio(WHITE, brand(700))).toBeGreaterThanOrEqual(4.5));
-  it('links in light mode', () => expect(ratio(brand(700), token(light, 'surface'))).toBeGreaterThanOrEqual(4.5));
-  it('links in dark mode', () => expect(ratio(brand(400), token(dark, 'surface'))).toBeGreaterThanOrEqual(4.5));
-  for (const [mode, b] of [['light', light], ['dark', dark]] as const) {
-    for (const fg of ['subtle', 'positive', 'caution', 'negative', 'info']) {
+describe.each(PALETTES)('text contrast (WCAG AA, 4.5:1), %s', (p) => {
+  for (const mode of ['light', 'dark'] as const) {
+    const vars = effective(p, mode);
+    for (const shade of [700, 600]) {
+      it(`white text on brand-${shade} buttons and badges (${mode})`, () => readable(WHITE, token(vars, `brand-${shade}`)));
+    }
+    const linkShade = mode === 'light' ? 700 : 400;
+    it(`links in ${mode} mode`, () => readable(token(vars, `brand-${linkShade}`), token(vars, 'surface')));
+    for (const fg of ['ink', 'subtle', 'positive', 'caution', 'negative', 'info']) {
       for (const bg of ['surface', 'canvas']) {
-        it(`${fg} text on ${bg} (${mode})`, () => expect(ratio(token(b, fg), token(b, bg))).toBeGreaterThanOrEqual(4.5));
+        it(`${fg} text on ${bg} (${mode})`, () => readable(token(vars, fg), token(vars, bg)));
       }
+    }
+    it(`hero text (${mode})`, () => readable(token(vars, 'on-hero'), token(vars, 'hero')));
+    for (const id of ACCOUNT_IDS) {
+      it(`${id} tile text (${mode})`, () => readable(token(vars, `on-tile-${id}`), token(vars, `tile-${id}`)));
     }
   }
 });

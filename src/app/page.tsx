@@ -93,7 +93,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-[1.9rem]">{t('dashboard.title')}</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-[1.9rem]">{t('dashboard.title')}</h1>
         <MonthPicker month={month} basePath="/" locale={locale} labels={{ prev: t('common.previous'), next: t('common.next'), today: t('common.today') }} />
       </div>
 

@@ -2,33 +2,260 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---------------------------------------------------------------- design tokens */
+/* ---------------------------------------------------------------- design tokens
+   Four palettes, each with a light and a dark block. :root and .dark are Azulejo, the default. A new colour must be
+   added to every palette. No nested braces inside these blocks: the contrast tests parse them. */
 @layer base {
   :root {
-    --canvas: 244 239 228; /* ledger paper */
-    --surface: 251 248 241; /* cards: lighter page of the same paper */
-    --raised: 238 232 218;
-    --line: 214 206 188; /* ruled-line tan */
-    --ink: 27 38 33; /* green-black ink */
-    --subtle: 92 98 90;
-    --brass: 138 100 24; /* accents: rules, markers, the coin in the logo */
-    --positive: 27 110 72;
-    --caution: 146 88 8;
-    --negative: 160 32 40; /* red ink */
-    --info: 30 92 138; /* blue ink */
-    --bar-positive: 58 138 98;
-    --bar-caution: 201 150 48;
-    --bar-negative: 196 84 80;
+    --canvas: 244 246 243;
+    --surface: 255 255 255;
+    --raised: 233 237 242;
+    --line: 201 207 220;
+    --ink: 16 24 43;
+    --subtle: 76 88 115;
+    --accent: 31 63 174;
+    --positive: 18 107 79;
+    --caution: 131 80 0;
+    --negative: 168 40 28;
+    --info: 31 63 174;
+    --bar-positive: 29 138 102;
+    --bar-caution: 217 165 20;
+    --bar-negative: 201 67 47;
+    --brand-50: 238 241 253;
+    --brand-100: 219 226 250;
+    --brand-300: 170 188 245;
+    --brand-400: 143 168 245;
+    --brand-500: 74 107 214;
+    --brand-600: 44 79 194;
+    --brand-700: 31 63 174;
+    --hero: 31 63 174;
+    --on-hero: 255 255 255;
+    --tile-ctt: 178 58 40;
+    --on-tile-ctt: 255 255 255;
+    --tile-revolut: 29 95 138;
+    --on-tile-revolut: 255 255 255;
+    --tile-trading212: 242 194 48;
+    --on-tile-trading212: 37 28 0;
+    --tile-traderepublic: 107 63 160;
+    --on-tile-traderepublic: 255 255 255;
+    --tile-meal_card: 233 138 60;
+    --on-tile-meal_card: 42 21 0;
+    --tile-cash: 23 112 92;
+    --on-tile-cash: 255 255 255;
+    --tile-other: 76 88 115;
+    --on-tile-other: 255 255 255;
+    --font-sans: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+    --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+    --radius-card: 0px;
+    --radius-control: 0px;
+    --radius-chip: 0px;
+    --shadow-card: 0 0 #0000;
+    --total-rule: 0 solid transparent;
+    --label-transform: none;
+    --label-spacing: 0;
     color-scheme: light;
   }
   .dark {
-    --canvas: 12 20 17; /* deep ink-green, not neutral black */
+    --canvas: 10 14 30;
+    --surface: 18 24 46;
+    --raised: 30 38 66;
+    --line: 52 62 96;
+    --ink: 238 240 247;
+    --subtle: 162 172 198;
+    --accent: 242 194 48;
+    --positive: 108 208 164;
+    --caution: 242 194 48;
+    --negative: 244 134 118;
+    --info: 143 168 245;
+    --bar-positive: 79 191 148;
+    --bar-caution: 242 194 48;
+    --bar-negative: 236 117 99;
+    color-scheme: dark;
+  }
+  :root[data-palette='caderneta'] {
+    --canvas: 220 232 225;
+    --surface: 242 248 245;
+    --raised: 208 224 216;
+    --line: 169 195 184;
+    --ink: 20 49 92;
+    --subtle: 67 88 112;
+    --accent: 168 51 43;
+    --positive: 18 99 74;
+    --caution: 125 78 6;
+    --negative: 158 42 34;
+    --info: 20 49 92;
+    --bar-positive: 46 125 95;
+    --bar-caution: 184 134 11;
+    --bar-negative: 179 55 47;
+    --brand-50: 232 238 247;
+    --brand-100: 211 222 238;
+    --brand-300: 166 188 220;
+    --brand-400: 146 180 228;
+    --brand-500: 74 111 159;
+    --brand-600: 36 73 124;
+    --brand-700: 20 49 92;
+    --hero: var(--surface);
+    --on-hero: var(--ink);
+    --tile-ctt: var(--raised);
+    --on-tile-ctt: var(--ink);
+    --tile-revolut: var(--raised);
+    --on-tile-revolut: var(--ink);
+    --tile-trading212: var(--raised);
+    --on-tile-trading212: var(--ink);
+    --tile-traderepublic: var(--raised);
+    --on-tile-traderepublic: var(--ink);
+    --tile-meal_card: var(--raised);
+    --on-tile-meal_card: var(--ink);
+    --tile-cash: var(--raised);
+    --on-tile-cash: var(--ink);
+    --tile-other: var(--raised);
+    --on-tile-other: var(--ink);
+    --font-sans: 'Courier Prime', ui-monospace, monospace;
+    --font-display: 'Courier Prime', ui-monospace, monospace;
+    --radius-card: 2px;
+    --radius-control: 2px;
+    --radius-chip: 2px;
+    --shadow-card: 0 0 #0000;
+    --total-rule: 2px solid rgb(var(--accent));
+    --label-transform: none;
+    --label-spacing: 0;
+  }
+  .dark[data-palette='caderneta'] {
+    --canvas: 11 23 27;
+    --surface: 17 34 42;
+    --raised: 27 50 58;
+    --line: 52 80 90;
+    --ink: 224 238 230;
+    --subtle: 150 176 170;
+    --accent: 238 140 124;
+    --positive: 116 208 168;
+    --caution: 230 190 106;
+    --negative: 242 144 132;
+    --info: 146 188 232;
+    --bar-positive: 92 188 150;
+    --bar-caution: 230 190 106;
+    --bar-negative: 232 120 108;
+  }
+  :root[data-palette='talao'] {
+    --canvas: 231 231 226;
+    --surface: 255 255 255;
+    --raised: 239 239 235;
+    --line: 191 191 184;
+    --ink: 22 22 22;
+    --subtle: 85 85 79;
+    --accent: 22 22 22;
+    --positive: 23 101 63;
+    --caution: 124 80 0;
+    --negative: 165 29 29;
+    --info: 29 79 140;
+    --bar-positive: 44 138 88;
+    --bar-caution: 192 138 16;
+    --bar-negative: 201 59 59;
+    --brand-50: 242 242 240;
+    --brand-100: 226 226 222;
+    --brand-300: 189 189 183;
+    --brand-400: 208 208 202;
+    --brand-500: 106 106 100;
+    --brand-600: 58 58 54;
+    --brand-700: 34 34 32;
+    --hero: var(--surface);
+    --on-hero: var(--ink);
+    --tile-ctt: var(--raised);
+    --on-tile-ctt: var(--ink);
+    --tile-revolut: var(--raised);
+    --on-tile-revolut: var(--ink);
+    --tile-trading212: var(--raised);
+    --on-tile-trading212: var(--ink);
+    --tile-traderepublic: var(--raised);
+    --on-tile-traderepublic: var(--ink);
+    --tile-meal_card: var(--raised);
+    --on-tile-meal_card: var(--ink);
+    --tile-cash: var(--raised);
+    --on-tile-cash: var(--ink);
+    --tile-other: var(--raised);
+    --on-tile-other: var(--ink);
+    --font-sans: 'IBM Plex Mono', ui-monospace, monospace;
+    --font-display: 'IBM Plex Mono', ui-monospace, monospace;
+    --radius-card: 0px;
+    --radius-control: 0px;
+    --radius-chip: 0px;
+    --shadow-card: 0 0 #0000;
+    --total-rule: 2px dashed rgb(var(--ink));
+    --label-transform: none;
+    --label-spacing: 0;
+  }
+  .dark[data-palette='talao'] {
+    --canvas: 14 14 14;
+    --surface: 24 24 24;
+    --raised: 38 38 38;
+    --line: 66 66 66;
+    --ink: 238 238 234;
+    --subtle: 166 166 159;
+    --accent: 238 238 234;
+    --positive: 114 209 158;
+    --caution: 227 183 90;
+    --negative: 242 139 130;
+    --info: 142 188 236;
+    --bar-positive: 92 192 140;
+    --bar-caution: 227 183 90;
+    --bar-negative: 234 122 112;
+  }
+  :root[data-palette='ledger'] {
+    --canvas: 244 239 228;
+    --surface: 251 248 241;
+    --raised: 238 232 218;
+    --line: 214 206 188;
+    --ink: 27 38 33;
+    --subtle: 92 98 90;
+    --accent: 138 100 24;
+    --positive: 27 110 72;
+    --caution: 146 88 8;
+    --negative: 160 32 40;
+    --info: 30 92 138;
+    --bar-positive: 58 138 98;
+    --bar-caution: 201 150 48;
+    --bar-negative: 196 84 80;
+    --brand-50: 238 245 240;
+    --brand-100: 217 233 222;
+    --brand-300: 148 196 168;
+    --brand-400: 111 191 148;
+    --brand-500: 58 138 98;
+    --brand-600: 42 112 80;
+    --brand-700: 29 90 64;
+    --hero: var(--surface);
+    --on-hero: var(--ink);
+    --tile-ctt: var(--raised);
+    --on-tile-ctt: var(--ink);
+    --tile-revolut: var(--raised);
+    --on-tile-revolut: var(--ink);
+    --tile-trading212: var(--raised);
+    --on-tile-trading212: var(--ink);
+    --tile-traderepublic: var(--raised);
+    --on-tile-traderepublic: var(--ink);
+    --tile-meal_card: var(--raised);
+    --on-tile-meal_card: var(--ink);
+    --tile-cash: var(--raised);
+    --on-tile-cash: var(--ink);
+    --tile-other: var(--raised);
+    --on-tile-other: var(--ink);
+    --font-sans: 'Inter Variable', system-ui, sans-serif;
+    --font-display: 'Source Serif 4 Variable', Georgia, serif;
+    --radius-card: 0.75rem;
+    --radius-control: 0.5rem;
+    --radius-chip: 9999px;
+    --shadow-card: 0 1px 0 rgb(27 38 33 / 0.05), 0 2px 8px -3px rgb(27 38 33 / 0.12);
+    --total-rule: 3px double rgb(var(--accent));
+    --label-transform: uppercase;
+    --label-spacing: 0.08em;
+  }
+  .dark[data-palette='ledger'] {
+    --canvas: 12 20 17;
     --surface: 18 29 25;
     --raised: 27 41 35;
     --line: 42 60 52;
-    --ink: 236 232 219; /* cream */
+    --ink: 236 232 219;
     --subtle: 148 162 152;
-    --brass: 214 172 78;
+    --accent: 214 172 78;
     --positive: 110 205 160;
     --caution: 226 180 84;
     --negative: 240 126 116;
@@ -36,12 +263,10 @@
     --bar-positive: 111 191 148;
     --bar-caution: 226 180 84;
     --bar-negative: 232 120 110;
-    color-scheme: dark;
   }
 
   html {
     -webkit-tap-highlight-color: transparent;
-    font-feature-settings: 'cv11', 'ss01';
   }
   body {
     @apply bg-canvas text-ink antialiased;
@@ -135,15 +360,17 @@
   .table-row {
     @apply border-b border-line/70 last:border-0;
   }
-  /* Section heading inside cards and pages: serif, ledger style. */
+  /* Section heading inside cards and pages, in the theme's display face. */
   .section-title {
-    @apply font-serif text-[1.05rem] font-semibold tracking-tight text-ink;
+    @apply font-display text-[1.05rem] font-semibold tracking-tight text-ink;
   }
   .eyebrow {
-    @apply text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-subtle;
+    @apply text-xs font-semibold text-subtle;
+    text-transform: var(--label-transform);
+    letter-spacing: var(--label-spacing);
   }
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-subtle transition hover:text-ink;
+    @apply inline-flex items-center gap-1.5 rounded-chip border border-line bg-surface px-3 py-1.5 text-xs font-medium text-subtle transition hover:text-ink;
   }
   .chip-active {
     @apply border-transparent bg-ink text-canvas hover:text-canvas;
@@ -154,19 +381,15 @@
   .skeleton {
     @apply animate-pulse rounded-control bg-raised;
   }
-  /* Figures printed like a statement: serif, lining and tabular numerals. */
+  /* Figures in the theme's display face, with lining and tabular numerals. */
   .figure {
-    @apply font-serif tabular-nums;
+    @apply font-display tabular-nums;
     font-variant-numeric: lining-nums tabular-nums;
   }
-  /* The accountant's total: a double border rule in brass under the figure. */
+  /* The rule under a total; each theme draws its own, or none. */
   .total {
     display: inline-block;
-    border-bottom: 3px double rgb(var(--brass));
+    border-bottom: var(--total-rule);
     padding-bottom: 0.08em;
-  }
-  /* A short brass rule under a page title. */
-  .title-rule {
-    @apply mt-3 h-px w-14 bg-brass/70;
   }
 }

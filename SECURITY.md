@@ -28,7 +28,7 @@ A NestFund é uma app **pessoal e self-hosted**, sem contas de utilizador. Por d
 - A CSP precisa de `'unsafe-inline'` para scripts e estilos (exigência do Next.js sem nonces).
 - Os limites de pedidos são em memória, por processo, e reiniciam com o servidor. Por defeito todos os clientes contam como um só (os cabeçalhos de endereço podem ser forjados): um atacante pode bloquear temporariamente o início de sessão, mas nunca ultrapassar o limite. Se usas Cloudflare Tunnel ou um proxy que define esses cabeçalhos, define `TRUST_PROXY=1` para limitar por endereço.
 - `secret.key` e a base de dados estão no mesmo volume: protege contra fugas da base ou de um backup JSON, não contra quem tem o volume inteiro. Define `NESTFUND_SECRET` para separar a chave.
-- `npm audit` assinala o PostCSS embutido no Next.js (processamento de CSS no *build*, não no servidor em execução). A correção obriga a Next 16 (alteração de versão maior) e fica para uma atualização planeada.
+- O Next.js 15 fixa o PostCSS 8.4.31, que tem avisos de segurança. O `overrides` do `package.json` obriga-o a usar o PostCSS do projeto (8.5.23 ou superior); não o retires enquanto o Next fixar uma versão vulnerável. Para recalcular o `package-lock.json` usa npm 8.3 ou superior, porque versões anteriores ignoram `overrides`.
 
 ## Reportar um problema
 

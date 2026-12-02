@@ -48,12 +48,12 @@ function shiftDay(iso: string, days: number) {
 
 function AccountChips({ name, value, onChange, exclude, accounts }: { name: string; value: AccountId | ''; onChange: (a: AccountId) => void; exclude?: AccountId; accounts: readonly AccountId[] }) {
   const { t } = useI18n();
+  const shown = accounts.filter((a) => a !== exclude);
   return (
-    <div className="flex flex-wrap gap-2" role="radiogroup">
+    <div className="grid grid-cols-3 gap-px border border-line bg-line" role="radiogroup">
       <input type="hidden" name={name} value={value} />
-      {accounts.filter((a) => a !== exclude).map((a) => {
+      {shown.map((a) => {
         const active = a === value;
-        const color = ACCOUNTS[a].color;
         return (
           <button
             key={a}
@@ -61,13 +61,17 @@ function AccountChips({ name, value, onChange, exclude, accounts }: { name: stri
             role="radio"
             aria-checked={active}
             onClick={() => onChange(a)}
-            className={`min-h-10 rounded-full border px-3.5 py-2 text-[13px] font-medium transition ${active ? 'text-white' : 'border-line text-subtle hover:text-ink'}`}
-            style={active ? { background: color, borderColor: color } : undefined}
+            className={`relative flex min-h-12 min-w-0 items-center gap-2 px-2 text-left text-[13px] font-medium transition focus-visible:z-10 ${active ? 'bg-brand-700 text-white' : 'bg-surface text-subtle hover:text-ink'}`}
           >
-            {accountName(a, t)}
+            <span className="h-2.5 w-2.5 shrink-0" style={{ background: ACCOUNTS[a].color }} aria-hidden />
+            <span className="truncate">{accountName(a, t)}</span>
           </button>
         );
       })}
+      {/* Fill the last row, so the line colour behind the grid only shows between cells. */}
+      {Array.from({ length: (3 - (shown.length % 3)) % 3 }, (_, i) => (
+        <span key={i} className="bg-surface" aria-hidden />
+      ))}
     </div>
   );
 }
@@ -125,6 +129,9 @@ export function TransactionForm({
   const topCategories = topCategoryIds.map((id) => categories.find((c) => c.id === id)).filter((c): c is CategoryOption => !!c);
   // Spending: the six most used. Income / transfer: the few categories that fit (salary, income / investment, savings).
   const chipCategories = kind === 'spending' ? topCategories : fitting.slice(0, 6);
+  // One category control at a time: the full list appears on request, or when the chips cannot show the current choice.
+  const [allCategories, setAllCategories] = useState(false);
+  const showSelect = allCategories || chipCategories.length === 0 || (!!categoryId && !chipCategories.some((c) => String(c.id) === categoryId));
   const changeKind = (next: Kind) => {
     setKind(next);
     if (transaction) return;
@@ -148,7 +155,7 @@ export function TransactionForm({
   const suggested = suggestion ? categories.find((c) => c.id === suggestion.categoryId) : undefined;
   const yesterday = shiftDay(today, -1);
   // One-tap repeat: only for a new expense, and only while nothing was typed yet.
-  const recentChips = !transaction && kind === 'spending' && !description.trim() ? recents.slice(0, 5) : [];
+  const recentChips = !transaction && kind === 'spending' && !description.trim() ? recents.slice(0, 3) : [];
   const applyRecent = (r: RecentEntry) => {
     setDescription(r.description);
     if (r.categoryId != null && categories.some((c) => c.id === r.categoryId)) setCategoryId(String(r.categoryId));
@@ -273,9 +280,15 @@ export function TransactionForm({
                 {c.label}
               </button>
             ))}
+            {!showSelect && (
+              <button type="button" className="chip" onClick={() => setAllCategories(true)}>
+                {t('tx.moreCategories')}
+              </button>
+            )}
           </div>
         )}
-        <select name="categoryId" value={categoryId} aria-label={t('tx.category')} className="input" onChange={(e) => pickCategory(e.target.value)}>
+        {/* Always rendered, so its value is always submitted; only hidden while the chips are enough. */}
+        <select name="categoryId" value={categoryId} aria-label={t('tx.category')} className={`input ${showSelect ? '' : 'hidden'}`} onChange={(e) => pickCategory(e.target.value)}>
           <option value="">{t('tx.noCategory')}</option>
           {fitting.map((c) => (
             <option key={c.id} value={c.id}>

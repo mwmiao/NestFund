@@ -35,7 +35,9 @@ export interface NotificationInput {
   uncategorized: number;
   categories: { id: number; kind: string; monthlyBudget: number | null }[];
   spentByCategory: Map<number | null, number>;
-  summary: { hasIncome: boolean; negativePlanned: boolean; plannedAvailable: number; negativeReal: boolean; realAvailable: number };
+  summary: { hasIncome: boolean; negativePlanned: boolean; plannedAvailable: number };
+  /** What is left of the personal budget this month (negative when over), or null without one. */
+  budgetLeft: number | null;
   dismissed: ReadonlySet<string>;
 }
 
@@ -77,12 +79,12 @@ export function computeNotifications(input: NotificationInput): AppNotification[
     }
   }
 
-  if (prefs.negativeBudget && input.summary.hasIncome) {
-    if (input.summary.negativePlanned) {
+  if (prefs.negativeBudget) {
+    if (input.summary.hasIncome && input.summary.negativePlanned) {
       out.push({ id: `neg:${month}:planned`, kind: 'negativeBudget', tone: 'caution', data: { which: 'planned', amount: Math.abs(input.summary.plannedAvailable) } });
     }
-    if (input.summary.negativeReal) {
-      out.push({ id: `neg:${month}:real`, kind: 'negativeBudget', tone: 'caution', data: { which: 'real', amount: Math.abs(input.summary.realAvailable) } });
+    if (input.budgetLeft !== null && input.budgetLeft < 0) {
+      out.push({ id: `neg:${month}:real`, kind: 'negativeBudget', tone: 'caution', data: { which: 'real', amount: -input.budgetLeft } });
     }
   }
 

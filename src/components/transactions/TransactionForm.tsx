@@ -109,7 +109,7 @@ export function TransactionForm({
   initialDate?: string;
   topCategoryIds?: number[];
   /** Rules + history used to suggest a category; suggestions are only ever offered, never applied on their own. */
-  suggest?: { rules: RuleLike[]; history: HistoryHints };
+  suggest?: { rules: RuleLike[]; history: HistoryHints; savingsBank?: string };
   error?: TxFormError | null;
 }) {
   const { t } = useI18n();
@@ -153,7 +153,7 @@ export function TransactionForm({
   const typedMerchant = useDeferredValue(merchant);
   const categoryLikes = useMemo(() => categories.map((c) => ({ id: c.id, key: c.key, kind: c.kind ?? 'expense' })), [categories]);
   const suggestion = useMemo(
-    () => (suggest && !categoryId ? suggestCategory({ description: typedDescription, merchant: typedMerchant, account, kind }, { rules: suggest.rules, history: suggest.history, categories: categoryLikes }) : null),
+    () => (suggest && !categoryId ? suggestCategory({ description: typedDescription, merchant: typedMerchant, account, kind }, { ...suggest, categories: categoryLikes }) : null),
     [suggest, categoryId, typedDescription, typedMerchant, account, kind, categoryLikes],
   );
   const suggested = suggestion ? categories.find((c) => c.id === suggestion.categoryId) : undefined;

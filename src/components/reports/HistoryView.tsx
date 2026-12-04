@@ -6,7 +6,7 @@ import { getI18n } from '@/i18n/server';
 import { computeMonthSummary } from '@/lib/calc';
 import { addMonths, currentMonth, formatDate, monthLabel } from '@/lib/dates';
 import { formatMoney, formatPercent, round2 } from '@/lib/format';
-import { categoryName } from '@/lib/labels';
+import { accountName, categoryName } from '@/lib/labels';
 import { listCategories, listMonthBudgets, listMonthIncomes, listSnapshots, listTransactions, spendingByMonthAndCategory } from '@/lib/repo';
 
 /** "Over time" view of the Reports page: how savings, investments and spending evolved month by month. */
@@ -121,7 +121,7 @@ export async function HistoryView() {
           )}
         </Card>
         <Card title={t('history.houseEvolution')}>
-          {cashChart.length >= 2 ? <LinesChart data={cashChart} xKey="label" label={t('history.houseEvolution')} series={[{ key: 'value', name: 'Trade Republic', color: 'rgb(var(--chart-3))' }]} /> : emptyBalances}
+          {cashChart.length >= 2 ? <LinesChart data={cashChart} xKey="label" label={t('history.houseEvolution')} series={[{ key: 'value', name: accountName('traderepublic', t), color: 'rgb(var(--chart-3))' }]} /> : emptyBalances}
         </Card>
         <Card title={t('history.spendingByCategory')} className="lg:col-span-2">
           {byMonth.size >= 1 ? <BarsChart data={[...byMonth.values()]} xKey="label" label={t('history.spendingByCategory')} stacked series={spendSeries} height={300} /> : emptyMonths}

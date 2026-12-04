@@ -15,6 +15,9 @@ export interface HouseDefaults {
   monthlyContribution: number;
   annualBonus: number;
   initialBalance: number;
+  /** The savings account\'s gross annual rate and the tax on interest, in percent. */
+  rate: number;
+  taxRate: number;
 }
 
 export function HouseSimulator({ defaults }: { defaults: HouseDefaults }) {
@@ -22,10 +25,10 @@ export function HouseSimulator({ defaults }: { defaults: HouseDefaults }) {
   const money = (v: number) => formatMoney(v, locale);
   const [v, setV] = useState({
     ...defaults,
-    tier1Rate: 3,
+    // Both tiers start at the account\'s own rate; a bank that pays less above a limit can be typed in.
+    tier1Rate: defaults.rate,
     tier1Limit: 50_000,
-    tier2Rate: 2.5,
-    taxRate: 28,
+    tier2Rate: defaults.rate,
     years: 10,
   });
   const set = useFieldSetters(setV);

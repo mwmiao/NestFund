@@ -11,7 +11,8 @@ const base = (over: Partial<NotificationInput> = {}): NotificationInput => ({
     { id: 3, kind: 'savings', monthlyBudget: 100 },
   ],
   spentByCategory: new Map(),
-  summary: { hasIncome: true, negativePlanned: false, plannedAvailable: 100, negativeReal: false, realAvailable: 50 },
+  summary: { hasIncome: true, negativePlanned: false, plannedAvailable: 100 },
+  budgetLeft: null,
   dismissed: new Set(),
   ...over,
 });
@@ -19,7 +20,7 @@ const ids = (i: NotificationInput) => computeNotifications(i).map((n) => n.id);
 
 describe('notifications', () => {
   it('everything is off by default', () => {
-    expect(computeNotifications(base({ prefs: DEFAULT_PREFS, uncategorized: 5, today: '2026-11-30', spentByCategory: new Map([[1, 500]]), summary: { hasIncome: true, negativePlanned: true, plannedAvailable: -1, negativeReal: true, realAvailable: -1 } }))).toEqual([]);
+    expect(computeNotifications(base({ prefs: DEFAULT_PREFS, uncategorized: 5, today: '2026-11-30', spentByCategory: new Map([[1, 500]]), summary: { hasIncome: true, negativePlanned: true, plannedAvailable: -1 }, budgetLeft: -1 }))).toEqual([]);
   });
 
   it('weekly reminder needs uncategorised transactions and is once per ISO week', () => {
@@ -55,9 +56,12 @@ describe('notifications', () => {
   });
 
   it('negative budget needs income and reports planned and real separately', () => {
-    const neg = { hasIncome: true, negativePlanned: true, plannedAvailable: -40, negativeReal: true, realAvailable: -10 };
-    expect(computeNotifications(base({ summary: neg })).map((n) => [n.id, n.data.amount])).toEqual([['neg:2026-11:planned', 40], ['neg:2026-11:real', 10]]);
+    const neg = { hasIncome: true, negativePlanned: true, plannedAvailable: -40 };
+    expect(computeNotifications(base({ summary: neg, budgetLeft: -10 })).map((n) => [n.id, n.data.amount])).toEqual([['neg:2026-11:planned', 40], ['neg:2026-11:real', 10]]);
     expect(ids(base({ summary: { ...neg, hasIncome: false } }))).toEqual([]);
+    // The personal budget does not depend on the month's income, and nothing is said within it or without one.
+    expect(ids(base({ summary: { ...neg, hasIncome: false }, budgetLeft: -10 }))).toEqual(['neg:2026-11:real']);
+    expect(ids(base({ budgetLeft: 0 }))).toEqual([]);
   });
 
   it('only enabled kinds are produced', () => {

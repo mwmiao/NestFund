@@ -2,7 +2,9 @@ import { EtfSimulator } from '@/components/simulators/EtfSimulator';
 import { HouseSimulator } from '@/components/simulators/HouseSimulator';
 import { Card, PageHeader } from '@/components/ui';
 import { getI18n, pageTitle } from '@/i18n/server';
-import { currentMonth } from '@/lib/dates';
+import { currentMonth, todayISO } from '@/lib/dates';
+import { rateOn } from '@/lib/interest';
+import { getInterestConfig } from '@/lib/interest-repo';
 import { accountBalances, ensureMonthBudget, getProfile } from '@/lib/repo';
 
 export const generateMetadata = pageTitle('sim.title');
@@ -12,6 +14,8 @@ export default async function SimulatorsPage() {
   const budget = ensureMonthBudget(currentMonth());
   const sumKind = (k: string) => budget.items.filter((i) => i.kind === k).reduce((s, i) => s + i.amount, 0);
   const balances = accountBalances();
+  const interest = getInterestConfig();
+  const percent = (v: number) => Math.round(v * 1e6) / 1e4;
 
   return (
     <>
@@ -28,6 +32,8 @@ export default async function SimulatorsPage() {
               monthlyContribution: sumKind('savings'),
               annualBonus: profile.annualBonus,
               initialBalance: balances.traderepublic.balance,
+              rate: percent(rateOn(interest, todayISO())),
+              taxRate: percent(interest.taxRate),
             }}
           />
         </Card>

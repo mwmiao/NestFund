@@ -335,7 +335,6 @@ export interface MonthSummary {
   savingsRate: number;
   byCategory: CategoryTotal[]; // all spending incl. meal card, excl. contributions
   negativePlanned: boolean;
-  negativeReal: boolean;
 }
 
 /**
@@ -408,7 +407,6 @@ export function computeMonthSummary(budget: MonthBudget, txs: Transaction[], cat
     savingsRate: savingsRate(savingsTotal, income),
     byCategory: totalsByCategory(spending.filter((t) => !isContribution(t))),
     negativePlanned: plannedAvailable < 0,
-    negativeReal: realAvailable < 0,
   };
 }
 

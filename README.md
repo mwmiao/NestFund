@@ -23,6 +23,8 @@ O NestFund é um painel de finanças pessoais self-hosted. Planeia o salário, r
 - **Contas com propósito** — Banco CTT, Revolut, Trading 212, Trade Republic e cartão de refeição, cada uma com saldo e movimentos.
 - **Registo rápido** — compra, despesa, receita ou transferência em poucos toques, com anexos e recorrências.
 - **Orçamento mensal** — despesas fixas, lazer, ETF e poupança, planeado vs. real.
+- **Orçamento pessoal** — em **Personalizar**, no painel, defines um valor mensal para as despesas do dia a dia; podes ocultá-lo.
+- **Poupança em qualquer banco** — o nome do banco e a taxa de juro mudam-se em Carteira; uma nova taxa conta a partir da data escolhida e os juros já creditados não são recalculados.
 - **Objetivos** — reserva de emergência, entrada para casa e independência financeira, com progresso automático.
 - **Trading 212 automática** — valor, capital investido e posições sincronizados a cada 6 horas (só leitura).
 - **Simuladores** — entrada para casa com TANB escalonada e juros líquidos de IRS; projeção de ETF.
@@ -84,7 +86,7 @@ Em **Definições › Backup e dados** encontras tudo num só sítio.
 | Importar | Carrega um `.json` de backup ou um `.csv` de transações. Vês uma **pré-visualização** do que será criado, atualizado e ignorado, e só depois confirmas. |
 | Importar o extrato do banco | **Importar um extrato do banco** (em Transações ou aqui): escolhes a conta, carregas o CSV do banco, confirmas que colunas são a data, a descrição e o montante e revês cada linha. Os possíveis duplicados começam desmarcados; só as linhas marcadas são criadas, depois de guardada uma cópia da base de dados. As categorias vêm das tuas regras (histórico e nomes conhecidos só se pedires). |
 
-O ficheiro JSON leva os teus registos (incluindo o rendimento mensal e os juros creditados) e as preferências (juros, contas ocultas, notificações, backups automáticos, configuração inicial). **Não** leva os recibos nem a chave do Trading 212: a chave da API **nunca** vai nas exportações, por isso, ao reconectar, volta a colá-la em Definições.
+O ficheiro JSON leva os teus registos (incluindo o rendimento mensal e os juros creditados) e as preferências (juros e banco da poupança, orçamento pessoal, contas ocultas, notificações, backups automáticos, configuração inicial). **Não** leva os recibos nem a chave do Trading 212: a chave da API **nunca** vai nas exportações, por isso, ao reconectar, volta a colá-la em Definições.
 
 ### Restaurar um backup JSON (qualquer instalação)
 

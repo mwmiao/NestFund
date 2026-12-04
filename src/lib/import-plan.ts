@@ -2,6 +2,7 @@ import 'server-only';
 import { dictionaries } from '@/i18n/config';
 import { emptyData, planRestore, validateBackup, type BackupData, type BCategory, type InvalidItem, type RestorePlan } from './backup-format';
 import { readBackupData, type StagedKind } from './backup';
+import { getSavingsBankName } from './repo';
 import { parseTransactionsCsv, type CsvInvalid } from './tx-csv';
 
 export type ImportPlanResult =
@@ -56,7 +57,7 @@ export function buildImportPlan(kind: StagedKind, content: string): ImportPlanRe
     };
   }
   const created = new Map<string, BCategory>();
-  const parsed = parseTransactionsCsv(content, makeResolver(current.categories, created));
+  const parsed = parseTransactionsCsv(content, makeResolver(current.categories, created), getSavingsBankName());
   if (!parsed.hasHeader) return { ok: false, error: 'noHeader' };
   const data: BackupData = { ...emptyData(), categories: [...created.values()], transactions: parsed.transactions };
   return { ok: true, kind, plan: planRestore(data, current), fileTransactions: parsed.transactions, invalid: [], csvInvalid: parsed.invalid, exportedAt: '', period: null };

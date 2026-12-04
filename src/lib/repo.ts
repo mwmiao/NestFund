@@ -9,6 +9,8 @@ import { expectedPayDate } from './payday';
 import { accountBalance, allocateGoals, type AccountBalance } from './calc';
 import { memo } from './cache';
 import { INTEREST_ACCOUNT, materializeInterest } from './interest-repo';
+import { cleanPersonalBudget, type PersonalBudget } from './personal-budget';
+import { DEFAULT_SAVINGS_BANK, cleanBankName } from './savings-bank';
 import { ACCOUNT_IDS, ONBOARDING_STEPS } from './types';
 import type {
   AccountId,
@@ -59,6 +61,27 @@ export function saveHiddenAccounts(ids: AccountId[]) {
 export function visibleAccounts(keep: readonly AccountId[] = []): AccountId[] {
   const hidden = new Set(getHiddenAccounts());
   return ACCOUNT_IDS.filter((a) => !hidden.has(a) || keep.includes(a));
+}
+
+// ---------------------------------------------------------------- savings bank
+
+export function getSavingsBankName(): string {
+  return cleanBankName(getSetting('savings_bank')) ?? DEFAULT_SAVINGS_BANK;
+}
+
+export function saveSavingsBankName(name: string) {
+  setSetting('savings_bank', cleanBankName(name) ?? DEFAULT_SAVINGS_BANK);
+}
+
+// ---------------------------------------------------------------- personal budget
+
+export function getPersonalBudget(): PersonalBudget | null {
+  return cleanPersonalBudget(getSetting('personal_budget'));
+}
+
+/** null hides the figure. */
+export function savePersonalBudget(budget: PersonalBudget | null) {
+  setSetting('personal_budget', cleanPersonalBudget(budget));
 }
 
 // ---------------------------------------------------------------- onboarding / fresh start

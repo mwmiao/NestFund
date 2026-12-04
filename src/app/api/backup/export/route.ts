@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 import { appVersion, buildBackupFile, readBackupData } from '@/lib/backup';
 import { toCsv } from '@/lib/csv';
 import { isISODate } from '@/lib/dates';
-import { accountBalances } from '@/lib/repo';
+import { accountBalances, getSavingsBankName } from '@/lib/repo';
 import { CSV_COLUMNS } from '@/lib/tx-csv';
 import { ACCOUNT_IDS, ACCOUNTS } from '@/lib/types';
 
@@ -57,7 +57,7 @@ export function GET(req: NextRequest) {
       break;
     case 'accounts': {
       const balances = accountBalances();
-      rows = [['account', 'name', 'balance', 'invested', 'last_check_in'], ...ACCOUNT_IDS.map((id) => [id, ACCOUNTS[id].name, num(balances[id].balance), num(balances[id].invested), balances[id].since ?? ''])];
+      rows = [['account', 'name', 'balance', 'invested', 'last_check_in'], ...ACCOUNT_IDS.map((id) => [id, id === 'traderepublic' ? safe(getSavingsBankName()) : ACCOUNTS[id].name, num(balances[id].balance), num(balances[id].invested), balances[id].since ?? ''])];
       break;
     }
     case 'snapshots':

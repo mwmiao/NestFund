@@ -1,11 +1,15 @@
 import Link from 'next/link';
+import { savePersonalBudgetAction } from '@/app/actions';
+import { AmountInput } from '@/components/AmountInput';
+import { SubmitButton } from '@/components/SubmitButton';
 import { Hint } from '@/components/ui';
 import type { TFunction } from '@/i18n/config';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, toInputDecimal } from '@/lib/format';
 import { accountName } from '@/lib/labels';
+import { budgetLeft, type PersonalBudget } from '@/lib/personal-budget';
 import type { Tile } from '@/lib/tiles';
 
-/** The dashboard's opening block: net worth and what is left to spend, over one tile per account sized by its balance. */
+/** The dashboard's opening block: net worth and what is left of the personal budget, over one tile per account sized by its balance. */
 export function Hero({
   netWorth,
   tiles,
@@ -13,9 +17,10 @@ export function Hero({
   mealSpent,
   saved,
   savingsPlanned,
-  canSpend,
-  showSetIncome,
+  budget,
+  everydaySpent,
   month,
+  back,
   t,
   locale,
 }: {
@@ -25,14 +30,18 @@ export function Hero({
   mealSpent: number;
   saved: number;
   savingsPlanned: number;
-  /** What is left to spend, or null while the month has no income. */
-  canSpend: number | null;
-  showSetIncome: boolean;
+  /** The user's own monthly budget, or null while none is shown. */
+  budget: PersonalBudget | null;
+  /** This month's everyday spending, which the budget is measured against. */
+  everydaySpent: number;
   month: string;
+  /** Where saving the budget returns to. */
+  back: string;
   t: TFunction;
   locale: string;
 }) {
   const money = (v: number) => formatMoney(v, locale);
+  const left = budgetLeft(budget, everydaySpent);
   return (
     <section className="mb-4">
       {/* Each "i" takes the hero's own colour: its usual muted one disappears on the block. */}
@@ -44,29 +53,41 @@ export function Hero({
         <div className="figure mt-1 text-[2.6rem] font-bold leading-tight tracking-tight sm:text-6xl">
           <span className="total">{money(netWorth)}</span>
         </div>
-        <p className="mt-2 text-lg [&_button]:border-current [&_button]:text-on-hero">
-          {canSpend === null ? (
-            <>
-              {t('dashboard.noIncomeYet')}
-              {showSetIncome && (
-                <>
-                  {' '}
-                  <Link href={`/budget?m=${month}#income`} className="font-medium underline">
-                    {t('dashboard.setIncome')}
-                  </Link>
-                </>
+        {budget && left !== null && (
+          <p className="mt-2 text-lg [&_button]:border-current [&_button]:text-on-hero">
+            {left < 0 ? (
+              <>
+                <span aria-hidden>▲ </span>
+                {t('dashboard.budgetOver', { amount: money(-left), budget: money(budget.amount) })}
+              </>
+            ) : (
+              t('dashboard.budgetLeft', { amount: money(left), budget: money(budget.amount) })
+            )}
+            <Hint text={t('dashboard.budgetHint')} />
+          </p>
+        )}
+        {/* Keyed on the amount so the form closes once a new budget is saved. */}
+        <details key={budget?.amount ?? 'none'} className="mt-3">
+          <summary className="inline-flex min-h-11 cursor-pointer select-none items-center rounded-control border border-current px-4 text-sm font-medium">
+            {t('dashboard.personalize')}
+          </summary>
+          <form action={savePersonalBudgetAction} className="mt-3 max-w-sm rounded-control bg-surface p-3 text-ink">
+            <input type="hidden" name="back" value={back} />
+            <label className="block">
+              <span className="label">{t('dashboard.budgetAmount')} (€)</span>
+              <AmountInput name="amount" required defaultValue={budget ? toInputDecimal(budget.amount) : ''} className="input tabular-nums" />
+            </label>
+            <p className="muted mt-2 text-xs">{t('dashboard.budgetHint')}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <SubmitButton className="btn-primary">{t('common.save')}</SubmitButton>
+              {budget && (
+                <button type="submit" name="hide" value="1" formNoValidate className="btn-ghost">
+                  {t('dashboard.budgetHide')}
+                </button>
               )}
-            </>
-          ) : canSpend < 0 ? (
-            <>
-              <span aria-hidden>▲ </span>
-              {t('dashboard.overBy', { amount: money(Math.abs(canSpend)) })}
-            </>
-          ) : (
-            t('dashboard.freeToSpend', { amount: money(canSpend) })
-          )}
-          <Hint text={t('dashboard.canSpendHint')} />
-        </p>
+            </div>
+          </form>
+        </details>
       </div>
 
       {tiles.length > 0 && (

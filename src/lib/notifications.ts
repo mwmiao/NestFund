@@ -3,7 +3,8 @@ import { computeMonthSummary } from './calc';
 import { getDb, getSetting, setSetting } from './db';
 import { currentMonth, todayISO } from './dates';
 import { DEFAULT_PREFS, PREF_KEYS, computeNotifications, type AppNotification, type NotificationPrefs } from './notifications-calc';
-import { ensureMonthBudget, listCategories, listTransactions } from './repo';
+import { budgetLeft } from './personal-budget';
+import { ensureMonthBudget, getPersonalBudget, listCategories, listTransactions } from './repo';
 
 const PREFS_KEY = 'notifications';
 const DISMISSED_KEY = 'notifications_dismissed';
@@ -50,9 +51,8 @@ export function loadNotifications(): AppNotification[] {
       hasIncome: summary.income > 0,
       negativePlanned: summary.negativePlanned,
       plannedAvailable: summary.plannedAvailable,
-      negativeReal: summary.negativeReal,
-      realAvailable: summary.realAvailable,
     },
+    budgetLeft: budgetLeft(getPersonalBudget(), summary.variableSpent),
     dismissed: new Set(getDismissed()),
   });
 }

@@ -62,7 +62,7 @@ function accountsOrAll() {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { locale, t } = await getI18n();
+  const { locale, savingsBank, t } = await getI18n();
   const { theme, palette } = await appearance();
   return (
     <html lang={locale} className={theme === 'dark' ? 'dark' : ''} data-palette={palette}>
@@ -73,7 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           {t('nav.skipToContent')}
         </a>
-        <I18nProvider locale={locale}>
+        <I18nProvider locale={locale} savingsBank={savingsBank}>
           <AccountsProvider visible={accountsOrAll()}>
             <Sidebar theme={theme} />
             <Header theme={theme} />

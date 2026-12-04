@@ -4,6 +4,9 @@ import { fromCents as e, getDb, getSetting, setSetting, toCents as c } from './d
 import { todayISO } from './dates';
 import {
   DEFAULT_INTEREST_CONFIG,
+  MAX_ANNUAL_RATE,
+  cleanRateChanges,
+  rateOn,
   buildDeltas,
   creditDateFor,
   interestOverview,
@@ -30,12 +33,14 @@ const clamp = (v: unknown, min: number, max: number, fallback: number) => (typeo
 export function getInterestConfig(): InterestConfig {
   const raw = (getSetting('interest') ?? {}) as Record<string, unknown>;
   const d = DEFAULT_INTEREST_CONFIG;
+  const rateChanges = cleanRateChanges(raw.rateChanges);
   return {
     enabled: typeof raw.enabled === 'boolean' ? raw.enabled : d.enabled,
-    annualRate: clamp(raw.annualRate, 0, 0.2, d.annualRate),
+    annualRate: clamp(raw.annualRate, 0, MAX_ANNUAL_RATE, d.annualRate),
     taxRate: clamp(raw.taxRate, 0, 0.6, d.taxRate),
     depositLagDays: Math.round(clamp(raw.depositLagDays, 0, 3, d.depositLagDays)),
     withdrawalLagDays: Math.round(clamp(raw.withdrawalLagDays, 0, 3, d.withdrawalLagDays)),
+    ...(rateChanges.length ? { rateChanges } : {}),
   };
 }
 
@@ -125,7 +130,7 @@ export function materializeInterest(today = todayISO()): number {
         if (have.has(month)) continue;
         // Rebuilt every time so a credit booked a moment ago is part of the next month's balance.
         const st = monthStatement(loadDeltas(), month, cfg);
-        const info = insert.run(INTEREST_ACCOUNT, month, st.creditDate, c(st.opening), c(st.deposits), c(st.withdrawals), c(st.gross), c(st.tax), c(st.net), c(st.closing), cfg.annualRate, cfg.taxRate);
+        const info = insert.run(INTEREST_ACCOUNT, month, st.creditDate, c(st.opening), c(st.deposits), c(st.withdrawals), c(st.gross), c(st.tax), c(st.net), c(st.closing), rateOn(cfg, monthEnd(month)), cfg.taxRate);
         booked += info.changes;
       }
     })();

@@ -25,11 +25,14 @@ const HEADER_ALIASES: Record<string, (typeof CSV_COLUMNS)[number]> = {
   notas: 'notes',
 };
 
-/** Accepts account ids ("revolut") or display names ("Banco CTT", "Trade Republic"). */
-export function parseAccount(raw: string): AccountId | null {
-  const v = raw.trim().toLowerCase().replace(/\s+/g, '');
+const compact = (v: string) => v.trim().toLowerCase().replace(/\s+/g, '');
+
+/** Accepts account ids ("revolut"), display names ("Banco CTT", "Trade Republic") and the user's name for the savings bank. */
+export function parseAccount(raw: string, savingsBank?: string): AccountId | null {
+  const v = compact(raw);
   if (!v) return null;
-  return ACCOUNT_IDS.find((id) => id === v || ACCOUNTS[id].name.toLowerCase().replace(/\s+/g, '') === v || (id === 'ctt' && v.includes('ctt'))) ?? null;
+  const hit = ACCOUNT_IDS.find((id) => id === v || compact(ACCOUNTS[id].name) === v || (id === 'ctt' && v.includes('ctt')));
+  return hit ?? (savingsBank && compact(savingsBank) === v ? 'traderepublic' : null);
 }
 
 export interface CsvInvalid {
@@ -48,8 +51,9 @@ export interface ParsedTransactionsCsv {
 
 /**
  * @param resolveCategory maps the category text of a row to a category ref (existing or new); null/'' for none.
+ * @param savingsBank the user's current name for the savings account.
  */
-export function parseTransactionsCsv(textInput: string, resolveCategory: (raw: string) => string | null): ParsedTransactionsCsv {
+export function parseTransactionsCsv(textInput: string, resolveCategory: (raw: string) => string | null, savingsBank?: string): ParsedTransactionsCsv {
   const rows = parseCsv(textInput.replace(/^﻿/, ''));
   const out: ParsedTransactionsCsv = { transactions: [], invalid: [], hasHeader: false };
   if (rows.length === 0) return out;
@@ -81,10 +85,10 @@ export function parseTransactionsCsv(textInput: string, resolveCategory: (raw: s
     // Rows without a type are purchases; the sign of the amount is ignored.
     const type = (typeRaw || 'purchase') as BTransaction['type'];
     const accountRaw = col(row, 'account');
-    const account = accountRaw ? parseAccount(accountRaw) : 'ctt';
+    const account = accountRaw ? parseAccount(accountRaw, savingsBank) : 'ctt';
     if (!account) return fail('account');
     const toRaw = col(row, 'to_account');
-    const toAccount = toRaw ? parseAccount(toRaw) : null;
+    const toAccount = toRaw ? parseAccount(toRaw, savingsBank) : null;
     if (toRaw && !toAccount) return fail('account');
     if (type === 'transfer' && (!toAccount || toAccount === account)) return fail('transfer');
     const method = col(row, 'payment_method').toLowerCase();

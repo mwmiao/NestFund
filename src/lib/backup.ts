@@ -22,7 +22,7 @@ import {
 import { currentMonth, isActiveInMonth } from './dates';
 import { getInterestConfig } from './interest-repo';
 import { getNotificationPrefs } from './notifications';
-import { accountBalances, getHiddenAccounts, getOnboarding, getProfile, listBudgetItems, listCategories, listGoalsStored, listMonthBudgets, listMonthIncomes, listSnapshots, listTransactions } from './repo';
+import { accountBalances, getHiddenAccounts, getOnboarding, getPersonalBudget, getProfile, getSavingsBankName, listBudgetItems, listCategories, listGoalsStored, listMonthBudgets, listMonthIncomes, listSnapshots, listTransactions } from './repo';
 import { listRules } from './rules-repo';
 import { ACCOUNT_IDS, type Transaction } from './types';
 
@@ -53,6 +53,8 @@ const SETTING_ROWS: Record<keyof BSettings, string> = {
   notifications: 'notifications',
   backupSchedule: 'backup_schedule',
   onboarding: 'onboarding',
+  savingsBank: 'savings_bank',
+  personalBudget: 'personal_budget',
 };
 
 /** The preferences the user has saved; one never saved is left out, so importing does not pin today's default. */
@@ -64,6 +66,8 @@ function readSettings(): BSettings | null {
     // Read directly: backup-schedule.ts imports this module. cleanSettings() validates the value.
     backupSchedule: () => getSetting(SETTING_ROWS.backupSchedule),
     onboarding: getOnboarding,
+    savingsBank: getSavingsBankName,
+    personalBudget: getPersonalBudget,
   };
   const saved = (Object.keys(read) as (keyof BSettings)[]).filter((k) => getSetting(SETTING_ROWS[k]) != null);
   return cleanSettings(Object.fromEntries(saved.map((k) => [k, read[k]()])));

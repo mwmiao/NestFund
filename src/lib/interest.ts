@@ -1,4 +1,4 @@
-// Interest on the Trade Republic cash account. Pure functions (no I/O), so every rule below is covered by tests.
+// Interest on the savings account (id `traderepublic`, at whichever bank holds it). Pure functions (no I/O), so every rule below is covered by tests.
 //
 // How the real account works, as modelled here:
 //  - A gross annual rate (3 %, not net) applied DAILY on the balance, with a 365-day year.
@@ -7,12 +7,13 @@
 //    so there is no interest on interest inside a month.
 //  - A deposit starts earning the day after (configurable); money leaving stops earning on the day it leaves (configurable).
 import { accountDelta } from './calc';
+import { isISODate } from './dates';
 import { round2 } from './format';
 import type { AccountId, Transaction } from './types';
 
 export interface InterestConfig {
   enabled: boolean;
-  /** Gross annual rate as a decimal: 0.03 = 3 %. */
+  /** Gross annual rate as a decimal: 0.03 = 3 %. Applies before the first of `rateChanges`. */
   annualRate: number;
   /** IRS withheld on the interest: 0.28 = 28 %. */
   taxRate: number;
@@ -20,11 +21,21 @@ export interface InterestConfig {
   depositLagDays: number;
   /** Days after a withdrawal until the money stops earning (0 = it stops the day it leaves). */
   withdrawalLagDays: number;
+  /** Later rates, oldest first, each from its own date. Absent while the rate never changed. */
+  rateChanges?: RateChange[];
 }
+
+export interface RateChange {
+  /** YYYY-MM-DD: first day the rate applies. */
+  from: string;
+  annualRate: number;
+}
+
+export const MAX_ANNUAL_RATE = 0.2;
 
 export const DEFAULT_INTEREST_CONFIG: InterestConfig = { enabled: true, annualRate: 0.03, taxRate: 0.28, depositLagDays: 1, withdrawalLagDays: 0 };
 
-/** Day-count basis used by Trade Republic. */
+/** Day-count basis. */
 export const DAYS_IN_YEAR = 365;
 
 export interface BalanceDelta {
@@ -53,6 +64,37 @@ export const nextMonth = (month: string) => {
 };
 /** The day interest earned in `month` is credited: the 1st of the following month. */
 export const creditDateFor = (month: string) => monthStart(nextMonth(month));
+
+// ---------------------------------------------------------------- rates
+
+/** The gross annual rate in force on `date`. */
+export const rateOn = (cfg: Pick<InterestConfig, 'annualRate' | 'rateChanges'>, date: string): number =>
+  cfg.rateChanges?.filter((c) => c.from <= date).at(-1)?.annualRate ?? cfg.annualRate;
+
+const sameRate = (a: number, b: number) => Math.abs(a - b) < 1e-9;
+
+/**
+ * The settings with `rate` in force from `from` onwards: earlier days keep their rate, and changes scheduled on or after
+ * that day are replaced. Entering the rate already in force that day changes nothing.
+ */
+export function withRateFrom(cfg: InterestConfig, from: string, rate: number): InterestConfig {
+  if (sameRate(rateOn(cfg, from), rate)) return cfg;
+  const { rateChanges = [], ...rest } = cfg;
+  const kept = rateChanges.filter((c) => c.from < from);
+  if (!sameRate(kept.at(-1)?.annualRate ?? cfg.annualRate, rate)) kept.push({ from, annualRate: rate });
+  return kept.length ? { ...rest, rateChanges: kept } : rest;
+}
+
+/** Rate changes read from storage or a backup: unusable entries are dropped, one per date, oldest first. */
+export function cleanRateChanges(raw: unknown): RateChange[] {
+  if (!Array.isArray(raw)) return [];
+  const byDate = new Map<string, number>();
+  for (const c of raw as unknown[]) {
+    const { from, annualRate } = (c ?? {}) as { from?: unknown; annualRate?: unknown };
+    if (typeof from === 'string' && isISODate(from) && typeof annualRate === 'number' && annualRate >= 0 && annualRate <= MAX_ANNUAL_RATE) byDate.set(from, annualRate);
+  }
+  return [...byDate].map(([from, annualRate]) => ({ from, annualRate })).sort((a, b) => a.from.localeCompare(b.from));
+}
 
 // ---------------------------------------------------------------- daily interest
 
@@ -101,7 +143,7 @@ export function dailyAccruals(deltas: BalanceDelta[], from: string, to: string, 
   for (let day = from; day <= to; day = addDays(day, 1)) {
     while (i < effective.length && effective[i].at <= day) base += effective[i++].amount;
     // Earlier days (before `from`) are folded into the base by the loop above on the first iteration.
-    out.push({ date: day, base: Math.max(base, 0), gross: dailyGross(base, cfg) });
+    out.push({ date: day, base: Math.max(base, 0), gross: dailyGross(base, { annualRate: rateOn(cfg, day) }) });
   }
   return out;
 }
@@ -202,15 +244,17 @@ export function interestOverview(deltas: BalanceDelta[], today: string, cfg: Int
   const statement = monthStatement(deltas, month, cfg);
   const remaining = dailyAccruals(deltas, today, end, cfg);
   const remainingGross = round2(remaining.reduce((s, d) => s + d.gross, 0));
+  const grossToday = dailyGross(baseToday, { annualRate: rateOn(cfg, today) });
+  const grossTomorrow = dailyGross(baseTomorrow, { annualRate: rateOn(cfg, tomorrow) });
 
   return {
     today,
     baseToday,
     baseTomorrow,
-    dailyGrossToday: dailyGross(baseToday, cfg),
-    dailyNetToday: netOfTax(dailyGross(baseToday, cfg), cfg),
-    dailyGrossTomorrow: dailyGross(baseTomorrow, cfg),
-    dailyNetTomorrow: netOfTax(dailyGross(baseTomorrow, cfg), cfg),
+    dailyGrossToday: grossToday,
+    dailyNetToday: netOfTax(grossToday, cfg),
+    dailyGrossTomorrow: grossTomorrow,
+    dailyNetTomorrow: netOfTax(grossTomorrow, cfg),
     accruedGross,
     accruedNet,
     monthGross: statement.gross,
@@ -233,7 +277,7 @@ export interface CreditLike {
 }
 
 /**
- * Turns the account's history into balance changes. A balance check-in (what the Trade Republic app shows) is treated
+ * Turns the account's history into balance changes. A balance check-in (what the bank's app shows) is treated
  * as a correction to whatever the app had worked out, so real figures always win and nothing is double counted.
  * Same-day ordering mirrors accountBalance(): a movement logged after a check-in on the same day comes after it.
  */

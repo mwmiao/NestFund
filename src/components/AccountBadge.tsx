@@ -3,7 +3,7 @@ import { ACCOUNTS, type AccountId } from '@/lib/types';
 const MEAL_ICON = 'M7 3v8m-2-8v4a2 2 0 004 0V3M7 11v10M17 3c-1.7 1-3 3.2-3 6v3h3v9';
 
 /**
- * Colour-coded account label so Banco CTT, Revolut, Trading 212, Trade Republic and the
+ * Colour-coded account label so Banco CTT, Revolut, Trading 212, the savings bank and the
  * meal card are told apart at a glance. The meal card also gets a cutlery icon, so it is
  * distinguishable without relying on colour alone.
  */

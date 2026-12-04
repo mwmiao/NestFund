@@ -157,6 +157,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       </h2>
       <Card className="mb-6">
         <p className="muted mb-4 text-sm">{t('settings.accountsHint')}</p>
+        <p className="mb-4">
+          <Link href="/portfolio#savings" className="link">
+            {t('settings.savingsBankLink')}
+          </Link>
+        </p>
         {sp.accounts === 'saved' && (
           <div className="mb-4">
             <Alert tone="success">{t('common.saved')}</Alert>

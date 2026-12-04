@@ -363,6 +363,22 @@ export async function saveAllBalancesAction(fd: FormData) {
   redirect('/?saved=1');
 }
 
+// ---------------------------------------------------------------- personal budget
+
+/** Sets the monthly everyday-spending budget shown on the dashboard, or hides it (`hide`). */
+export async function savePersonalBudgetAction(fd: FormData) {
+  const back = safeBack(fd, '/');
+  if (fd.get('hide') === '1') repo.savePersonalBudget(null);
+  else {
+    const amount = optNum(fd, 'amount');
+    // An unreadable or zero amount changes nothing.
+    if (amount == null || amount < 0.01) redirect(back);
+    repo.savePersonalBudget({ amount });
+  }
+  refresh();
+  redirect(withParam(back, 'saved', '1'));
+}
+
 // ---------------------------------------------------------------- onboarding (fresh start)
 
 const nextStep = (step: repo.OnboardingStep) => {
@@ -456,7 +472,7 @@ export async function setupGoalsAction(fd: FormData) {
       monthly: Math.abs(optNum(fd, `${g.prefix}Monthly`) ?? current?.monthly ?? 0),
       targetDate: optMonth(fd, `${g.prefix}Date`) ?? current?.targetDate ?? null,
       color: current?.color ?? g.color,
-      // Both goals follow the Trade Republic balance.
+      // Both goals follow the savings account balance.
       account: 'traderepublic',
     });
   }

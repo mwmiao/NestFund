@@ -20,6 +20,7 @@ import {
   ensureMonthBudget,
   getMonthIncome,
   getOnboarding,
+  getPersonalBudget,
   getProfile,
   listMonthIncomes,
   hasSampleData,
@@ -29,6 +30,7 @@ import {
   materializeRecurring,
   visibleAccounts,
 } from '@/lib/repo';
+import { budgetLeft } from '@/lib/personal-budget';
 import { etfSummary } from '@/lib/portfolio';
 import { getT212Status, listT212History } from '@/lib/t212';
 import { accountTiles } from '@/lib/tiles';
@@ -65,6 +67,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   const netWorth = NET_WORTH_ACCOUNTS.reduce((sum, a) => sum + balances[a].balance, 0);
   const spent = s.manualSpent + s.mealCardSpent;
+  const personalBudget = getPersonalBudget();
+  const left = budgetLeft(personalBudget, s.variableSpent);
   const saved = s.etfTransferred + s.savingsTransferred;
   // No salary is ever assumed: until the month's income is entered by hand, the budget shows "not defined".
   const hasIncome = monthIncome != null || s.income > 0;
@@ -133,9 +137,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </Link>
           </Alert>
         )}
-        {/* Budget alerts only make sense once there is income to compare against. */}
+          {/* The planned budget can only be judged once there is income to compare against. */}
         {hasIncome && s.negativePlanned && <Alert tone="danger">{t('dashboard.alertPlanned', { amount: money(Math.abs(s.plannedAvailable)) })}</Alert>}
-        {hasIncome && s.negativeReal && <Alert tone="warning">{t('dashboard.alertReal', { amount: money(Math.abs(s.realAvailable)) })}</Alert>}
+        {left !== null && left < 0 && <Alert tone="warning">{t('dashboard.alertReal', { amount: money(-left) })}</Alert>}
       </div>
 
       {setupMode && <SetupPanel onboarding={onboarding} t={t} />}
@@ -147,9 +151,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         mealSpent={s.mealCardSpent}
         saved={saved}
         savingsPlanned={s.savingsTotal}
-        canSpend={hasIncome ? s.realAvailable : null}
-        showSetIncome={!hasIncome && !setupMode}
+        budget={personalBudget}
+        everydaySpent={s.variableSpent}
         month={month}
+        back={isMonth(m) ? `/?m=${month}` : '/'}
         t={t}
         locale={locale}
       />

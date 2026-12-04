@@ -199,6 +199,7 @@ export interface CategoryContext {
   rules: RuleLike[];
   history: HistoryHints;
   categories: (CategoryLike & { name: string })[];
+  savingsBank?: string;
 }
 
 /** Category ref for a row. Only the user's own rules apply unless `useHints` also allows history and known names. */

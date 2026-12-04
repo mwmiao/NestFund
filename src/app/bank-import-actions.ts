@@ -6,7 +6,7 @@ import { applyRestore, discardStaged, readBackupData, readStaged, stageImport } 
 import { emptyData, planRestore, type BTransaction } from '@/lib/backup-format';
 import { MAX_BANK_ROWS, categoryFor, decodeStatement, parseBankRows, readBankTable, readMapping } from '@/lib/bank-csv';
 import { tooMany } from '@/lib/rate-limit';
-import { listCategories } from '@/lib/repo';
+import { getSavingsBankName, listCategories } from '@/lib/repo';
 import { historyHints, listRules } from '@/lib/rules-repo';
 import { MAX_TEXT, clampText } from '@/lib/security';
 import { asAccountId } from '@/lib/types';
@@ -58,7 +58,7 @@ export async function confirmBankImportAction(fd: FormData) {
   if (ticked.length === 0) redirect(previewHref(fd, 'none'));
   if (ticked.length > MAX_BANK_ROWS) redirect(previewHref(fd, 'tooMany'));
 
-  const ctx = { rules: listRules(), history: historyHints(), categories: listCategories() };
+  const ctx = { rules: listRules(), history: historyHints(), categories: listCategories(), savingsBank: getSavingsBankName() };
   const useHints = field(fd, 'hints') === '1';
   const selected: BTransaction[] = ticked.map((row) => ({
     date: row.date,

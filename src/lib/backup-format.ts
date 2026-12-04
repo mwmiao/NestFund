@@ -2,8 +2,10 @@
 // import would do, and is covered by tests. Nothing here writes; backup.ts applies a plan the user has confirmed.
 import { isISODate, isMonth } from './dates';
 import { normalize } from './categorize';
-import type { InterestConfig } from './interest';
+import { MAX_ANNUAL_RATE, cleanRateChanges, type InterestConfig } from './interest';
 import { PREF_KEYS } from './notifications-calc';
+import { cleanPersonalBudget, type PersonalBudget } from './personal-budget';
+import { cleanBankName } from './savings-bank';
 import { ACCOUNT_IDS, BUDGET_ITEM_KINDS, CATEGORY_KINDS, GOAL_KINDS, ONBOARDING_STEPS, PAYMENT_METHODS, RECURRENCES, TX_TYPES, type MonthIncome } from './types';
 
 export const BACKUP_FORMAT = 'nestfund-backup';
@@ -115,6 +117,9 @@ export interface BSettings {
   notifications?: Record<string, boolean>;
   backupSchedule?: string;
   onboarding?: { done: string[]; dismissed: boolean };
+  /** Name of the bank holding the savings account (its id is always `traderepublic`). */
+  savingsBank?: string;
+  personalBudget?: PersonalBudget;
 }
 
 export interface BackupData {
@@ -351,7 +356,7 @@ function cleanInterestCredit(r: unknown): Cleaned<BInterestCredit> {
   return { ok: true, value: { account, month: r.month, creditDate, opening, deposits, withdrawals, gross, tax, net, closing, annualRate, taxRate } };
 }
 
-const SETTING_NAMES = ['interest', 'hiddenAccounts', 'notifications', 'backupSchedule', 'onboarding'] as const;
+const SETTING_NAMES = ['interest', 'hiddenAccounts', 'notifications', 'backupSchedule', 'onboarding', 'savingsBank', 'personalBudget'] as const;
 const SCHEDULES = ['off', 'daily', 'weekly'] as const;
 
 const within = (v: unknown, min: number, max: number): number | null => (typeof v === 'number' && v >= min && v <= max ? v : null);
@@ -359,12 +364,13 @@ const lagDays = (v: unknown) => (Number.isInteger(v) ? within(v, 0, 3) : null);
 
 function cleanInterest(v: unknown): InterestConfig | null {
   if (!isObj(v) || typeof v.enabled !== 'boolean') return null;
-  const annualRate = within(v.annualRate, 0, 0.2);
+  const annualRate = within(v.annualRate, 0, MAX_ANNUAL_RATE);
   const taxRate = within(v.taxRate, 0, 0.6);
   const depositLagDays = lagDays(v.depositLagDays);
   const withdrawalLagDays = lagDays(v.withdrawalLagDays);
   if (annualRate == null || taxRate == null || depositLagDays == null || withdrawalLagDays == null) return null;
-  return { enabled: v.enabled, annualRate, taxRate, depositLagDays, withdrawalLagDays };
+  const rateChanges = cleanRateChanges(v.rateChanges);
+  return { enabled: v.enabled, annualRate, taxRate, depositLagDays, withdrawalLagDays, ...(rateChanges.length ? { rateChanges } : {}) };
 }
 
 /** Builds a new object from the known settings only: unknown keys and invalid values never get through. null when nothing is left. */
@@ -385,6 +391,10 @@ export function cleanSettings(raw: unknown): BSettings | null {
   if (isObj(onboarding) && Array.isArray(onboarding.done) && typeof onboarding.dismissed === 'boolean') {
     out.onboarding = { done: onboarding.done.flatMap((s) => oneOf(ONBOARDING_STEPS, s) ?? []), dismissed: onboarding.dismissed };
   }
+  const savingsBank = cleanBankName(raw.savingsBank);
+  if (savingsBank) out.savingsBank = savingsBank;
+  const personalBudget = cleanPersonalBudget(raw.personalBudget);
+  if (personalBudget) out.personalBudget = personalBudget;
   return Object.keys(out).length ? out : null;
 }
 

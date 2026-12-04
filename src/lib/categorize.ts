@@ -104,7 +104,7 @@ export function splitCategoriesForKind<C extends { kind?: string }>(categories: 
 
 export function suggestCategory(
   input: SuggestInput,
-  ctx: { rules: RuleLike[]; history: HistoryHints; categories: CategoryLike[] },
+  ctx: { rules: RuleLike[]; history: HistoryHints; categories: CategoryLike[]; savingsBank?: string },
 ): Suggestion | null {
   const description = input.description.trim();
   const merchant = input.merchant.trim();
@@ -134,7 +134,9 @@ export function suggestCategory(
 
   // 3. Well-known names.
   const byKey = new Map(ctx.categories.filter((c) => c.key).map((c) => [c.key as string, c]));
-  for (const [word, key] of ENTRIES) {
+  // The user's savings bank, whatever it is now called, counts like the default one.
+  const bank = ctx.savingsBank ? normalize(ctx.savingsBank) : '';
+  for (const [word, key] of bank ? [[bank, 'savings'], ...ENTRIES] : ENTRIES) {
     const cat = byKey.get(key);
     if (cat && categoryFitsKind(cat, input.kind) && containsWords(nAll, word)) return { categoryId: cat.id, source: 'keyword', matched: word };
   }

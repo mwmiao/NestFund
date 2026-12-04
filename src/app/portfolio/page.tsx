@@ -20,8 +20,9 @@ import { AmountInput } from '@/components/AmountInput';
 const dayMonth = (iso: string) => formatDate(iso).slice(0, 5);
 
 export const generateMetadata = pageTitle('portfolio.title');
-export default async function PortfolioPage() {
-  const { t, locale } = await getI18n();
+export default async function PortfolioPage({ searchParams }: { searchParams: Promise<{ bankError?: string }> }) {
+  const { bankError } = await searchParams;
+  const { t, locale, savingsBank } = await getI18n();
   const money = (v: number) => formatMoney(v, locale);
   materializeRecurring();
   const balances = accountBalances();
@@ -148,13 +149,13 @@ export default async function PortfolioPage() {
       )}
 
       <div className="mb-4 grid gap-4 lg:grid-cols-2">
-        {/* Trade Republic */}
-        <Card title="Trade Republic" subtitle={t('accounts.purpose.traderepublic')}>
+        {/* The interest-bearing savings account */}
+        <Card id="savings" className="scroll-mt-20" title={savingsBank} subtitle={t('accounts.purpose.traderepublic')}>
           <div className="text-2xl font-semibold tabular-nums tracking-tight">{money(tr.balance)}</div>
           <div className="muted mt-1 text-xs">{tr.since ? t('portfolio.statusManual', { date: formatDate(tr.since) }) : t('accounts.noCheckIn')}</div>
-          <InterestSection />
+          <InterestSection bankError={bankError === '1'} />
           <div className="mt-4">
-            <LinesChart data={trChart} xKey="label" label="Trade Republic" height={160} series={[{ key: 'value', name: t('portfolio.value'), color: ACCOUNTS.traderepublic.color }]} />
+            <LinesChart data={trChart} xKey="label" label={savingsBank} height={160} series={[{ key: 'value', name: t('portfolio.value'), color: ACCOUNTS.traderepublic.color }]} />
           </div>
         </Card>
 

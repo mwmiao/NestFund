@@ -83,16 +83,16 @@ Everything is in **Settings › Backup and data**.
 | Export your data | **Export JSON** (complete backup, or just a period) or **Export CSV** (transactions, accounts, balance check-ins, categories, budgets, goals, Trading 212 history). |
 | Import | Upload a backup `.json` or a transactions `.csv`. You get a **preview** of what will be created, updated and ignored, and only then confirm. |
 
-Your Trading 212 API key is **never** included in exports. After reconnecting, paste it again in Settings.
+The JSON file holds your records (including monthly income and booked interest) and your preferences (interest, hidden accounts, notifications, automatic backups, initial setup). It does **not** hold receipts or the Trading 212 key: the key is **never** included in exports, so after reconnecting, paste it again in Settings.
 
 ### Restore a JSON backup (any installation)
 
 1. Install/open NestFund (it can be empty or already hold data).
 2. **Settings › Backup and data › Import** and choose the `.json` file.
-3. Review the preview: **Create** (records that do not exist yet), **Update** (categories, goals, budget lines, month budgets and profile that differ; the fields are listed) and **Ignore** (already there).
+3. Review the preview: **Create** (records that do not exist yet), **Update** (categories, goals, budget lines, month budgets, monthly income, profile and settings that differ; the fields are listed) and **Ignore** (already there).
 4. **Confirm import.** Before writing anything, the app saves a full copy to `/data/backups/nestfund-before-import-….db`.
 
-Safety rules: nothing is deleted; existing transactions, balance check-ins, rules and Trading 212 days are never overwritten; importing the same file twice creates no duplicates. Genuine repeated lines (two identical coffees on the same day) are kept, but only as many as are missing.
+Safety rules: nothing is deleted; existing transactions, balance check-ins, rules, interest credits and Trading 212 days are never overwritten; importing the same file twice creates no duplicates. Genuine repeated lines (two identical coffees on the same day) are kept, but only as many as are missing.
 
 ### Restore a full database copy (`.db`)
 

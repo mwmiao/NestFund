@@ -812,6 +812,7 @@
     "andMore": "… and {n} more",
     "ignoredExist": "{n} already exist and will be left untouched.",
     "profile": "Profile (income and allowances)",
+    "settingsCard": "Settings",
     "csvProblems": "Lines that will be skipped",
     "csvProblemsHint": "{n} lines have a problem",
     "csvLine": "Line {line}: {reason}",
@@ -837,7 +838,9 @@
       "budgetItems": "Budget lines",
       "monthBudgets": "Month budgets",
       "t212History": "Trading 212 history",
-      "rules": "Categorisation rules"
+      "rules": "Categorisation rules",
+      "monthIncomes": "Monthly income",
+      "interestCredits": "Interest credits"
     },
     "fields": {
       "color": "color",
@@ -862,7 +865,24 @@
       "incomeMax": "maximum income",
       "defaultIncome": "default income",
       "transportAllowance": "transport allowance",
-      "annualBonus": "annual bonus"
+      "annualBonus": "annual bonus",
+      "normalDays": "days worked",
+      "holidayDays": "holidays worked",
+      "salaryPerDay": "salary per day",
+      "mealPerDay": "meal card per day",
+      "salaryConfirmed": "salary confirmed",
+      "mealConfirmed": "meal card confirmed",
+      "expectedSalary": "expected salary",
+      "expectedMeal": "expected meal card",
+      "salaryExpectedDate": "expected salary date",
+      "salaryPaidDate": "salary pay date",
+      "mealExpectedDate": "expected meal card date",
+      "mealPaidDate": "meal card pay date",
+      "interest": "interest",
+      "hiddenAccounts": "hidden accounts",
+      "notifications": "notifications",
+      "backupSchedule": "automatic backups",
+      "onboarding": "initial setup"
     }
   },
   "pwa": {

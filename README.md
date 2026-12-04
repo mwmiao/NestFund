@@ -83,16 +83,16 @@ Em **Definições › Backup e dados** encontras tudo num só sítio.
 | Exportar os dados | **Exportar JSON** (backup completo ou só de um período) ou **Exportar CSV** (transações, contas, saldos, categorias, orçamentos, objetivos, histórico Trading 212). |
 | Importar | Carrega um `.json` de backup ou um `.csv` de transações. Vês uma **pré-visualização** do que será criado, atualizado e ignorado, e só depois confirmas. |
 
-A chave da API do Trading 212 **nunca** vai nas exportações. Ao reconectar, volta a colá-la em Definições.
+O ficheiro JSON leva os teus registos (incluindo o rendimento mensal e os juros creditados) e as preferências (juros, contas ocultas, notificações, backups automáticos, configuração inicial). **Não** leva os recibos nem a chave do Trading 212: a chave da API **nunca** vai nas exportações, por isso, ao reconectar, volta a colá-la em Definições.
 
 ### Restaurar um backup JSON (qualquer instalação)
 
 1. Instala/abre a NestFund (pode estar vazia ou já ter dados).
 2. **Definições › Backup e dados › Importar** e escolhe o ficheiro `.json`.
-3. Revê a pré-visualização: **Criar** (registos que ainda não existem), **Atualizar** (categorias, objetivos, linhas de orçamento, orçamentos mensais e perfil que diferem; vês os campos) e **Ignorar** (já existem).
+3. Revê a pré-visualização: **Criar** (registos que ainda não existem), **Atualizar** (categorias, objetivos, linhas de orçamento, orçamentos mensais, rendimento mensal, perfil e definições que diferem; vês os campos) e **Ignorar** (já existem).
 4. **Confirmar importação.** Antes de gravar, a app guarda uma cópia completa em `/data/backups/nestfund-before-import-….db`.
 
-Regras de segurança: nada é apagado; transações, saldos registados, regras e dias do Trading 212 existentes nunca são substituídos; importar o mesmo ficheiro duas vezes não cria duplicados. Linhas repetidas legítimas (dois cafés iguais no mesmo dia) mantêm-se, mas só tantas quantas faltarem.
+Regras de segurança: nada é apagado; transações, saldos registados, regras, juros creditados e dias do Trading 212 existentes nunca são substituídos; importar o mesmo ficheiro duas vezes não cria duplicados. Linhas repetidas legítimas (dois cafés iguais no mesmo dia) mantêm-se, mas só tantas quantas faltarem.
 
 ### Restaurar uma cópia completa da base de dados (`.db`)
 

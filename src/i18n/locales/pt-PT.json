@@ -812,6 +812,7 @@
     "andMore": "… e mais {n}",
     "ignoredExist": "{n} já existem e ficam intactos.",
     "profile": "Perfil (rendimentos e subsídios)",
+    "settingsCard": "Definições",
     "csvProblems": "Linhas que vão ser ignoradas",
     "csvProblemsHint": "{n} linhas têm um problema",
     "csvLine": "Linha {line}: {reason}",
@@ -837,7 +838,9 @@
       "budgetItems": "Linhas de orçamento",
       "monthBudgets": "Orçamentos mensais",
       "t212History": "Histórico Trading 212",
-      "rules": "Regras de categorização"
+      "rules": "Regras de categorização",
+      "monthIncomes": "Rendimento mensal",
+      "interestCredits": "Juros creditados"
     },
     "fields": {
       "color": "cor",
@@ -862,7 +865,24 @@
       "incomeMax": "rendimento máximo",
       "defaultIncome": "rendimento base",
       "transportAllowance": "subsídio de transporte",
-      "annualBonus": "prémio anual"
+      "annualBonus": "prémio anual",
+      "normalDays": "dias trabalhados",
+      "holidayDays": "feriados trabalhados",
+      "salaryPerDay": "salário por dia",
+      "mealPerDay": "cartão de refeição por dia",
+      "salaryConfirmed": "salário confirmado",
+      "mealConfirmed": "cartão de refeição confirmado",
+      "expectedSalary": "salário previsto",
+      "expectedMeal": "cartão de refeição previsto",
+      "salaryExpectedDate": "data prevista do salário",
+      "salaryPaidDate": "data de pagamento do salário",
+      "mealExpectedDate": "data prevista do cartão de refeição",
+      "mealPaidDate": "data de pagamento do cartão de refeição",
+      "interest": "juros",
+      "hiddenAccounts": "contas ocultas",
+      "notifications": "notificações",
+      "backupSchedule": "backups automáticos",
+      "onboarding": "configuração inicial"
     }
   },
   "pwa": {

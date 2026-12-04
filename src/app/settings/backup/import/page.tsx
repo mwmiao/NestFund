@@ -41,6 +41,10 @@ export default async function ImportPreviewPage({ searchParams }: { searchParams
         return `${o.date} · ${money(Number(o.totalValue))}`;
       case 'rules':
         return `“${o.text}”`;
+      case 'monthIncomes':
+        return String(o.month);
+      case 'interestCredits':
+        return `${o.month} · ${money(Number(o.net))}`;
       default:
         return String(o.name);
     }
@@ -109,6 +113,11 @@ export default async function ImportPreviewPage({ searchParams }: { searchParams
         {plan.profile && (
           <Card title={t('backup.profile')} subtitle={t('backup.sectionCounts', { create: 0, update: 1, ignore: 0 })}>
             <p className="text-sm">{plan.profile.changes.map(field).join(', ')}</p>
+          </Card>
+        )}
+        {plan.settings && (
+          <Card title={t('backup.settingsCard')} subtitle={t('backup.sectionCounts', { create: 0, update: 1, ignore: 0 })}>
+            <p className="text-sm">{plan.settings.changes.map(field).join(', ')}</p>
           </Card>
         )}
         {csvInvalid.length > 0 && (

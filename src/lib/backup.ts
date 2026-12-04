@@ -278,6 +278,13 @@ export function backupJsonPath(name: string): string | null {
   return fs.existsSync(file) ? file : null;
 }
 
+/** Path of a database copy in the data volume, or null. Same name check as the downloads. */
+export function backupDbPath(name: string): string | null {
+  if (!BACKUP_NAME.test(name) || !name.endsWith('.db')) return null;
+  const file = path.join(BACKUP_DIR, name);
+  return fs.existsSync(file) ? file : null;
+}
+
 // ---------------------------------------------------------------- staged imports
 
 const STAGE_DIR = path.join(DATA_DIR, 'imports');

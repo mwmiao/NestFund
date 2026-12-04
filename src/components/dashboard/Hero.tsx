@@ -19,7 +19,6 @@ export function Hero({
   savingsPlanned,
   budget,
   everydaySpent,
-  month,
   back,
   t,
   locale,
@@ -34,7 +33,6 @@ export function Hero({
   budget: PersonalBudget | null;
   /** This month's everyday spending, which the budget is measured against. */
   everydaySpent: number;
-  month: string;
   /** Where saving the budget returns to. */
   back: string;
   t: TFunction;

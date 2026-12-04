@@ -38,7 +38,11 @@ import type { AccountId } from '@/lib/types';
 
 const ACCOUNT_ROWS: AccountId[] = ['ctt', 'revolut', 'trading212', 'traderepublic', 'meal_card'];
 const NET_WORTH_ACCOUNTS: AccountId[] = ['ctt', 'revolut', 'trading212', 'traderepublic', 'cash', 'other'];
-/** A dashboard grid item on a row of its own. */
+// Where a card sits in the dashboard grid. Large screens put two on a row (3 + 2 of five columns), very wide ones three
+// equal ones. The inner grid lets a card take the height of its row.
+const WIDE = 'grid min-w-0 grid-cols-1 lg:col-span-3 uw:col-span-1';
+const NARROW = 'grid min-w-0 grid-cols-1 lg:col-span-2 uw:col-span-1';
+/** On a row of its own. */
 const FULL = 'min-w-0 lg:col-span-5';
 
 export const generateMetadata = pageTitle('dashboard.title');
@@ -103,7 +107,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const recentCard = (
     <Card
       title={t('dashboard.recent')}
-      className="lg:col-span-3"
       actions={
         txs.length > 0 && (
           <Link href={`/transactions?month=${month}`} className="link">
@@ -116,7 +119,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     </Card>
   );
   const budgetCard = <MonthBudgetCard month={month} summary={s} hasIncome={hasIncome} categories={categories} t={t} locale={locale} />;
-  const accountsPanel = <AccountsPanel rows={accountRows} recentTransfers={recentTransfers} today={todayISO()} wide={setupMode} />;
+  const accountsPanel = <AccountsPanel rows={accountRows} recentTransfers={recentTransfers} today={todayISO()} />;
   const goalsCard = <GoalsCard goals={goals} t={t} locale={locale} />;
   const incomeCard = <IncomeCard month={month} budget={budget} income={monthIncome} incomes={incomes} profile={profile} salaryTotal={s.salary} t={t} locale={locale} />;
   const investmentsCard = <InvestmentsCard etf={etf} t212={t212} trend={t212Trend} t={t} locale={locale} />;
@@ -137,7 +140,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </Link>
           </Alert>
         )}
-          {/* The planned budget can only be judged once there is income to compare against. */}
+        {/* The planned budget can only be judged once there is income to compare against. */}
         {hasIncome && s.negativePlanned && <Alert tone="danger">{t('dashboard.alertPlanned', { amount: money(Math.abs(s.plannedAvailable)) })}</Alert>}
         {left !== null && left < 0 && <Alert tone="warning">{t('dashboard.alertReal', { amount: money(-left) })}</Alert>}
       </div>
@@ -153,15 +156,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         savingsPlanned={s.savingsTotal}
         budget={personalBudget}
         everydaySpent={s.variableSpent}
-        month={month}
         back={isMonth(m) ? `/?m=${month}` : '/'}
         t={t}
         locale={locale}
       />
 
       {/* Daily information first. In setup mode every card takes the full width and the accounts lead. */}
-      {/* On very wide screens the six cards sit three to a row. */}
-      <div className={`grid grid-cols-1 gap-4 lg:grid-cols-5 ${setupMode ? '' : 'uw:grid-cols-3 uw:[&>*]:!col-span-1'}`}>
+      <div className={`grid grid-cols-1 gap-4 lg:grid-cols-5 ${setupMode ? '' : 'uw:grid-cols-3'}`}>
         {setupMode ? (
           <>
             <div className={FULL}>{accountsPanel}</div>
@@ -173,12 +174,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </>
         ) : (
           <>
-            {recentCard}
-            {budgetCard}
-            {accountsPanel}
-            {goalsCard}
-            <div className="min-w-0 lg:col-span-3">{incomeCard}</div>
-            {investmentsCard}
+            <div className={WIDE}>{recentCard}</div>
+            <div className={NARROW}>{budgetCard}</div>
+            <div className={WIDE}>{accountsPanel}</div>
+            <div className={NARROW}>{goalsCard}</div>
+            {/* The income card keeps its own height. */}
+            <div className="min-w-0 lg:col-span-3 uw:col-span-1">{incomeCard}</div>
+            <div className={NARROW}>{investmentsCard}</div>
           </>
         )}
       </div>

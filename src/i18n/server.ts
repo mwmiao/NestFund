@@ -1,8 +1,8 @@
 import 'server-only';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
-import { getSetting } from '@/lib/db';
-import { DEFAULT_SAVINGS_BANK, cleanBankName, withSavingsBank } from '@/lib/savings-bank';
+import { getSavingsBankName } from '@/lib/repo';
+import { DEFAULT_SAVINGS_BANK } from '@/lib/savings-bank';
 import { DEFAULT_LOCALE, LOCALE_COOKIE, dictionaries, isLocale, makeT, type Locale } from './config';
 
 export async function getLocale(): Promise<Locale> {
@@ -13,7 +13,7 @@ export async function getLocale(): Promise<Locale> {
 /** The user's name for the savings account. The shell must render even when the database cannot be read. */
 function savingsBankName(): string {
   try {
-    return cleanBankName(getSetting('savings_bank')) ?? DEFAULT_SAVINGS_BANK;
+    return getSavingsBankName();
   } catch (error) {
     console.error('Could not read the savings bank name; using the default.', error);
     return DEFAULT_SAVINGS_BANK;
@@ -23,8 +23,7 @@ function savingsBankName(): string {
 export async function getI18n() {
   const locale = await getLocale();
   const savingsBank = savingsBankName();
-  const dict = withSavingsBank(dictionaries[locale], savingsBank);
-  return { locale, dict, savingsBank, t: makeT(dict) };
+  return { locale, savingsBank, t: makeT(dictionaries[locale], { bank: savingsBank }) };
 }
 
 /**

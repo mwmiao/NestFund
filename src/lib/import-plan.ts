@@ -1,7 +1,8 @@
 import 'server-only';
 import { dictionaries } from '@/i18n/config';
-import { emptyData, planRestore, validateBackup, type BackupData, type BCategory, type InvalidItem, type RestorePlan } from './backup-format';
-import { readBackupData, type StagedKind } from './backup';
+import { emptyData, validateBackup, type BackupData, type BCategory, type InvalidItem } from './backup-format';
+import { planRestore, type RestorePlan } from './backup-plan';
+import { readBackupData, type FileKind } from './backup';
 import { getSavingsBankName } from './repo';
 import { parseTransactionsCsv, type CsvInvalid } from './tx-csv';
 
@@ -9,7 +10,7 @@ export type ImportPlanResult =
   | { ok: false; error: 'notJson' | 'notBackup' | 'newerVersion' | 'empty' | 'noHeader' }
   | {
       ok: true;
-      kind: StagedKind;
+      kind: FileKind;
       plan: RestorePlan;
       /** Every transaction in the file (used to resume recurring series without repeating occurrences). */
       fileTransactions: BackupData['transactions'];
@@ -38,9 +39,7 @@ function makeResolver(current: BCategory[], created: Map<string, BCategory>) {
 }
 
 /** Recomputed from the staged file and the database as it is right now, for the preview and again at confirmation. */
-export function buildImportPlan(kind: StagedKind, content: string): ImportPlanResult {
-  // A bank statement needs its columns chosen first: it has its own preview (/transactions/import).
-  if (kind === 'bank') return { ok: false, error: 'noHeader' };
+export function buildImportPlan(kind: FileKind, content: string): ImportPlanResult {
   const current = readBackupData(null);
   if (kind === 'json') {
     const v = validateBackup(content);

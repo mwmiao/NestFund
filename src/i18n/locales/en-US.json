@@ -460,7 +460,7 @@
       "ctt": "Banco CTT",
       "revolut": "Revolut",
       "trading212": "Trading 212",
-      "traderepublic": "Trade Republic",
+      "traderepublic": "{bank}",
       "meal_card": "Meal card",
       "cash": "Cash",
       "other": "Other"

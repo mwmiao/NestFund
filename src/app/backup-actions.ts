@@ -3,14 +3,13 @@
 import fs from 'node:fs';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { appVersion, applyRestore, backupJsonPath, createBackupNow, discardStaged, readStaged, stageImport } from '@/lib/backup';
+import { FILE_KINDS, appVersion, backupPath, createBackupNow, discardStaged, readStaged, stageImport } from '@/lib/backup';
 import { asScheduleMode, saveBackupSchedule } from '@/lib/backup-schedule';
 import { restoreCopy, restoreHref } from '@/lib/db-restore';
 import { buildImportPlan } from '@/lib/import-plan';
 import { tooMany } from '@/lib/rate-limit';
-
-// Matches the 10 MB request-body limit of server actions (next.config.ts).
-const MAX_IMPORT_BYTES = 9 * 1024 * 1024;
+import { applyRestore } from '@/lib/restore-apply';
+import { MAX_IMPORT_BYTES } from '@/lib/security';
 
 export async function createBackupAction() {
   if (await tooMany('backup-now', 6, 10 * 60 * 1000)) redirect('/settings/backup?importError=rate');
@@ -44,7 +43,7 @@ export async function stageImportAction(fd: FormData) {
 export async function stageSavedBackupAction(fd: FormData) {
   const back = '/settings/backup';
   if (await tooMany('import-stage', 20, 10 * 60 * 1000)) redirect(`${back}?importError=rate`);
-  const file = backupJsonPath(String(fd.get('name') ?? ''));
+  const file = backupPath(String(fd.get('name') ?? ''), 'json');
   if (!file) redirect(`${back}?importError=file`);
   const token = stageImport('json', fs.readFileSync(file, 'utf8'));
   redirect(`/settings/backup/import?token=${token}`);
@@ -54,7 +53,7 @@ export async function stageSavedBackupAction(fd: FormData) {
 export async function confirmImportAction(fd: FormData) {
   if (await tooMany('import-confirm', 10, 10 * 60 * 1000)) redirect('/settings/backup?importError=rate');
   const token = String(fd.get('token') ?? '');
-  const staged = readStaged(token);
+  const staged = readStaged(token, FILE_KINDS);
   if (!staged) redirect('/settings/backup?importError=expired');
   const result = buildImportPlan(staged.kind, staged.content);
   if (!result.ok) redirect('/settings/backup?importError=file');

@@ -29,7 +29,6 @@ export function MonthBudgetCard({
   return (
     <Card
       title={t('dashboard.thisMonth')}
-      className="lg:col-span-2"
       actions={
         <Link href={`/budget?m=${month}`} className="link">
           {t('nav.budget')}

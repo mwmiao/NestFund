@@ -1,6 +1,5 @@
 import 'server-only';
 import { dictionaries } from '@/i18n/config';
-import fs from 'node:fs';
 import path from 'node:path';
 import { BACKUP_DIR, fromCents as e, getDb, getSetting, setSetting, toCents as c } from './db';
 import { addMonthsToDate, currentMonth, isActiveInMonth, todayISO } from './dates';
@@ -10,6 +9,7 @@ import { accountBalance, allocateGoals, type AccountBalance } from './calc';
 import { memo } from './cache';
 import { INTEREST_ACCOUNT, materializeInterest } from './interest-repo';
 import { cleanPersonalBudget, type PersonalBudget } from './personal-budget';
+import { saveSafetyCopy } from './safety-copy';
 import { DEFAULT_SAVINGS_BANK, cleanBankName } from './savings-bank';
 import { ACCOUNT_IDS, ONBOARDING_STEPS } from './types';
 import type {
@@ -108,9 +108,7 @@ export function updateOnboarding(patch: { complete?: OnboardingStep; dismissed?:
 /** Wipes every record and returns to the fresh-start state (schema and built-in categories are kept). */
 export function resetData(): string {
   // Full copy first, so even a mistaken reset can be undone (restore = replace nestfund.db with this file).
-  fs.mkdirSync(BACKUP_DIR, { recursive: true });
-  const backup = path.join(BACKUP_DIR, `nestfund-before-reset-${new Date().toISOString().replace(/[:.]/g, '-')}.db`);
-  getDb().prepare('VACUUM INTO ?').run(backup);
+  const backup = path.join(BACKUP_DIR, saveSafetyCopy(getDb(), BACKUP_DIR, 'before-reset'));
   resetAllData(getDb());
   return backup;
 }

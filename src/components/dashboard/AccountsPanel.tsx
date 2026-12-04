@@ -36,7 +36,7 @@ const TRANSFER = 'M7 7h13l-3-3M17 17H4l3 3';
 const toneClass = { positive: 'text-positive', negative: 'text-negative', muted: 'text-subtle' };
 
 /** Dashboard account list: inline "update balance" per account and a quick transfer form. */
-export function AccountsPanel({ rows, recentTransfers, today, wide = false }: { rows: AccountRow[]; recentTransfers: RecentTransfer[]; today: string; wide?: boolean }) {
+export function AccountsPanel({ rows, recentTransfers, today }: { rows: AccountRow[]; recentTransfers: RecentTransfer[]; today: string }) {
   const { t } = useI18n();
   const accounts = useAccounts();
   const [editing, setEditing] = useState<AccountId | null>(null);
@@ -47,7 +47,7 @@ export function AccountsPanel({ rows, recentTransfers, today, wide = false }: { 
   const [note, setNote] = useState('');
 
   return (
-    <section className={`card ${wide ? 'lg:col-span-5' : 'lg:col-span-3'}`}>
+    <section className="card">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="section-title">{t('accounts.title')}</h2>
         <div className="flex items-center gap-1">

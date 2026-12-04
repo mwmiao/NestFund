@@ -17,7 +17,6 @@ export function InvestmentsCard({ etf, t212, trend, t, locale }: { etf: EtfSumma
           <Hint text={t('glossary.etf')} />
         </>
       }
-      className="lg:col-span-2"
       actions={
         t212.connected ? (
           <Badge tone={t212.lastError ? 'negative' : t212.stale ? 'caution' : 'positive'}>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BACKUP_FORMAT, emptyData, planRestore, planTotals, validateBackup, type BackupData, type BTransaction } from '@/lib/backup-format';
+import { BACKUP_FORMAT, emptyData, validateBackup, type BackupData, type BTransaction } from '@/lib/backup-format';
+import { planRestore, planTotals } from '@/lib/backup-plan';
 import { parseTransactionsCsv } from '@/lib/tx-csv';
 
 const tx = (over: Partial<BTransaction> = {}): BTransaction => ({

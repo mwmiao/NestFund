@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { isISODate, todayISO } from '@/lib/dates';
 import { parseDecimal } from '@/lib/format';
-import { MAX_ANNUAL_RATE, withRateFrom } from '@/lib/interest';
+import { MAX_ANNUAL_RATE, MAX_LAG_DAYS, MAX_TAX_RATE, withRateFrom } from '@/lib/interest';
 import { getInterestConfig, materializeInterest, saveInterestConfig } from '@/lib/interest-repo';
 import { saveSavingsBankName } from '@/lib/repo';
 import { cleanBankName } from '@/lib/savings-bank';
@@ -15,7 +15,7 @@ const num = (fd: FormData, k: string) => {
 };
 const lag = (fd: FormData, k: string, fallback: number) => {
   const n = Number(fd.get(k));
-  return Number.isInteger(n) && n >= 0 && n <= 3 ? n : fallback;
+  return Number.isInteger(n) && n >= 0 && n <= MAX_LAG_DAYS ? n : fallback;
 };
 
 /**
@@ -33,7 +33,7 @@ export async function saveInterestConfigAction(fd: FormData) {
     ...current,
     enabled: fd.get('enabled') === '1',
     // Percentages typed by the user; out-of-range or unreadable values keep the previous setting.
-    taxRate: tax != null && tax >= 0 && tax <= 60 ? tax / 100 : current.taxRate,
+    taxRate: tax != null && tax >= 0 && tax <= MAX_TAX_RATE * 100 ? tax / 100 : current.taxRate,
     depositLagDays: lag(fd, 'depositLagDays', current.depositLagDays),
     withdrawalLagDays: lag(fd, 'withdrawalLagDays', current.withdrawalLagDays),
   };

@@ -3,7 +3,7 @@ import { dictionaries, makeT } from '@/i18n/config';
 import { validateBackup, BACKUP_FORMAT } from '@/lib/backup-format';
 import { suggestCategory } from '@/lib/categorize';
 import { DEFAULT_INTEREST_CONFIG as CFG, cleanRateChanges, interestOverview, monthStatement, rateOn, withRateFrom, type BalanceDelta } from '@/lib/interest';
-import { cleanBankName, withSavingsBank } from '@/lib/savings-bank';
+import { cleanBankName } from '@/lib/savings-bank';
 import { parseAccount } from '@/lib/tx-csv';
 
 const deposit: BalanceDelta[] = [{ date: '2026-10-01', amount: 10000, kind: 'move' }];
@@ -21,16 +21,15 @@ describe('savings bank name', () => {
     }
   });
 
-  it('names the account and fills {bank} in both languages, leaving the shared dictionary alone', () => {
+  it('names the account and fills {bank} in both languages', () => {
     for (const locale of ['pt-PT', 'en-US'] as const) {
-      const t = makeT(withSavingsBank(dictionaries[locale], 'Banco Novo'));
+      const t = makeT(dictionaries[locale], { bank: 'Banco Novo' });
       expect(t('accounts.names.traderepublic')).toBe('Banco Novo');
       for (const key of ['setup.goalsAccountNote', 'reports.trValue', 'reports.noContributionsHint', 'interest.explanation']) {
         expect(t(key, { tax: '28 %' }), key).toContain('Banco Novo');
         expect(t(key, { tax: '28 %' }), key).not.toMatch(/\{|Trade Republic/);
       }
     }
-    expect(dictionaries['en-US'].accounts.names.traderepublic).toBe('Trade Republic');
   });
 
   it('is accepted in CSV files, next to the old name and the id', () => {

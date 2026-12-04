@@ -31,7 +31,10 @@ export interface RateChange {
   annualRate: number;
 }
 
+/** Largest values accepted, whether typed, stored or imported. */
 export const MAX_ANNUAL_RATE = 0.2;
+export const MAX_TAX_RATE = 0.6;
+export const MAX_LAG_DAYS = 3;
 
 export const DEFAULT_INTEREST_CONFIG: InterestConfig = { enabled: true, annualRate: 0.03, taxRate: 0.28, depositLagDays: 1, withdrawalLagDays: 0 };
 

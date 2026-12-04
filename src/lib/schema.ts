@@ -1,6 +1,5 @@
 import type Database from 'better-sqlite3';
-import fs from 'node:fs';
-import path from 'node:path';
+import { saveSafetyCopy } from './safety-copy';
 
 // SQLite schema in its latest shape. Changes to existing databases go through MIGRATIONS below.
 export const SCHEMA = `
@@ -222,12 +221,7 @@ export function migrate(db: Database.Database, opts: { backupDir?: string } = {}
   const pending = version > 0 && version <= MIGRATIONS.length;
   if (pending) {
     // Safety net: a full copy of the database is taken before any schema change is applied.
-    if (opts.backupDir) {
-      fs.mkdirSync(opts.backupDir, { recursive: true });
-      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const file = path.join(opts.backupDir, `nestfund-v${version}-before-migration-${stamp}.db`);
-      db.prepare('VACUUM INTO ?').run(file);
-    }
+    if (opts.backupDir) saveSafetyCopy(db, opts.backupDir, `v${version}-before-migration`);
     db.transaction(() => {
       for (let v = version; v <= MIGRATIONS.length; v++) db.exec(MIGRATIONS[v - 1]);
     })();

@@ -25,6 +25,7 @@ type Actions = typeof import('@/app/actions');
 let db: Db;
 let repo: Repo;
 let backup: Backup;
+let restoreApply: typeof import('@/lib/restore-apply');
 let importPlan: ImportPlan;
 let interest: Interest;
 let interestActions: InterestActions;
@@ -48,7 +49,7 @@ function importJson(text: string) {
   const r = importPlan.buildImportPlan('json', text);
   if (!r.ok) throw new Error(r.error);
   expect(r.invalid).toEqual([]);
-  backup.applyRestore(r.plan, r.fileTransactions);
+  restoreApply.applyRestore(r.plan, r.fileTransactions);
   return r.plan;
 }
 
@@ -73,6 +74,7 @@ beforeAll(async () => {
   db = await import('@/lib/db');
   repo = await import('@/lib/repo');
   backup = await import('@/lib/backup');
+  restoreApply = await import('@/lib/restore-apply');
   importPlan = await import('@/lib/import-plan');
   interest = await import('@/lib/interest-repo');
   interestActions = await import('@/app/interest-actions');

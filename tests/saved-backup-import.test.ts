@@ -45,7 +45,7 @@ describe('stageSavedBackupAction', () => {
     );
     const match = /^REDIRECT \/settings\/backup\/import\?token=([0-9a-f-]{36})$/.exec(error?.message ?? '');
     expect(match).not.toBeNull();
-    expect(backup.readStaged(match![1])).toEqual({ kind: 'json', content: fs.readFileSync(path.join(dir, 'backups', saved.json), 'utf8') });
+    expect(backup.readStaged(match![1], ['json'])).toEqual({ kind: 'json', content: fs.readFileSync(path.join(dir, 'backups', saved.json), 'utf8') });
   });
 
   it('refuses a path outside the backups, a .db copy and a missing file', async () => {

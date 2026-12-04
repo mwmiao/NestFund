@@ -12,7 +12,6 @@ export function GoalsCard({ goals, t, locale }: { goals: Goal[]; t: TFunction; l
   return (
     <Card
       title={t('dashboard.goals')}
-      className="lg:col-span-2"
       actions={
         goals.length > 0 && (
           <Link href="/goals" className="link">

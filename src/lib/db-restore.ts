@@ -3,8 +3,9 @@ import Database from 'better-sqlite3';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { backupDbPath } from './backup';
-import { BACKUP_DIR, DATA_DIR, UPLOADS_DIR, getDb } from './db';
+import { STAGE_DIR, backupPath } from './backup';
+import { BACKUP_DIR, UPLOADS_DIR, getDb } from './db';
+import { isBackupName, receiptsFolder, saveSafetyCopy } from './safety-copy';
 import { MIGRATIONS, SCHEMA, migrate } from './schema';
 import { snapshotUploadsTo } from './uploads';
 
@@ -35,12 +36,9 @@ export type RestoreError = (typeof RESTORE_ERRORS)[number];
 export const PREVIEW_TABLES = ['transactions', 'snapshots', 'categories', 'goals', 'budget_items'] as const;
 export type PreviewCounts = Record<(typeof PREVIEW_TABLES)[number], number>;
 
-const TEMP_DIR = path.join(DATA_DIR, 'imports');
-const receiptsFolder = (dbFile: string) => dbFile.replace(/\.db$/, '-uploads');
-
 /** Address of the preview that restores this copy, or null when the value is not the name of a database copy. */
 export function restoreHref(name: string | undefined): string | null {
-  return name && /^nestfund-[A-Za-z0-9._-]+\.db$/.test(name) ? `/settings/backup/restore?name=${encodeURIComponent(name)}` : null;
+  return name && isBackupName(name, 'db') ? `/settings/backup/restore?name=${encodeURIComponent(name)}` : null;
 }
 
 function discard(tmp: string) {
@@ -51,13 +49,13 @@ type Prepared = { ok: true; tmp: string; original: string } | { ok: false; error
 
 /** A temporary copy of the backup, checked and upgraded to the current schema. The backup itself is only read. */
 function prepareCopy(name: string): Prepared {
-  const original = backupDbPath(name);
+  const original = backupPath(name, 'db');
   if (!original) return { ok: false, error: 'missing' };
-  const tmp = path.join(TEMP_DIR, `restore-${crypto.randomUUID()}.db`);
+  const tmp = path.join(STAGE_DIR, `restore-${crypto.randomUUID()}.db`);
   let copy: Database.Database | undefined;
   let error: RestoreError | null = null;
   try {
-    fs.mkdirSync(TEMP_DIR, { recursive: true, mode: 0o700 });
+    fs.mkdirSync(STAGE_DIR, { recursive: true, mode: 0o700 });
     fs.copyFileSync(original, tmp);
     copy = new Database(tmp);
     const required = copy.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'table' AND name IN ('settings', 'categories', 'transactions')");
@@ -132,12 +130,8 @@ export function restoreCopy(name: string): RestoreResult {
   let attached = false;
   try {
     // The current state is saved before anything is touched; if this fails, nothing is restored.
-    fs.mkdirSync(BACKUP_DIR, { recursive: true });
-    const safety = `nestfund-before-restore-${new Date().toISOString().replace(/[:.]/g, '-')}.db`;
-    const safetyPath = path.join(BACKUP_DIR, safety);
-    db.prepare('VACUUM INTO ?').run(safetyPath);
-    fs.chmodSync(safetyPath, 0o600);
-    snapshotUploadsTo(receiptsFolder(safetyPath));
+    const safety = saveSafetyCopy(db, BACKUP_DIR, 'before-restore');
+    snapshotUploadsTo(receiptsFolder(path.join(BACKUP_DIR, safety)));
     // Receipts saved with the copy come back next to the current ones; none is deleted or replaced.
     const receipts = receiptsFolder(prepared.original);
     if (fs.existsSync(receipts)) snapshotUploadsTo(UPLOADS_DIR, receipts);
@@ -145,7 +139,8 @@ export function restoreCopy(name: string): RestoreResult {
       db.prepare('ATTACH DATABASE ? AS src').run(prepared.tmp);
       attached = true;
       replaceRows(db);
-    } catch {
+    } catch (error) {
+      console.error(`Could not restore ${name}; nothing was changed in the database.`, error);
       return { ok: false, error: 'unreadable' };
     }
     return { ok: true, safety };

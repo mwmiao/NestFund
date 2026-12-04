@@ -2,7 +2,8 @@
 import { parseCsv } from './csv';
 import { parseFlexibleDate } from './dates';
 import { parseMoney } from './format';
-import { txKey, type BTransaction } from './backup-format';
+import type { BTransaction } from './backup-format';
+import { txKey } from './backup-plan';
 import { ACCOUNTS, ACCOUNT_IDS, PAYMENT_METHODS, RECURRENCES, TX_TYPES, type AccountId } from './types';
 
 export const CSV_COLUMNS = ['date', 'type', 'amount', 'description', 'category', 'subcategory', 'account', 'to_account', 'payment_method', 'merchant', 'notes', 'recurring', 'recurrence'] as const;

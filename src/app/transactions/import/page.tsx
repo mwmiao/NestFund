@@ -73,8 +73,8 @@ export default async function BankImportPage({ searchParams }: { searchParams: P
   }
 
   const token = sp.token;
-  const staged = readStaged(token);
-  if (!staged || staged.kind !== 'bank') redirect(`/transactions/import?error=expired`);
+  const staged = readStaged(token, ['bank']);
+  if (!staged) redirect(`/transactions/import?error=expired`);
 
   const accounts = visibleAccounts();
   const account = asAccountId(sp.account) ?? accounts[0] ?? 'ctt';

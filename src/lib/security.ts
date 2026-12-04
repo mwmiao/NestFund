@@ -4,6 +4,9 @@
 /** Largest amount (in euros) accepted from any form or file. Keeps cents safely inside JavaScript's integer range. */
 export const MAX_AMOUNT = 1_000_000_000;
 
+/** Largest statement or backup accepted: under the 10 MB request-body limit of server actions (next.config.ts). */
+export const MAX_IMPORT_BYTES = 9 * 1024 * 1024;
+
 export const MAX_TEXT = { name: 100, description: 200, merchant: 120, subcategory: 80, notes: 2000, ruleText: 80 } as const;
 
 /** Trims and caps free text so one request cannot store megabytes in a single field. */

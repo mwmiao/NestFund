@@ -2,17 +2,16 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { applyRestore, discardStaged, readBackupData, readStaged, stageImport } from '@/lib/backup';
-import { emptyData, planRestore, type BTransaction } from '@/lib/backup-format';
+import { discardStaged, readStaged, stageImport } from '@/lib/backup';
+import type { BTransaction } from '@/lib/backup-format';
 import { MAX_BANK_ROWS, categoryFor, decodeStatement, parseBankRows, readBankTable, readMapping } from '@/lib/bank-csv';
 import { tooMany } from '@/lib/rate-limit';
 import { getSavingsBankName, listCategories } from '@/lib/repo';
+import { importTransactions } from '@/lib/restore-apply';
 import { historyHints, listRules } from '@/lib/rules-repo';
-import { MAX_TEXT, clampText } from '@/lib/security';
+import { MAX_IMPORT_BYTES, MAX_TEXT, clampText } from '@/lib/security';
 import { asAccountId } from '@/lib/types';
 
-// Matches the 10 MB request-body limit of server actions (next.config.ts).
-const MAX_IMPORT_BYTES = 9 * 1024 * 1024;
 const PAGE = '/transactions/import';
 /** The choices made on the preview, carried from its form back into its address. */
 const CHOICES = ['token', 'account', 'header', 'date', 'description', 'amount', 'debit', 'credit', 'flip', 'hints'] as const;
@@ -46,8 +45,8 @@ export async function stageBankAction(fd: FormData) {
 export async function confirmBankImportAction(fd: FormData) {
   if (await tooMany('import-confirm', 10, 10 * 60 * 1000)) redirect(previewHref(fd, 'rate'));
   const token = field(fd, 'token') ?? '';
-  const staged = readStaged(token);
-  if (!staged || staged.kind !== 'bank') redirect(`${PAGE}?error=expired`);
+  const staged = readStaged(token, ['bank']);
+  if (!staged) redirect(`${PAGE}?error=expired`);
   const account = asAccountId(field(fd, 'account') ?? undefined);
   if (!account) redirect(previewHref(fd, 'none'));
 
@@ -78,10 +77,7 @@ export async function confirmBankImportAction(fd: FormData) {
     createdAt: `${row.date} 00:00:00`,
   }));
 
-  // An empty plan plus the ticked rows: planRestore on them would drop likely duplicates the user chose to keep.
-  const plan = planRestore(emptyData(), readBackupData(null));
-  plan.transactions.create = selected;
-  const { backup, created } = applyRestore(plan, selected);
+  const { backup, created } = importTransactions(selected);
   discardStaged(token);
   revalidatePath('/', 'layout');
   redirect(`/settings/backup?imported=${created}-0&copy=${encodeURIComponent(backup)}`);

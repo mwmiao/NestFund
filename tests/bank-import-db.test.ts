@@ -85,7 +85,7 @@ describe('bank statement import', () => {
       ['2026-11-03', 'purchase', 12.5, 'ctt', 'other', '2026-11-03 00:00:00'],
     ]);
     expect(others()).toEqual(before);
-    expect(backup.readStaged(token)).toBeNull();
+    expect(backup.readStaged(token, ['bank'])).toBeNull();
   });
 
   it('does not change a balance recorded on the same day', async () => {
@@ -119,7 +119,7 @@ describe('bank statement import', () => {
     expect(url).toContain('error=none');
     expect(repo.listTransactions()).toHaveLength(0);
     expect(copies()).toHaveLength(0);
-    expect(backup.readStaged(token)?.kind).toBe('bank');
+    expect(backup.readStaged(token, ['bank'])?.kind).toBe('bank');
   });
 
   it('applies the rules, and known names only when hints are on', async () => {
@@ -142,7 +142,6 @@ describe('bank statement import', () => {
     fd.set('account', 'ctt');
     fd.set('file', new File(['x'], 'extrato.pdf'));
     expect(await redirectOf(actions.stageBankAction(fd))).toBe('/transactions/import?error=file');
-    const { buildImportPlan } = await import('@/lib/import-plan');
-    expect(buildImportPlan('bank', TWO)).toEqual({ ok: false, error: 'noHeader' });
+    expect(backup.readStaged(await stage(TWO), backup.FILE_KINDS)).toBeNull();
   });
 });

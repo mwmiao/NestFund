@@ -1,6 +1,7 @@
 // Reads a bank's own CSV export. Pure (no I/O). No bank layout is assumed: column names only pre-select the mapping,
 // which the user confirms. Separate from tx-csv.ts, the app's own format.
 import { categoryRef, type BTransaction } from './backup-format';
+import { tally } from './backup-plan';
 import { normalize, suggestCategory, type CategoryLike, type HistoryHints, type RuleLike } from './categorize';
 import { detectDelimiter, parseCsv } from './csv';
 import { isISODate, parseFlexibleDate } from './dates';
@@ -174,25 +175,12 @@ const duplicateKey = (date: string, amount: number, direction: 'out' | 'in') => 
 
 /** Row numbers that look already recorded on this account. Each existing record flags at most one row. */
 export function findPossibleDuplicates(parsed: BankRow[], existing: BTransaction[], account: AccountId): Set<number> {
-  const have = new Map<string, number>();
-  const count = (t: BTransaction, direction: 'out' | 'in') => {
-    const k = duplicateKey(t.date, t.amount, direction);
-    have.set(k, (have.get(k) ?? 0) + 1);
-  };
-  for (const t of existing) {
-    if (t.account === account) count(t, t.type === 'income' ? 'in' : 'out');
-    if (t.type === 'transfer' && t.toAccount === account) count(t, 'in');
-  }
-  const flagged = new Set<number>();
-  for (const r of parsed) {
-    const k = duplicateKey(r.date, r.amount, r.direction);
-    const n = have.get(k) ?? 0;
-    if (n > 0) {
-      have.set(k, n - 1);
-      flagged.add(r.row);
-    }
-  }
-  return flagged;
+  const recorded = existing.flatMap((t) => [
+    ...(t.account === account ? [duplicateKey(t.date, t.amount, t.type === 'income' ? 'in' : 'out')] : []),
+    ...(t.type === 'transfer' && t.toAccount === account ? [duplicateKey(t.date, t.amount, 'in')] : []),
+  ]);
+  const already = tally(recorded);
+  return new Set(parsed.filter((r) => already(duplicateKey(r.date, r.amount, r.direction))).map((r) => r.row));
 }
 
 export interface CategoryContext {

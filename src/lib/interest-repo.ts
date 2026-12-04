@@ -5,6 +5,8 @@ import { todayISO } from './dates';
 import {
   DEFAULT_INTEREST_CONFIG,
   MAX_ANNUAL_RATE,
+  MAX_LAG_DAYS,
+  MAX_TAX_RATE,
   cleanRateChanges,
   rateOn,
   buildDeltas,
@@ -37,9 +39,9 @@ export function getInterestConfig(): InterestConfig {
   return {
     enabled: typeof raw.enabled === 'boolean' ? raw.enabled : d.enabled,
     annualRate: clamp(raw.annualRate, 0, MAX_ANNUAL_RATE, d.annualRate),
-    taxRate: clamp(raw.taxRate, 0, 0.6, d.taxRate),
-    depositLagDays: Math.round(clamp(raw.depositLagDays, 0, 3, d.depositLagDays)),
-    withdrawalLagDays: Math.round(clamp(raw.withdrawalLagDays, 0, 3, d.withdrawalLagDays)),
+    taxRate: clamp(raw.taxRate, 0, MAX_TAX_RATE, d.taxRate),
+    depositLagDays: Math.round(clamp(raw.depositLagDays, 0, MAX_LAG_DAYS, d.depositLagDays)),
+    withdrawalLagDays: Math.round(clamp(raw.withdrawalLagDays, 0, MAX_LAG_DAYS, d.withdrawalLagDays)),
     ...(rateChanges.length ? { rateChanges } : {}),
   };
 }

@@ -1,8 +1,8 @@
 import 'server-only';
-import fs from 'node:fs';
 import path from 'node:path';
 import { BACKUP_DIR, getDb } from './db';
 import { normalize, ruleMatches, type HistoryHints } from './categorize';
+import { saveSafetyCopy } from './safety-copy';
 import { ACCOUNT_IDS, type AccountId } from './types';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -128,9 +128,7 @@ export function previewRule(rule: CategoryRule, scope: 'empty' | 'all'): RuleMat
  */
 export function applyRule(rule: CategoryRule, ids: number[]): { changed: number; backup: string } {
   const db = getDb();
-  fs.mkdirSync(BACKUP_DIR, { recursive: true });
-  const backup = path.join(BACKUP_DIR, `nestfund-before-rule-${rule.id}-${new Date().toISOString().replace(/[:.]/g, '-')}.db`);
-  db.prepare('VACUUM INTO ?').run(backup);
+  const backup = path.join(BACKUP_DIR, saveSafetyCopy(db, BACKUP_DIR, `before-rule-${rule.id}`));
   const get = db.prepare('SELECT * FROM transactions WHERE id = ?');
   const set = db.prepare('UPDATE transactions SET category_id = ? WHERE id = ?');
   let changed = 0;

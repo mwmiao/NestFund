@@ -1048,5 +1048,54 @@
     "expectedBy": "Month the goal is reached if you keep your current monthly contribution.",
     "etf": "ETF = exchange-traded fund: one purchase that spreads your money across many companies.",
     "unrealized": "Gain or loss on paper. It only becomes real if you sell."
+  },
+  "bank": {
+    "title": "Import a bank statement",
+    "link": "Import a bank statement",
+    "uploadTitle": "Choose the statement",
+    "uploadHint": "The CSV file you download from your bank (.csv or .txt, up to 9 MB). Next you confirm the columns and review every row.",
+    "account": "Account",
+    "file": "File",
+    "preview": "Preview",
+    "mappingTitle": "Columns",
+    "mappingHint": "Check what each column holds. If you change the header row, update the preview to see that row's columns.",
+    "headerRow": "Header row",
+    "columns": {
+      "date": "Date",
+      "description": "Description",
+      "amount": "Amount (single column)",
+      "debit": "Debit",
+      "credit": "Credit"
+    },
+    "noColumn": "—",
+    "flip": "Reverse the signs (card statements that list purchases as positive amounts). Applies to the amount column only.",
+    "hints": "Also fill categories from my history and known names",
+    "update": "Update preview",
+    "chooseColumns": "Choose the date, description and amount columns (or debit and credit), then update the preview.",
+    "rowsTitle": "Rows to import",
+    "counts": "Selected by default: {selected} · possible duplicates: {duplicates} · unreadable: {invalid}",
+    "note": "Movements dated before your last balance check-in do not change the current balance. Transfers between your own accounts appear as spending or income: untick them and log them as transfers.",
+    "noRows": "No readable rows with these columns.",
+    "income": "Income",
+    "spending": "Spending",
+    "duplicate": "possible duplicate",
+    "confirm": "Import ticked rows",
+    "safety": "On confirmation a full copy of the database is saved first. Only the ticked rows are created; nothing is deleted or replaced.",
+    "invalidTitle": "Unreadable rows",
+    "invalidHint": "These rows are not imported: {n}",
+    "invalidRow": "Row {row}: {reason}",
+    "reasons": {
+      "date": "unreadable date",
+      "amount": "unreadable or zero amount",
+      "description": "no description"
+    },
+    "otherFile": "Choose another file",
+    "errors": {
+      "file": "That file could not be read. Use a .csv or .txt file (up to 9 MB).",
+      "expired": "That import expired. Upload the file again.",
+      "rate": "Too many attempts. Wait a few minutes and try again.",
+      "none": "Tick at least one row to import.",
+      "tooMany": "The file has more than {max} rows. Split it into smaller files."
+    }
   }
 }

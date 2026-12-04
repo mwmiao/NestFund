@@ -202,7 +202,12 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
               {t('tx.export')}
             </a>
           </div>
-          <ImportCsvForm />
+          <div>
+            <ImportCsvForm />
+            <Link href="/transactions/import" className="link mt-3 inline-block text-sm">
+              {t('bank.link')}
+            </Link>
+          </div>
         </div>
       </details>
     </>

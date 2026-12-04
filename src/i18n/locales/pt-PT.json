@@ -1048,5 +1048,54 @@
     "expectedBy": "Mês em que a meta é atingida se mantiveres a contribuição mensal atual.",
     "etf": "ETF = fundo cotado em bolsa: uma só compra que reparte o dinheiro por muitas empresas.",
     "unrealized": "Ganho ou perda no papel. Só se torna real se vender."
+  },
+  "bank": {
+    "title": "Importar extrato do banco",
+    "link": "Importar um extrato do banco",
+    "uploadTitle": "Escolhe o extrato",
+    "uploadHint": "O ficheiro CSV que descarregas do teu banco (.csv ou .txt, até 9 MB). A seguir indicas as colunas e revês cada linha.",
+    "account": "Conta",
+    "file": "Ficheiro",
+    "preview": "Pré-visualizar",
+    "mappingTitle": "Colunas",
+    "mappingHint": "Confirma o que cada coluna contém. Se mudares a linha do cabeçalho, atualiza a pré-visualização para veres as colunas dessa linha.",
+    "headerRow": "Linha do cabeçalho",
+    "columns": {
+      "date": "Data",
+      "description": "Descrição",
+      "amount": "Montante (uma só coluna)",
+      "debit": "Débito",
+      "credit": "Crédito"
+    },
+    "noColumn": "—",
+    "flip": "Inverter os sinais (extratos de cartão que mostram as compras como valores positivos). Só se aplica à coluna do montante.",
+    "hints": "Preencher também categorias a partir do meu histórico e de nomes conhecidos",
+    "update": "Atualizar pré-visualização",
+    "chooseColumns": "Escolhe a coluna da data, a da descrição e a do montante (ou as de débito e crédito) e atualiza a pré-visualização.",
+    "rowsTitle": "Linhas a importar",
+    "counts": "Selecionadas à partida: {selected} · possíveis duplicados: {duplicates} · ilegíveis: {invalid}",
+    "note": "Os movimentos anteriores ao teu último saldo registado não alteram o saldo atual. As transferências entre as tuas contas aparecem como despesa ou rendimento: desmarca-as e regista-as como transferências.",
+    "noRows": "Não há linhas legíveis com estas colunas.",
+    "income": "Rendimento",
+    "spending": "Despesa",
+    "duplicate": "possível duplicado",
+    "confirm": "Importar linhas marcadas",
+    "safety": "Ao confirmar, é guardada primeiro uma cópia completa da base de dados. São criadas apenas as linhas marcadas; nada é apagado nem substituído.",
+    "invalidTitle": "Linhas ilegíveis",
+    "invalidHint": "Estas linhas não são importadas: {n}",
+    "invalidRow": "Linha {row}: {reason}",
+    "reasons": {
+      "date": "data ilegível",
+      "amount": "montante ilegível ou zero",
+      "description": "sem descrição"
+    },
+    "otherFile": "Escolher outro ficheiro",
+    "errors": {
+      "file": "Não foi possível ler esse ficheiro. Usa um ficheiro .csv ou .txt (até 9 MB).",
+      "expired": "Essa importação expirou. Carrega o ficheiro outra vez.",
+      "rate": "Demasiadas tentativas. Espera alguns minutos e tenta outra vez.",
+      "none": "Marca pelo menos uma linha para importar.",
+      "tooMany": "O ficheiro tem mais de {max} linhas. Divide-o em ficheiros mais pequenos."
+    }
   }
 }

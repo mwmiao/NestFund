@@ -170,6 +170,11 @@ export default async function BackupPage({
           <SubmitButton className="btn-secondary w-full sm:w-auto">⬆ {t('backup.preview')}</SubmitButton>
         </form>
         <p className="muted mt-3 text-xs">{t('backup.previewFirst')}</p>
+        <p className="mt-3 text-sm">
+          <Link href="/transactions/import" className="link">
+            {t('bank.link')}
+          </Link>
+        </p>
       </Card>
 
       <p className="mb-3 text-sm">

@@ -96,7 +96,15 @@ Regras de segurança: nada é apagado; transações, saldos registados, regras, 
 
 ### Restaurar uma cópia completa da base de dados (`.db`)
 
-Serve para repor **tudo** tal como estava (incluindo a ligação ao Trading 212 e as definições). Substitui a base de dados atual.
+Serve para repor **tudo** tal como estava (incluindo a ligação ao Trading 212 e as definições). Substitui os dados atuais.
+
+1. Em **Definições › Backup e dados**, carrega em **Restaurar…** junto a um ficheiro `.db` (a lista mostra os ficheiros mais recentes).
+2. Compara o que está na cópia com o que tens agora, assinala a caixa e confirma. Tudo o que introduziste depois da cópia é substituído.
+3. O estado atual é guardado primeiro em `/data/backups/nestfund-before-restore-….db` (com os recibos), e o link **Anular** volta a ele. O mesmo link aparece logo depois de "Apagar todos os dados" e de uma importação.
+
+Os recibos guardados ao lado da cópia (numa pasta `…-uploads/`) voltam com ela; nenhum recibo atual é apagado. As cópias feitas antes de uma importação, de uma regra ou de uma atualização não têm essa pasta. Numa cópia de outra instalação, a chave do Trading 212 só é lida com o mesmo `secret.key` / `NESTFUND_SECRET`; caso contrário, volta a colá-la.
+
+#### Se a app não arrancar
 
 ```bash
 docker compose stop nestfund

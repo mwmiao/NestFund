@@ -96,7 +96,15 @@ Safety rules: nothing is deleted; existing transactions, balance check-ins, rule
 
 ### Restore a full database copy (`.db`)
 
-Use this to bring back **everything** exactly as it was (including the Trading 212 connection and settings). It replaces the current database.
+Use this to bring back **everything** exactly as it was (including the Trading 212 connection and settings). It replaces the current data.
+
+1. In **Settings › Backup and data**, choose **Restore…** next to a `.db` file (the list shows the most recent files).
+2. Compare what the copy holds with what you have now, tick the box and confirm. Everything entered after the copy is replaced.
+3. The current state is saved first as `/data/backups/nestfund-before-restore-….db` (with the receipts), and the **Undo** link takes you back to it. The same link appears right after "Delete all data" and after an import.
+
+Receipts saved next to the copy (in a `…-uploads/` folder) come back with it; no current receipt is deleted. Copies made before an import, a rule or an update have no such folder. For a copy from another installation, the Trading 212 key can only be read with the same `secret.key` / `NESTFUND_SECRET`; otherwise paste it again.
+
+#### If the app does not start
 
 ```bash
 docker compose stop nestfund

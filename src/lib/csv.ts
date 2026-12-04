@@ -5,7 +5,7 @@ export function detectDelimiter(text: string): ',' | ';' {
   return (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ';' : ',';
 }
 
-export function parseCsv(input: string, delimiter = detectDelimiter(input)): string[][] {
+export function parseCsv(input: string, delimiter: string = detectDelimiter(input)): string[][] {
   const text = input.replace(/^﻿/, '');
   const rows: string[][] = [];
   let row: string[] = [];

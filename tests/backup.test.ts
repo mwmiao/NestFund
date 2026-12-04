@@ -46,6 +46,58 @@ describe('validateBackup', () => {
   });
 });
 
+describe('backup format version 2', () => {
+  it('still validates and plans a version 1 file, which has none of the newer fields', () => {
+    const r = validateBackup(
+      wrap({
+        transactions: [tx()],
+        snapshots: [{ date: '2026-11-01', account: 'ctt', value: 100, invested: 100, notes: null }],
+        rules: [{ text: 'lidl', account: null, category: 'food' }],
+      }),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.invalid).toEqual([]);
+    expect(r.file.data).toMatchObject({ monthIncomes: [], interestCredits: [], settings: null });
+    expect(r.file.data.rules[0].enabled).toBe(true);
+    const plan = planRestore(r.file.data, emptyData());
+    expect(planTotals(plan)).toEqual({ create: 3, update: 0, ignore: 0 });
+    expect(plan.settings).toBeNull();
+  });
+
+  it('keeps only the known settings, so a broker connection in the file never gets through', () => {
+    const settings = { hiddenAccounts: ['cash', 'narnia'], backupSchedule: 'hourly', t212: { apiKey: 'secret' }, apiKey: 'secret', notifications: { monthEnd: true, apiKey: 'secret' } };
+    const r = validateBackup(wrap({ settings }, 2));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.file.data.settings).toEqual({ hiddenAccounts: ['cash'], notifications: { monthEnd: true } });
+    expect(JSON.stringify(r.file)).not.toContain('secret');
+    expect(planRestore(r.file.data, emptyData()).settings?.changes).toEqual(['hiddenAccounts', 'notifications']);
+    expect(validateBackup(wrap({ settings: { t212: { apiKey: 'secret' } } }, 2))).toEqual({ ok: false, error: 'empty' });
+  });
+
+  it('drops an invalid timestamp but keeps the record', () => {
+    const r = validateBackup(
+      wrap(
+        {
+          transactions: [tx({ createdAt: '2026-11-02T10:00:00Z' })],
+          snapshots: [{ date: '2026-11-01', account: 'ctt', value: 100, invested: 100, notes: null, createdAt: 'yesterday' }],
+        },
+        2,
+      ),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.invalid).toEqual([]);
+    expect(r.file.data.transactions[0].createdAt).toBeNull();
+    expect(r.file.data.snapshots[0].createdAt).toBeNull();
+  });
+
+  it('refuses a file made by a newer version', () => {
+    expect(validateBackup(wrap({ transactions: [tx()] }, 3))).toEqual({ ok: false, error: 'newerVersion' });
+  });
+});
+
 describe('planRestore', () => {
   it('importing the same backup twice changes nothing the second time', () => {
     const file = data({

@@ -34,7 +34,8 @@ export function IncomeCard({
   const nextSalary = nextPayment('salary', today, profile.salaryPayDay, incomes);
   const nextMeal = nextPayment('meal', today, profile.mealPayDay, incomes);
   const diff = incomeDifference(income, budget.income, budget.mealCard);
-  const notes = [nextSalary && payNote(nextSalary.pay, t), nextMeal && payNote(nextMeal.pay, t)].filter(Boolean) as string[];
+  // Salary and meal card are often moved by the same holiday or weekend: say it once.
+  const notes = [...new Set([nextSalary && payNote(nextSalary.pay, t), nextMeal && payNote(nextMeal.pay, t)])].filter(Boolean) as string[];
 
   return (
     <section className="card" id="income-card">

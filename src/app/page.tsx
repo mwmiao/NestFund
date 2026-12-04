@@ -160,7 +160,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       />
 
       {/* Daily information first. In setup mode every card takes the full width and the accounts lead. */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+      {/* On very wide screens the six cards sit three to a row. */}
+      <div className={`grid grid-cols-1 gap-4 lg:grid-cols-5 ${setupMode ? '' : 'uw:grid-cols-3 uw:[&>*]:!col-span-1'}`}>
         {setupMode ? (
           <>
             <div className={FULL}>{accountsPanel}</div>

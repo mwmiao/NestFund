@@ -8,6 +8,8 @@ const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      // Ultrawide and 1440p monitors. globals.css also enlarges the text from this width on.
+      screens: { uw: '2200px' },
       fontFamily: {
         sans: ['var(--font-sans)'],
         display: ['var(--font-display)'],

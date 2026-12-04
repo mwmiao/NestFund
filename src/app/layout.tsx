@@ -81,7 +81,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <main
                 id="main-content"
                 tabIndex={-1}
-                className="mx-auto max-w-5xl px-4 pb-32 pt-5 outline-none focus-visible:ring-0 focus-visible:ring-offset-0 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8"
+                className="mx-auto max-w-5xl 2xl:max-w-7xl uw:max-w-[128rem] px-4 pb-32 pt-5 outline-none focus-visible:ring-0 focus-visible:ring-offset-0 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8"
               >
                 {children}
               </main>

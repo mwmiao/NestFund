@@ -55,6 +55,9 @@ export function AccountsPanel({ rows, recentTransfers, today, wide = false }: { 
             <Icon d={TRANSFER} className="h-4 w-4" />
             {t('dashboard.actions.transfer')}
           </button>
+          <Link href="/balances" className="link px-1">
+            {t('dashboard.updateAll')}
+          </Link>
           <Link href="/portfolio" className="link px-1">
             {t('dashboard.seeAll')}
           </Link>

@@ -144,7 +144,18 @@
     "currentBalance": "Current balance",
     "updateBalanceHint": "Saves today's real balance. Movements you log afterwards are added from this value.",
     "transferFromHere": "Transfer from this account",
-    "seeMovements": "See activity"
+    "seeMovements": "See activity",
+    "updateAll": "Update all"
+  },
+  "balances": {
+    "title": "Update balances",
+    "hint": "Type only the balances you want to record today. Blank fields stay as they are.",
+    "lastCheckIn": "Last check-in {date}",
+    "noCheckIn": "No check-in yet",
+    "errors": {
+      "amount": "One amount could not be read. Nothing was saved.",
+      "none": "Type at least one balance."
+    }
   },
   "budget": {
     "title": "Monthly budget",

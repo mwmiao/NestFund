@@ -144,7 +144,18 @@
     "currentBalance": "Saldo atual",
     "updateBalanceHint": "Guarda o saldo real de hoje. Os movimentos que registares a seguir são somados a partir deste valor.",
     "transferFromHere": "Transferir a partir desta conta",
-    "seeMovements": "Ver movimentos"
+    "seeMovements": "Ver movimentos",
+    "updateAll": "Atualizar todos"
+  },
+  "balances": {
+    "title": "Atualizar saldos",
+    "hint": "Escreve só os saldos que queres registar hoje. Os campos em branco ficam como estão.",
+    "lastCheckIn": "Último registo a {date}",
+    "noCheckIn": "Ainda sem registos",
+    "errors": {
+      "amount": "Não foi possível ler um dos valores. Nada foi guardado.",
+      "none": "Escreve pelo menos um saldo."
+    }
   },
   "budget": {
     "title": "Orçamento mensal",

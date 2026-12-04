@@ -646,6 +646,11 @@ export function addSnapshot(s: Omit<Snapshot, 'id' | 'createdAt'>) {
     .run(s.date, s.account, c(s.value), c(s.invested), s.notes);
 }
 
+/** Several check-ins saved together: all or none. */
+export function addSnapshots(list: Omit<Snapshot, 'id' | 'createdAt'>[]) {
+  getDb().transaction(() => list.forEach(addSnapshot))();
+}
+
 export function deleteSnapshot(id: number) {
   getDb().prepare('DELETE FROM snapshots WHERE id = ?').run(id);
 }

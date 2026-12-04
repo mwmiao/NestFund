@@ -9,6 +9,8 @@ import crypto from 'node:crypto';
 import { LOCALE_COOKIE, isLocale } from '@/i18n/config';
 import { getI18n } from '@/i18n/server';
 import { UPLOADS_DIR } from '@/lib/db';
+import { planBalanceUpdates } from '@/lib/balance-update';
+import { etfSummary } from '@/lib/portfolio';
 import { PALETTE_COOKIE, asPalette } from '@/lib/palettes';
 import { currentMonth, isISODate, isMonth, todayISO } from '@/lib/dates';
 import { expectedPayDate } from '@/lib/payday';
@@ -20,7 +22,7 @@ import { resetErrorUrl } from '@/lib/reset-error';
 import { MAX_TEXT, clampText, safeLocalPath } from '@/lib/security';
 import { addAnotherUrl } from '@/lib/tx-again';
 import { transferNeedsDestination, txFormErrorUrl, type TxFormError } from '@/lib/tx-form-error';
-import { connectT212, disconnectT212, pollT212, syncT212 } from '@/lib/t212';
+import { connectT212, disconnectT212, getT212Status, pollT212, syncT212 } from '@/lib/t212';
 import type { PollResult } from '@/lib/t212-polling';
 import {
   ACCOUNT_IDS,
@@ -341,6 +343,24 @@ export async function deleteSnapshotAction(fd: FormData) {
   const id = optId(fd, 'id');
   if (id) repo.deleteSnapshot(id);
   refresh();
+}
+
+/** The "update all balances" screen: one check-in dated today for every account whose field was filled in. */
+export async function saveAllBalancesAction(fd: FormData) {
+  const balances = repo.accountBalances();
+  const t212 = getT212Status();
+  // Same test as the dashboard: a balance kept by the Trading 212 API is never typed by hand.
+  const apiSynced = t212.connected && etfSummary(balances.trading212, t212).source === 'api';
+  const accounts = repo.visibleAccounts().filter((a) => !(a === 'trading212' && apiSynced));
+  const plan = planBalanceUpdates(
+    accounts.map((account) => ({ account, value: str(fd, `value_${account}`), invested: str(fd, `invested_${account}`) })),
+    balances,
+  );
+  if (!plan.ok) redirect(`/balances?error=${plan.error}`);
+  const date = todayISO();
+  repo.addSnapshots(plan.snapshots.map((s) => ({ ...s, date, notes: null })));
+  refresh();
+  redirect('/?saved=1');
 }
 
 // ---------------------------------------------------------------- onboarding (fresh start)

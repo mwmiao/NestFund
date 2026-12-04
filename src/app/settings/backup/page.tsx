@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { createBackupAction, saveBackupScheduleAction, stageImportAction } from '@/app/backup-actions';
+import { createBackupAction, saveBackupScheduleAction, stageImportAction, stageSavedBackupAction } from '@/app/backup-actions';
 import { Alert, Card, PageHeader } from '@/components/ui';
 import { getI18n, pageTitle } from '@/i18n/server';
 import { listBackups, newestBackupMs } from '@/lib/backup';
@@ -50,9 +50,15 @@ export default async function BackupPage({ searchParams }: { searchParams: Promi
                   {formatDateTime(b.modified, locale)} · {kb(b.size)}
                 </span>
                 {b.name.endsWith('.json') ? (
-                  <a href={`/api/backup/file?name=${encodeURIComponent(b.name)}`} className="link" download>
-                    {t('backup.download')}
-                  </a>
+                  <span className="flex items-center gap-3">
+                    <a href={`/api/backup/file?name=${encodeURIComponent(b.name)}`} className="link" download>
+                      {t('backup.download')}
+                    </a>
+                    <form action={stageSavedBackupAction}>
+                      <input type="hidden" name="name" value={b.name} />
+                      <SubmitButton className="link">{t('backup.importSaved')}</SubmitButton>
+                    </form>
+                  </span>
                 ) : (
                   <span className="muted text-xs">{t('backup.volumeOnly')}</span>
                 )}

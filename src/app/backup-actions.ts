@@ -1,8 +1,9 @@
 'use server';
 
+import fs from 'node:fs';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { appVersion, applyRestore, createBackupNow, discardStaged, readStaged, stageImport } from '@/lib/backup';
+import { appVersion, applyRestore, backupJsonPath, createBackupNow, discardStaged, readStaged, stageImport } from '@/lib/backup';
 import { asScheduleMode, saveBackupSchedule } from '@/lib/backup-schedule';
 import { buildImportPlan } from '@/lib/import-plan';
 import { tooMany } from '@/lib/rate-limit';
@@ -35,6 +36,16 @@ export async function stageImportAction(fd: FormData) {
   const kind = name.endsWith('.json') ? 'json' : name.endsWith('.csv') || file.type === 'text/csv' ? 'csv' : null;
   if (!kind) redirect(`${back}?importError=file`);
   const token = stageImport(kind, await file.text());
+  redirect(`/settings/backup/import?token=${token}`);
+}
+
+/** Opens the normal import preview for a backup already in the data volume. Writes nothing to the database. */
+export async function stageSavedBackupAction(fd: FormData) {
+  const back = '/settings/backup';
+  if (await tooMany('import-stage', 20, 10 * 60 * 1000)) redirect(`${back}?importError=rate`);
+  const file = backupJsonPath(String(fd.get('name') ?? ''));
+  if (!file) redirect(`${back}?importError=file`);
+  const token = stageImport('json', fs.readFileSync(file, 'utf8'));
   redirect(`/settings/backup/import?token=${token}`);
 }
 

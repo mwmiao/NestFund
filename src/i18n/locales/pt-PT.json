@@ -787,10 +787,11 @@
     "importTitle": "Importar",
     "importHint": "Restaura um backup JSON ou importa transações de um CSV. Vês sempre uma pré-visualização primeiro.",
     "preview": "Pré-visualizar importação",
+    "importSaved": "Pré-visualizar importação",
     "previewFirst": "Nada é guardado até confirmares a pré-visualização.",
     "readmeNote": "Como restaurar uma cópia completa da base de dados está explicado no README (Backup e restauro).",
     "importErrors": {
-      "file": "Não foi possível ler esse ficheiro. Usa um backup .json ou um .csv de transações (até 25 MB).",
+      "file": "Não foi possível ler esse ficheiro. Usa um backup .json ou um .csv de transações (até 9 MB).",
       "expired": "Essa importação expirou. Carrega o ficheiro outra vez.",
       "notJson": "O ficheiro não é um JSON válido.",
       "notBackup": "Este ficheiro não é um backup da NestFund.",

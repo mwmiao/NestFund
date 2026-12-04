@@ -145,6 +145,10 @@ export interface Profile {
   mealPayDay: number;
 }
 
+/** Steps of the first-run setup. */
+export const ONBOARDING_STEPS = ['balances', 'income', 'fixed', 'goals'] as const;
+export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
+
 /** Manually entered income of one month. Its existence means "the user has defined this month's income". */
 export interface MonthIncome {
   month: string;

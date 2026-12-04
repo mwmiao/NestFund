@@ -9,7 +9,7 @@ import { expectedPayDate } from './payday';
 import { accountBalance, allocateGoals, type AccountBalance } from './calc';
 import { memo } from './cache';
 import { INTEREST_ACCOUNT, materializeInterest } from './interest-repo';
-import { ACCOUNT_IDS } from './types';
+import { ACCOUNT_IDS, ONBOARDING_STEPS } from './types';
 import type {
   AccountId,
   BudgetItem,
@@ -20,6 +20,7 @@ import type {
   GoalKind,
   MonthBudget,
   MonthIncome,
+  OnboardingStep,
   PaymentMethod,
   Profile,
   Recurrence,
@@ -62,8 +63,7 @@ export function visibleAccounts(keep: readonly AccountId[] = []): AccountId[] {
 
 // ---------------------------------------------------------------- onboarding / fresh start
 
-export const ONBOARDING_STEPS = ['balances', 'income', 'fixed', 'goals'] as const;
-export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
+export { ONBOARDING_STEPS, type OnboardingStep } from './types';
 
 export interface OnboardingState {
   done: OnboardingStep[];

@@ -2,10 +2,13 @@
 // import would do, and is covered by tests. Nothing here writes; backup.ts applies a plan the user has confirmed.
 import { isISODate, isMonth } from './dates';
 import { normalize } from './categorize';
-import { ACCOUNT_IDS, BUDGET_ITEM_KINDS, CATEGORY_KINDS, GOAL_KINDS, PAYMENT_METHODS, RECURRENCES, TX_TYPES } from './types';
+import type { InterestConfig } from './interest';
+import { PREF_KEYS } from './notifications-calc';
+import { ACCOUNT_IDS, BUDGET_ITEM_KINDS, CATEGORY_KINDS, GOAL_KINDS, ONBOARDING_STEPS, PAYMENT_METHODS, RECURRENCES, TX_TYPES, type MonthIncome } from './types';
 
 export const BACKUP_FORMAT = 'nestfund-backup';
-export const BACKUP_VERSION = 1;
+/** Version 2 added timestamps, recurring series, rule state, monthly income, interest credits and settings. Every addition is optional on input. */
+export const BACKUP_VERSION = 2;
 
 /** Amounts are in euros (not cents). Categories are referenced by `ref` instead of a database id, so a backup restores into any database. */
 export interface BCategory {
@@ -31,6 +34,12 @@ export interface BTransaction {
   notes: string | null;
   recurring: boolean;
   recurrence: string | null;
+  /** When the record was logged ('YYYY-MM-DD HH:MM:SS'); decides what counts after a same-day balance check-in. */
+  createdAt?: string | null;
+  /** Recurring transactions only: the date up to which occurrences were already generated. */
+  lastGenerated?: string | null;
+  /** Label shared, within one file, by a recurring transaction and the occurrences generated from it. */
+  series?: string | null;
 }
 export interface BSnapshot {
   date: string;
@@ -38,6 +47,7 @@ export interface BSnapshot {
   value: number;
   invested: number;
   notes: string | null;
+  createdAt?: string | null;
 }
 export interface BGoal {
   kind: string;
@@ -79,6 +89,30 @@ export interface BRule {
   text: string;
   account: string | null;
   category: string;
+  enabled?: boolean;
+}
+export type BMonthIncome = MonthIncome;
+export interface BInterestCredit {
+  account: string;
+  month: string;
+  creditDate: string;
+  opening: number;
+  deposits: number;
+  withdrawals: number;
+  gross: number;
+  tax: number;
+  net: number;
+  closing: number;
+  annualRate: number;
+  taxRate: number;
+}
+/** Preferences only. The broker connection is never part of a backup. A key is absent when the user never saved it. */
+export interface BSettings {
+  interest?: InterestConfig;
+  hiddenAccounts?: string[];
+  notifications?: Record<string, boolean>;
+  backupSchedule?: string;
+  onboarding?: { done: string[]; dismissed: boolean };
 }
 
 export interface BackupData {
@@ -90,7 +124,10 @@ export interface BackupData {
   monthBudgets: BMonthBudget[];
   t212History: BT212Day[];
   rules: BRule[];
+  monthIncomes: BMonthIncome[];
+  interestCredits: BInterestCredit[];
   profile: Record<string, number> | null;
+  settings: BSettings | null;
 }
 
 export interface BackupFile {
@@ -105,7 +142,7 @@ export interface BackupFile {
   data: BackupData;
 }
 
-export const emptyData = (): BackupData => ({ categories: [], transactions: [], snapshots: [], goals: [], budgetItems: [], monthBudgets: [], t212History: [], rules: [], profile: null });
+export const emptyData = (): BackupData => ({ categories: [], transactions: [], snapshots: [], goals: [], budgetItems: [], monthBudgets: [], t212History: [], rules: [], monthIncomes: [], interestCredits: [], profile: null, settings: null });
 
 export const categoryRef = (c: { key: string | null; name: string }) => c.key ?? `custom:${c.name.trim().toLowerCase()}`;
 
@@ -124,6 +161,9 @@ const optText = (v: unknown): string | null => (typeof v === 'string' && v.trim(
 const money = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e12 ? Math.round(v * 100) / 100 : null);
 const oneOf = <T extends string>(list: readonly T[], v: unknown): T | null => (typeof v === 'string' && (list as readonly string[]).includes(v) ? (v as T) : null);
 const color = (v: unknown) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : '#71717a');
+const timestamp = (v: unknown): string | null => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(v) ? v : null);
+const isoDate = (v: unknown): string | null => (typeof v === 'string' && isISODate(v) ? v : null);
+const finite = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 type Cleaned<T> = { ok: true; value: T } | { ok: false; reason: string };
 const bad = (reason: string): { ok: false; reason: string } => ({ ok: false, reason });
@@ -172,6 +212,9 @@ function cleanTransaction(r: unknown): Cleaned<BTransaction> {
       notes: optText(r.notes),
       recurring: r.recurring === true && recurrence != null,
       recurrence: r.recurring === true ? recurrence : null,
+      createdAt: timestamp(r.createdAt),
+      lastGenerated: isoDate(r.lastGenerated),
+      series: optText(r.series),
     },
   };
 }
@@ -184,7 +227,7 @@ function cleanSnapshot(r: unknown): Cleaned<BSnapshot> {
   const invested = money(r.invested);
   if (!account) return bad('invalid account');
   if (value == null || invested == null) return bad('invalid value');
-  return { ok: true, value: { date: r.date, account, value, invested, notes: optText(r.notes) } };
+  return { ok: true, value: { date: r.date, account, value, invested, notes: optText(r.notes), createdAt: timestamp(r.createdAt) } };
 }
 
 function cleanGoal(r: unknown): Cleaned<BGoal> {
@@ -248,7 +291,98 @@ function cleanRule(r: unknown): Cleaned<BRule> {
   if (!t || !category) return bad('missing text or category');
   const account = r.account == null || r.account === '' ? null : oneOf(ACCOUNT_IDS, r.account);
   if (r.account != null && r.account !== '' && !account) return bad('invalid account');
-  return { ok: true, value: { text: t, account, category } };
+  return { ok: true, value: { text: t, account, category, enabled: r.enabled !== false } };
+}
+
+function cleanMonthIncome(r: unknown): Cleaned<BMonthIncome> {
+  if (!isObj(r)) return bad('not an object');
+  if (typeof r.month !== 'string' || !isMonth(r.month)) return bad('invalid month');
+  const normalDays = money(r.normalDays);
+  const holidayDays = money(r.holidayDays);
+  if (normalDays == null || holidayDays == null) return bad('invalid days');
+  // undefined = present but not a number
+  const optMoney = (v: unknown) => (v == null ? null : (money(v) ?? undefined));
+  const salaryPerDay = optMoney(r.salaryPerDay);
+  const mealPerDay = optMoney(r.mealPerDay);
+  const expectedSalary = optMoney(r.expectedSalary);
+  const expectedMeal = optMoney(r.expectedMeal);
+  if (salaryPerDay === undefined || mealPerDay === undefined || expectedSalary === undefined || expectedMeal === undefined) return bad('invalid amount');
+  return {
+    ok: true,
+    value: {
+      month: r.month,
+      normalDays,
+      holidayDays,
+      salaryPerDay,
+      mealPerDay,
+      salaryConfirmed: r.salaryConfirmed === true,
+      mealConfirmed: r.mealConfirmed === true,
+      expectedSalary,
+      expectedMeal,
+      salaryExpectedDate: isoDate(r.salaryExpectedDate),
+      salaryPaidDate: isoDate(r.salaryPaidDate),
+      mealExpectedDate: isoDate(r.mealExpectedDate),
+      mealPaidDate: isoDate(r.mealPaidDate),
+    },
+  };
+}
+
+function cleanInterestCredit(r: unknown): Cleaned<BInterestCredit> {
+  if (!isObj(r)) return bad('not an object');
+  const account = oneOf(ACCOUNT_IDS, r.account);
+  if (!account) return bad('invalid account');
+  if (typeof r.month !== 'string' || !isMonth(r.month)) return bad('invalid month');
+  const creditDate = isoDate(r.creditDate);
+  if (!creditDate) return bad('invalid creditDate');
+  const opening = money(r.opening);
+  const deposits = money(r.deposits);
+  const withdrawals = money(r.withdrawals);
+  const gross = money(r.gross);
+  const tax = money(r.tax);
+  const net = money(r.net);
+  const closing = money(r.closing);
+  if (opening == null || deposits == null || withdrawals == null || gross == null || tax == null || net == null || closing == null) return bad('invalid amount');
+  const annualRate = finite(r.annualRate);
+  const taxRate = finite(r.taxRate);
+  if (annualRate == null || taxRate == null) return bad('invalid rate');
+  return { ok: true, value: { account, month: r.month, creditDate, opening, deposits, withdrawals, gross, tax, net, closing, annualRate, taxRate } };
+}
+
+const SETTING_NAMES = ['interest', 'hiddenAccounts', 'notifications', 'backupSchedule', 'onboarding'] as const;
+const SCHEDULES = ['off', 'daily', 'weekly'] as const;
+
+const within = (v: unknown, min: number, max: number): number | null => (typeof v === 'number' && v >= min && v <= max ? v : null);
+const lagDays = (v: unknown) => (Number.isInteger(v) ? within(v, 0, 3) : null);
+
+function cleanInterest(v: unknown): InterestConfig | null {
+  if (!isObj(v) || typeof v.enabled !== 'boolean') return null;
+  const annualRate = within(v.annualRate, 0, 0.2);
+  const taxRate = within(v.taxRate, 0, 0.6);
+  const depositLagDays = lagDays(v.depositLagDays);
+  const withdrawalLagDays = lagDays(v.withdrawalLagDays);
+  if (annualRate == null || taxRate == null || depositLagDays == null || withdrawalLagDays == null) return null;
+  return { enabled: v.enabled, annualRate, taxRate, depositLagDays, withdrawalLagDays };
+}
+
+/** Builds a new object from the known settings only: unknown keys and invalid values never get through. null when nothing is left. */
+export function cleanSettings(raw: unknown): BSettings | null {
+  if (!isObj(raw)) return null;
+  const out: BSettings = {};
+  const interest = cleanInterest(raw.interest);
+  if (interest) out.interest = interest;
+  if (Array.isArray(raw.hiddenAccounts)) out.hiddenAccounts = [...new Set(raw.hiddenAccounts.flatMap((a) => oneOf(ACCOUNT_IDS, a) ?? []))];
+  const prefs = raw.notifications;
+  if (isObj(prefs)) {
+    const entries = PREF_KEYS.flatMap((k) => (typeof prefs[k] === 'boolean' ? [[k, prefs[k] as boolean] as const] : []));
+    if (entries.length) out.notifications = Object.fromEntries(entries);
+  }
+  const schedule = oneOf(SCHEDULES, raw.backupSchedule);
+  if (schedule) out.backupSchedule = schedule;
+  const onboarding = raw.onboarding;
+  if (isObj(onboarding) && Array.isArray(onboarding.done) && typeof onboarding.dismissed === 'boolean') {
+    out.onboarding = { done: onboarding.done.flatMap((s) => oneOf(ONBOARDING_STEPS, s) ?? []), dismissed: onboarding.dismissed };
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 export type ValidationResult = { ok: true; file: BackupFile; invalid: InvalidItem[] } | { ok: false; error: 'notJson' | 'notBackup' | 'newerVersion' | 'empty' };
@@ -285,7 +419,10 @@ export function validateBackup(jsonText: string): ValidationResult {
     monthBudgets: cleanList('monthBudgets', d.monthBudgets, cleanMonthBudget, invalid),
     t212History: cleanList('t212History', d.t212History, cleanT212, invalid),
     rules: cleanList('rules', d.rules, cleanRule, invalid),
+    monthIncomes: cleanList('monthIncomes', d.monthIncomes, cleanMonthIncome, invalid),
+    interestCredits: cleanList('interestCredits', d.interestCredits, cleanInterestCredit, invalid),
     profile: null,
+    settings: cleanSettings(d.settings),
   };
   if (isObj(d.profile)) {
     const entries = Object.entries(d.profile).filter(([, v]) => typeof v === 'number' && Number.isFinite(v)) as [string, number][];
@@ -325,12 +462,15 @@ export interface RestorePlan {
   monthBudgets: SectionPlan<BMonthBudget>;
   t212History: SectionPlan<BT212Day>;
   rules: SectionPlan<BRule>;
+  monthIncomes: SectionPlan<BMonthIncome>;
+  interestCredits: SectionPlan<BInterestCredit>;
   profile: { changes: string[]; value: Record<string, number> } | null;
+  settings: { changes: string[]; value: BSettings } | null;
   /** Transactions/rules/items whose category is in neither the file nor the database: they are restored without a category. */
   unknownCategories: string[];
 }
 
-export const SECTIONS = ['categories', 'transactions', 'snapshots', 'goals', 'budgetItems', 'monthBudgets', 't212History', 'rules'] as const;
+export const SECTIONS = ['categories', 'transactions', 'snapshots', 'goals', 'budgetItems', 'monthBudgets', 't212History', 'rules', 'monthIncomes', 'interestCredits'] as const;
 export type SectionName = (typeof SECTIONS)[number];
 
 const empty = <T>(): SectionPlan<T> => ({ create: [], update: [], ignore: [] });
@@ -356,8 +496,8 @@ const canonicalItems = (items: BBudgetItem[]) =>
  * What importing `file` into a database that currently holds `current` would do. Rules of the plan:
  * - A record is matched by what identifies it (date+amount+type+description+account for transactions, name+kind for goals, month for month budgets…), never by id.
  * - Identical records are ignored, so importing the same file twice changes nothing. Repeated identical lines are kept only as many times as the database lacks them.
- * - Transactions, snapshots, rules and Trading 212 days are only ever created or ignored; an existing one is never overwritten.
- * - Categories, goals, budget lines, month budgets and the profile can be updated where the file differs; the preview lists which fields.
+ * - Transactions, snapshots, rules, Trading 212 days and interest credits are only ever created or ignored; an existing one is never overwritten.
+ * - Categories, goals, budget lines, month budgets, monthly income, the profile and settings can be updated where the file differs; the preview lists which fields.
  * - Nothing is ever deleted.
  */
 export function planRestore(file: BackupData, current: BackupData): RestorePlan {
@@ -370,7 +510,10 @@ export function planRestore(file: BackupData, current: BackupData): RestorePlan 
     monthBudgets: empty(),
     t212History: empty(),
     rules: empty(),
+    monthIncomes: empty(),
+    interestCredits: empty(),
     profile: null,
+    settings: null,
     unknownCategories: [],
   };
 
@@ -490,6 +633,41 @@ export function planRestore(file: BackupData, current: BackupData): RestorePlan 
     }
   }
 
+  // monthly income
+  const incomes = new Map(current.monthIncomes.map((m) => [m.month, m]));
+  for (const m of file.monthIncomes) {
+    const h = incomes.get(m.month);
+    if (!h) {
+      plan.monthIncomes.create.push(m);
+      incomes.set(m.month, m);
+      continue;
+    }
+    const changes = diff(m, h, [
+      'normalDays', 'holidayDays', 'salaryPerDay', 'mealPerDay', 'salaryConfirmed', 'mealConfirmed',
+      'expectedSalary', 'expectedMeal', 'salaryExpectedDate', 'salaryPaidDate', 'mealExpectedDate', 'mealPaidDate',
+    ]);
+    if (changes.length) plan.monthIncomes.update.push({ item: m, changes });
+    else plan.monthIncomes.ignore.push(m);
+  }
+
+  // interest credits are booked once per account and month and never edited
+  const creditKey = (i: BInterestCredit) => `${i.account}|${i.month}`;
+  const credits = new Set(current.interestCredits.map(creditKey));
+  for (const i of file.interestCredits) {
+    if (credits.has(creditKey(i))) plan.interestCredits.ignore.push(i);
+    else {
+      plan.interestCredits.create.push(i);
+      credits.add(creditKey(i));
+    }
+  }
+
+  // settings
+  if (file.settings) {
+    const value = file.settings;
+    const changes = SETTING_NAMES.filter((k) => value[k] !== undefined && JSON.stringify(value[k]) !== JSON.stringify(current.settings?.[k]));
+    if (changes.length) plan.settings = { changes, value };
+  }
+
   // profile
   if (file.profile) {
     const cur = current.profile ?? {};
@@ -511,5 +689,6 @@ export function planTotals(plan: RestorePlan) {
     ignore += plan[s].ignore.length;
   }
   if (plan.profile) update += 1;
+  if (plan.settings) update += 1;
   return { create, update, ignore };
 }

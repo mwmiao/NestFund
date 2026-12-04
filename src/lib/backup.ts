@@ -70,18 +70,30 @@ function readSettings(): BSettings | null {
 }
 
 /** What `Transaction` does not carry: how far each recurring series got, and a per-file label linking it to its occurrences. */
-function recurringFields(exported: Transaction[]) {
+function recurringFields(exported: Transaction[], period: Period | null) {
   const rows = getDb().prepare('SELECT id, last_generated, parent_id, recurring FROM transactions').all() as Row[];
   const lastGenerated = new Map(rows.map((r) => [r.id as number, r.last_generated as string | null]));
   const roots = new Set(rows.filter((r) => r.recurring && r.parent_id == null).map((r) => r.id as number));
+  const included = new Set(exported.map((t) => t.id));
   const labels = new Map<number, string>();
-  const labelOf = (t: Transaction): string | null => {
-    const root = roots.has(t.id) ? t.id : !t.recurring && t.parentId != null && roots.has(t.parentId) ? t.parentId : null;
-    if (root == null) return null;
+  const labelOf = (root: number) => {
     if (!labels.has(root)) labels.set(root, `s${labels.size + 1}`);
     return labels.get(root)!;
   };
-  return new Map(exported.map((t) => [t.id, { lastGenerated: t.recurring ? (lastGenerated.get(t.id) ?? null) : null, series: labelOf(t) }]));
+  // Never past the end of the period: the file does not hold the later occurrences, so an import must be able to generate them.
+  const progress = (id: number) => {
+    const last = lastGenerated.get(id) ?? null;
+    return last && period?.to && last > period.to ? period.to : last;
+  };
+  return new Map(
+    exported.map((t) => {
+      const parent = t.parentId != null && roots.has(t.parentId) ? t.parentId : null;
+      // A generated occurrence marked recurring itself is only linked when its series is in the file too.
+      const occurrence = t.recurring && parent != null && included.has(parent);
+      const root = roots.has(t.id) ? t.id : !t.recurring || occurrence ? parent : null;
+      return [t.id, { lastGenerated: t.recurring ? progress(t.id) : null, series: root == null ? null : labelOf(root), occurrence }];
+    }),
+  );
 }
 
 /** Everything the app holds, in the portable format (optionally limited to a period for dated records). */
@@ -95,7 +107,7 @@ export function readBackupData(period: Period | null = null): BackupData {
   const transactions = listTransactions()
     .filter((t) => inRange(t.date, period))
     .reverse();
-  const recurring = recurringFields(transactions);
+  const recurring = recurringFields(transactions, period);
   data.transactions = transactions.map((t) => ({
       date: t.date,
       amount: t.amount,
@@ -344,7 +356,7 @@ export function applyRestore(plan: RestorePlan, fileTransactions: BackupData['tr
       if (t.recurring && !t.lastGenerated) for (const o of fileTransactions) if (o.date > (last as string) && txKey({ ...o, date: t.date }) === txKey(t)) last = o.date;
       const info = insertTx.run(t.date, c(t.amount), t.type, t.description, idOf(t.category), t.subcategory, t.account, t.toAccount, t.paymentMethod, t.merchant, t.notes, t.recurring ? 1 : 0, t.recurring ? t.recurrence : null, last, t.createdAt ?? null);
       if (t.series) {
-        if (t.recurring) seriesIds.set(t.series, Number(info.lastInsertRowid));
+        if (t.recurring && !t.occurrence) seriesIds.set(t.series, Number(info.lastInsertRowid));
         else occurrences.push({ id: Number(info.lastInsertRowid), series: t.series });
       }
       created++;

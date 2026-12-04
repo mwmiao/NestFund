@@ -40,6 +40,8 @@ export interface BTransaction {
   lastGenerated?: string | null;
   /** Label shared, within one file, by a recurring transaction and the occurrences generated from it. */
   series?: string | null;
+  /** True for a generated occurrence that is itself marked recurring: it belongs to the series with its label and does not head it. */
+  occurrence?: boolean;
 }
 export interface BSnapshot {
   date: string;
@@ -215,6 +217,7 @@ function cleanTransaction(r: unknown): Cleaned<BTransaction> {
       createdAt: timestamp(r.createdAt),
       lastGenerated: isoDate(r.lastGenerated),
       series: optText(r.series),
+      occurrence: r.occurrence === true,
     },
   };
 }

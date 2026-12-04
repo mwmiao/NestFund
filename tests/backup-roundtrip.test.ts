@@ -85,6 +85,34 @@ function seed() {
 
 const money = (balances: ReturnType<Repo['accountBalances']>) => Object.fromEntries(ACCOUNT_IDS.map((a) => [a, { balance: balances[a].balance, invested: balances[a].invested }]));
 
+/** Empties the database, as if the app had just been installed. */
+function freshInstall() {
+  // The clock is pinned, so the safety copies of an earlier reset or import would have the same file names.
+  fs.rmSync(path.join(dir, 'backups'), { recursive: true, force: true });
+  repo.resetData();
+  db.getDb().prepare("DELETE FROM settings WHERE key IN ('interest', 'hidden_accounts', 'notifications', 'backup_schedule')").run();
+}
+
+function importJson(text: string) {
+  const r = importPlan.buildImportPlan('json', text);
+  if (!r.ok) throw new Error(r.error);
+  expect(r.invalid).toEqual([]);
+  backup.applyRestore(r.plan, r.fileTransactions);
+}
+
+const monthly = (date: string) => ({
+  date, amount: 30, type: 'expense' as const, description: 'Ginásio', categoryId: null, subcategory: null, account: 'ctt' as const, toAccount: null,
+  paymentMethod: 'direct_debit' as const, merchant: null, notes: null, attachment: null, recurring: true, recurrence: 'monthly' as const,
+});
+
+const series = () =>
+  db
+    .getDb()
+    .prepare(
+      `SELECT t.date, t.amount, t.recurring, p.date AS parent FROM transactions t LEFT JOIN transactions p ON p.id = t.parent_id ORDER BY t.date, t.id`,
+    )
+    .all();
+
 describe('JSON backup round trip', () => {
   it('gives the same data and balances back in a fresh install, and a second import changes nothing', () => {
     seed();
@@ -95,8 +123,7 @@ describe('JSON backup round trip', () => {
     expect(data.transactions.filter((t) => t.description === 'Ginásio')).toHaveLength(3);
     const text = JSON.stringify(backup.buildBackupFile(null));
 
-    repo.resetData();
-    db.getDb().prepare("DELETE FROM settings WHERE key IN ('interest', 'hidden_accounts', 'notifications', 'backup_schedule')").run();
+    freshInstall();
 
     const first = importPlan.buildImportPlan('json', text);
     if (!first.ok) throw new Error(first.error);
@@ -110,5 +137,41 @@ describe('JSON backup round trip', () => {
     const second = importPlan.buildImportPlan('json', text);
     if (!second.ok) throw new Error(second.error);
     expect(planTotals(second.plan)).toMatchObject({ create: 0, update: 0 });
+  });
+
+  it('keeps a generated occurrence that was ticked as recurring linked to its series, without starting a second one', () => {
+    freshInstall();
+    repo.upsertTransaction(monthly('2026-09-03'));
+    repo.materializeRecurring();
+    const occurrence = repo.listTransactions().find((t) => t.date === '2026-10-03')!;
+    repo.upsertTransaction({ ...occurrence, amount: 99, recurring: true, recurrence: 'monthly' });
+    repo.materializeRecurring();
+    const before = series();
+    expect(before).toHaveLength(4);
+    expect(before[1]).toEqual({ date: '2026-10-03', amount: 9900, recurring: 1, parent: '2026-09-03' });
+    const text = JSON.stringify(backup.buildBackupFile(null));
+
+    freshInstall();
+    importJson(text);
+    repo.materializeRecurring();
+
+    expect(series()).toEqual(before);
+  });
+
+  it('regenerates the occurrences after the end of a period export, once each', () => {
+    freshInstall();
+    repo.upsertTransaction(monthly('2026-09-03'));
+    repo.materializeRecurring();
+    const before = series();
+    const text = JSON.stringify(backup.buildBackupFile({ from: null, to: '2026-10-31' }));
+
+    freshInstall();
+    importJson(text);
+    expect(series()).toHaveLength(2);
+    repo.materializeRecurring();
+    repo.materializeRecurring();
+
+    expect(series()).toEqual(before);
+    expect(before.map((r) => (r as { date: string }).date)).toEqual(['2026-09-03', '2026-10-03', '2026-11-03', '2026-12-03']);
   });
 });

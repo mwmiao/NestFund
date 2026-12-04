@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { appVersion, applyRestore, backupJsonPath, createBackupNow, discardStaged, readStaged, stageImport } from '@/lib/backup';
 import { asScheduleMode, saveBackupSchedule } from '@/lib/backup-schedule';
+import { restoreCopy, restoreHref } from '@/lib/db-restore';
 import { buildImportPlan } from '@/lib/import-plan';
 import { tooMany } from '@/lib/rate-limit';
 
@@ -61,6 +62,18 @@ export async function confirmImportAction(fd: FormData) {
   discardStaged(token);
   revalidatePath('/', 'layout');
   redirect(`/settings/backup?imported=${created}-${updated}`);
+}
+
+/** Replaces the current data with a database copy, confirmed on its preview. The current state is saved first. */
+export async function restoreDbAction(fd: FormData) {
+  const back = '/settings/backup';
+  const name = String(fd.get('name') ?? '');
+  if (fd.get('confirm') !== '1') redirect(restoreHref(name) ?? `${back}?restoreError=missing`);
+  if (await tooMany('restore-db', 6, 10 * 60 * 1000)) redirect(`${back}?restoreError=rate`);
+  const result = restoreCopy(name);
+  if (!result.ok) redirect(`${back}?restoreError=${result.error}`);
+  revalidatePath('/', 'layout');
+  redirect(`${back}?restored=1&copy=${encodeURIComponent(result.safety)}`);
 }
 
 export async function cancelImportAction(fd: FormData) {

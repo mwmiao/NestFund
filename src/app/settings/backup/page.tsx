@@ -5,6 +5,7 @@ import { getI18n, pageTitle } from '@/i18n/server';
 import { listBackups, newestBackupMs } from '@/lib/backup';
 import { SCHEDULE_MODES, getBackupSchedule } from '@/lib/backup-schedule';
 import { formatDateTime } from '@/lib/dates';
+import { restoreHref } from '@/lib/db-restore';
 import { SubmitButton } from '@/components/SubmitButton';
 import { GLYPHS, Icon } from '@/components/layout/Icon';
 
@@ -12,12 +13,26 @@ const DATASETS = ['transactions', 'accounts', 'snapshots', 'categories', 'budget
 const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
 export const generateMetadata = pageTitle('backup.title');
-export default async function BackupPage({ searchParams }: { searchParams: Promise<{ created?: string; imported?: string; importError?: string; schedule?: string }> }) {
+export default async function BackupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ created?: string; imported?: string; importError?: string; schedule?: string; restored?: string; restoreError?: string; copy?: string }>;
+}) {
   const sp = await searchParams;
   const { t, locale } = await getI18n();
   const backups = listBackups();
   const lastAuto = newestBackupMs('auto');
   const [created, updated] = (sp.imported ?? '').split('-').map(Number);
+  // After an import or a restore, the copy saved just before it is the way back.
+  const undoHref = restoreHref(sp.copy);
+  const undo = undoHref && (
+    <>
+      {' '}
+      <Link href={undoHref} className="link">
+        {t('backup.undo')}
+      </Link>
+    </>
+  );
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -33,8 +48,20 @@ export default async function BackupPage({ searchParams }: { searchParams: Promi
       <div className="mb-4 space-y-2 empty:hidden">
         {sp.created && <Alert tone="success">{t('backup.created')}</Alert>}
         {sp.schedule && <Alert tone="success">{t('backup.scheduleSaved')}</Alert>}
-        {sp.imported && <Alert tone="success">{t('backup.imported', { created: created || 0, updated: updated || 0 })}</Alert>}
+        {sp.imported && (
+          <Alert tone="success">
+            {t('backup.imported', { created: created || 0, updated: updated || 0 })}
+            {undo}
+          </Alert>
+        )}
+        {sp.restored && (
+          <Alert tone="success">
+            {t('backup.restored')}
+            {undo}
+          </Alert>
+        )}
         {sp.importError && <Alert tone="danger">{t(`backup.importErrors.${sp.importError}`)}</Alert>}
+        {sp.restoreError && <Alert tone="danger">{t(`backup.restoreErrors.${sp.restoreError}`)}</Alert>}
       </div>
 
       <Card title={t('backup.nowTitle')} subtitle={t('backup.nowHint')} className="mb-4">
@@ -60,7 +87,12 @@ export default async function BackupPage({ searchParams }: { searchParams: Promi
                     </form>
                   </span>
                 ) : (
-                  <span className="muted text-xs">{t('backup.volumeOnly')}</span>
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="muted text-xs">{t('backup.volumeOnly')}</span>
+                    <Link href={restoreHref(b.name)!} className="link" prefetch={false}>
+                      {t('backup.restore')}
+                    </Link>
+                  </span>
                 )}
               </li>
             ))}

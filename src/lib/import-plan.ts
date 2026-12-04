@@ -38,6 +38,8 @@ function makeResolver(current: BCategory[], created: Map<string, BCategory>) {
 
 /** Recomputed from the staged file and the database as it is right now, for the preview and again at confirmation. */
 export function buildImportPlan(kind: StagedKind, content: string): ImportPlanResult {
+  // A bank statement needs its columns chosen first: it has its own preview (/transactions/import).
+  if (kind === 'bank') return { ok: false, error: 'noHeader' };
   const current = readBackupData(null);
   if (kind === 'json') {
     const v = validateBackup(content);

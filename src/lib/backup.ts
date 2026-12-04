@@ -289,7 +289,7 @@ export function backupDbPath(name: string): string | null {
 
 const STAGE_DIR = path.join(DATA_DIR, 'imports');
 const TOKEN = /^[0-9a-f-]{36}$/;
-export type StagedKind = 'json' | 'csv';
+export type StagedKind = 'json' | 'csv' | 'bank';
 
 /** Keeps the uploaded file on the server so the preview and the confirmation work on exactly the same content. */
 export function stageImport(kind: StagedKind, content: string): string {
@@ -305,7 +305,7 @@ export function stageImport(kind: StagedKind, content: string): string {
 
 export function readStaged(token: string): { kind: StagedKind; content: string } | null {
   if (!TOKEN.test(token)) return null;
-  for (const kind of ['json', 'csv'] as const) {
+  for (const kind of ['json', 'csv', 'bank'] as const) {
     const p = path.join(STAGE_DIR, `${token}.${kind}`);
     if (fs.existsSync(p)) return { kind, content: fs.readFileSync(p, 'utf8') };
   }
@@ -314,7 +314,7 @@ export function readStaged(token: string): { kind: StagedKind; content: string }
 
 export function discardStaged(token: string) {
   if (!TOKEN.test(token)) return;
-  for (const kind of ['json', 'csv']) fs.rmSync(path.join(STAGE_DIR, `${token}.${kind}`), { force: true });
+  for (const kind of ['json', 'csv', 'bank']) fs.rmSync(path.join(STAGE_DIR, `${token}.${kind}`), { force: true });
 }
 
 // ---------------------------------------------------------------- apply

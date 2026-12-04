@@ -507,6 +507,9 @@
     "resetConfirm": "Compreendo que todos os dados serão apagados",
     "resetButton": "Começar do zero",
     "resetDone": "Dados apagados. A app está pronta para os teus valores reais.",
+    "resetAsk": "Apagar todos os dados agora? Antes é guardada uma cópia de segurança.",
+    "resetNeedsConfirm": "Nada foi apagado: assinala a caixa para confirmar.",
+    "resetTooMany": "Nada foi apagado: demasiadas reposições na última hora. Tenta mais tarde.",
     "progress": "{done} de {total} concluídos"
   },
   "settings": {

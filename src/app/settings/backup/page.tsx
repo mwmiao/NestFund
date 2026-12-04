@@ -134,6 +134,9 @@ export default async function BackupPage({ searchParams }: { searchParams: Promi
         <p className="muted mt-3 text-xs">{t('backup.previewFirst')}</p>
       </Card>
 
+      <p className="mb-3 text-sm">
+        <Link href="/setup#reset" className="link text-negative">{t('setup.resetTitle')}</Link>
+      </p>
       <p className="muted text-xs">{t('backup.readmeNote')}</p>
     </div>
   );

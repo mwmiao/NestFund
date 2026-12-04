@@ -16,6 +16,7 @@ import { parseDecimal, parseMoney } from '@/lib/format';
 import { tooMany } from '@/lib/rate-limit';
 import { moveUploadsTo } from '@/lib/uploads';
 import * as repo from '@/lib/repo';
+import { resetErrorUrl } from '@/lib/reset-error';
 import { MAX_TEXT, clampText, safeLocalPath } from '@/lib/security';
 import { addAnotherUrl } from '@/lib/tx-again';
 import { transferNeedsDestination, txFormErrorUrl, type TxFormError } from '@/lib/tx-form-error';
@@ -460,7 +461,9 @@ export async function dismissOnboardingAction() {
 }
 
 export async function resetDataAction(fd: FormData) {
-  if (str(fd, 'confirm') !== '1' || (await tooMany('reset-data', 3, 60 * 60 * 1000))) redirect('/setup#reset');
+  if (str(fd, 'confirm') !== '1') redirect(resetErrorUrl('confirm'));
+  // Each reset writes a full safety copy first, so this limit only guards against a stuck loop.
+  if (await tooMany('reset-data', 10, 60 * 60 * 1000)) redirect(resetErrorUrl('rate'));
   const safetyCopy = repo.resetData();
   // Receipts are moved next to the safety copy (not deleted), so restoring the .db plus moving the folder back is a full undo.
   moveUploadsTo(safetyCopy.replace(/\.db$/, '-uploads'));

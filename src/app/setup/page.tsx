@@ -7,6 +7,7 @@ import { Alert, Card, Field, PageHeader } from '@/components/ui';
 import { getI18n, pageTitle } from '@/i18n/server';
 import { formatMoney, toInputDecimal } from '@/lib/format';
 import { accountName, categoryName } from '@/lib/labels';
+import { RESET_ERROR_MESSAGE, asResetError } from '@/lib/reset-error';
 import { ONBOARDING_STEPS, accountBalances, getOnboarding, getProfile, hasSampleData, listBudgetItems, listCategories, listGoals, visibleAccounts, type OnboardingStep } from '@/lib/repo';
 import { SubmitButton } from '@/components/SubmitButton';
 import { AmountInput } from '@/components/AmountInput';
@@ -15,8 +16,9 @@ import { GLYPHS, Icon } from '@/components/layout/Icon';
 type Step = OnboardingStep | 'done';
 
 export const generateMetadata = pageTitle('setup.title');
-export default async function SetupPage({ searchParams }: { searchParams: Promise<{ step?: string; reset?: string }> }) {
+export default async function SetupPage({ searchParams }: { searchParams: Promise<{ step?: string; reset?: string; resetError?: string }> }) {
   const sp = await searchParams;
+  const resetError = asResetError(sp.resetError);
   const { t, locale } = await getI18n();
   const money = (v: number) => formatMoney(v, locale);
   const onboarding = getOnboarding();
@@ -187,15 +189,20 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         </form>
       )}
 
-      <section id="reset" className="mt-10 rounded-card border border-negative/30 p-4 sm:p-5">
+      <section id="reset" className="mt-10 scroll-mt-20 rounded-card border border-negative/30 p-4 sm:p-5">
         <h2 className="text-sm font-semibold text-negative">{t('setup.resetTitle')}</h2>
         <p className="muted mt-1 text-sm">{t('setup.resetHint')}</p>
+        {resetError && (
+          <div className="mt-3">
+            <Alert tone="danger">{t(RESET_ERROR_MESSAGE[resetError])}</Alert>
+          </div>
+        )}
         <form action={resetDataAction} className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="confirm" value="1" required className="h-4 w-4 accent-rose-600" />
             {t('setup.resetConfirm')}
           </label>
-          <ConfirmButton className="btn border border-negative/40 text-negative hover:bg-negative/10">
+          <ConfirmButton validate message={t('setup.resetAsk')} className="btn border border-negative/40 text-negative hover:bg-negative/10">
             {t('setup.resetButton')}
           </ConfirmButton>
         </form>

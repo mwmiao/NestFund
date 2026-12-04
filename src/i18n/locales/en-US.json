@@ -507,6 +507,9 @@
     "resetConfirm": "I understand all data will be deleted",
     "resetButton": "Start from scratch",
     "resetDone": "Data deleted. The app is ready for your real numbers.",
+    "resetAsk": "Delete all data now? A safety copy is saved first.",
+    "resetNeedsConfirm": "Nothing was deleted: tick the box to confirm.",
+    "resetTooMany": "Nothing was deleted: too many resets in the last hour. Try again later.",
     "progress": "{done} of {total} done"
   },
   "settings": {

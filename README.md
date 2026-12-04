@@ -82,6 +82,7 @@ Em **Definições › Backup e dados** encontras tudo num só sítio.
 | Backups automáticos | **Definições › Backup e dados › Backups automáticos** fazem a mesma cópia por ti, todos os dias ou todas as semanas (semanal por defeito), com o nome `nestfund-auto-….db/.json`; as 10 mais recentes são sempre mantidas e nada com menos de 30 dias é apagado. Ficam no mesmo volume da base de dados, por isso copia também `/data/backups/` para outro sítio. |
 | Exportar os dados | **Exportar JSON** (backup completo ou só de um período) ou **Exportar CSV** (transações, contas, saldos, categorias, orçamentos, objetivos, histórico Trading 212). |
 | Importar | Carrega um `.json` de backup ou um `.csv` de transações. Vês uma **pré-visualização** do que será criado, atualizado e ignorado, e só depois confirmas. |
+| Importar o extrato do banco | **Importar um extrato do banco** (em Transações ou aqui): escolhes a conta, carregas o CSV do banco, confirmas que colunas são a data, a descrição e o montante e revês cada linha. Os possíveis duplicados começam desmarcados; só as linhas marcadas são criadas, depois de guardada uma cópia da base de dados. As categorias vêm das tuas regras (histórico e nomes conhecidos só se pedires). |
 
 O ficheiro JSON leva os teus registos (incluindo o rendimento mensal e os juros creditados) e as preferências (juros, contas ocultas, notificações, backups automáticos, configuração inicial). **Não** leva os recibos nem a chave do Trading 212: a chave da API **nunca** vai nas exportações, por isso, ao reconectar, volta a colá-la em Definições.
 

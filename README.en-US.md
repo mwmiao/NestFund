@@ -82,6 +82,7 @@ Everything is in **Settings › Backup and data**.
 | Automatic backups | **Settings › Backup and data › Automatic backups** make the same copy for you daily or weekly (weekly by default), named `nestfund-auto-….db/.json`; the newest 10 are always kept and nothing under 30 days is deleted. They live on the same volume as the database, so also copy `/data/backups/` elsewhere. |
 | Export your data | **Export JSON** (complete backup, or just a period) or **Export CSV** (transactions, accounts, balance check-ins, categories, budgets, goals, Trading 212 history). |
 | Import | Upload a backup `.json` or a transactions `.csv`. You get a **preview** of what will be created, updated and ignored, and only then confirm. |
+| Import your bank's statement | **Import a bank statement** (on Transactions or here): pick the account, upload the bank's CSV, check which columns are date, description and amount, and review every row. Possible duplicates start unticked; only the ticked rows are created, after saving a database copy. Categories come from your rules (history and known names only if you ask). |
 
 The JSON file holds your records (including monthly income and booked interest) and your preferences (interest, hidden accounts, notifications, automatic backups, initial setup). It does **not** hold receipts or the Trading 212 key: the key is **never** included in exports, so after reconnecting, paste it again in Settings.
 

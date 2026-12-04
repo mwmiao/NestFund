@@ -58,10 +58,10 @@ export async function confirmImportAction(fd: FormData) {
   if (!staged) redirect('/settings/backup?importError=expired');
   const result = buildImportPlan(staged.kind, staged.content);
   if (!result.ok) redirect('/settings/backup?importError=file');
-  const { created, updated } = applyRestore(result.plan, result.fileTransactions);
+  const { backup, created, updated } = applyRestore(result.plan, result.fileTransactions);
   discardStaged(token);
   revalidatePath('/', 'layout');
-  redirect(`/settings/backup?imported=${created}-${updated}`);
+  redirect(`/settings/backup?imported=${created}-${updated}&copy=${encodeURIComponent(backup)}`);
 }
 
 /** Replaces the current data with a database copy, confirmed on its preview. The current state is saved first. */

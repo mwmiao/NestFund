@@ -6,6 +6,7 @@ import { FixedExpensesForm } from '@/components/setup/FixedExpensesForm';
 import { ScrollToReset } from '@/components/setup/ScrollToReset';
 import { Alert, Card, Field, PageHeader } from '@/components/ui';
 import { getI18n, pageTitle } from '@/i18n/server';
+import { restoreHref } from '@/lib/db-restore';
 import { formatMoney, toInputDecimal } from '@/lib/format';
 import { accountName, categoryName } from '@/lib/labels';
 import { RESET_ERROR_MESSAGE, asResetError } from '@/lib/reset-error';
@@ -17,9 +18,10 @@ import { GLYPHS, Icon } from '@/components/layout/Icon';
 type Step = OnboardingStep | 'done';
 
 export const generateMetadata = pageTitle('setup.title');
-export default async function SetupPage({ searchParams }: { searchParams: Promise<{ step?: string; reset?: string; resetError?: string }> }) {
+export default async function SetupPage({ searchParams }: { searchParams: Promise<{ step?: string; reset?: string; resetError?: string; copy?: string }> }) {
   const sp = await searchParams;
   const resetError = asResetError(sp.resetError);
+  const undoHref = restoreHref(sp.copy);
   const { t, locale } = await getI18n();
   const money = (v: number) => formatMoney(v, locale);
   const onboarding = getOnboarding();
@@ -56,7 +58,19 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       <PageHeader title={t('setup.title')} subtitle={t('setup.subtitle')} />
 
       <div className="mb-4 space-y-2 empty:hidden">
-        {sp.reset && <Alert tone="success">{t('setup.resetDone')}</Alert>}
+        {sp.reset && (
+          <Alert tone="success">
+            {t('setup.resetDone')}
+            {undoHref && (
+              <>
+                {' '}
+                <Link href={undoHref} className="link">
+                  {t('backup.undo')}
+                </Link>
+              </>
+            )}
+          </Alert>
+        )}
         {hasSampleData() && <Alert tone="warning">{t('setup.sampleDetected')}</Alert>}
       </div>
 

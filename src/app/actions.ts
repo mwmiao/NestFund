@@ -468,7 +468,7 @@ export async function resetDataAction(fd: FormData) {
   // Receipts are moved next to the safety copy (not deleted), so restoring the .db plus moving the folder back is a full undo.
   moveUploadsTo(safetyCopy.replace(/\.db$/, '-uploads'));
   refresh();
-  redirect('/setup?reset=1');
+  redirect(`/setup?reset=1&copy=${encodeURIComponent(path.basename(safetyCopy))}`);
 }
 
 // ---------------------------------------------------------------- Trading 212 (read-only API)

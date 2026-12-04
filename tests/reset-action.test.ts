@@ -59,7 +59,7 @@ describe('resetDataAction', () => {
 
   it('deletes the data when confirmed and under the limit', async () => {
     tooMany.mockResolvedValue(false);
-    await expect(actions.resetDataAction(confirmed())).rejects.toThrow('REDIRECT /setup?reset=1');
+    await expect(actions.resetDataAction(confirmed())).rejects.toThrow('REDIRECT /setup?reset=1&copy=nestfund-before-reset-');
     expect(rows()).toBe(0);
   });
 });

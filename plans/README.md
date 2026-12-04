@@ -50,8 +50,31 @@ and update your row when done.
 | [041](041-say-less-on-screen.md) | Explanations move behind "i" hints | P3 | S | LOW | 038–040 | DONE (reviewed; merged to main at fe28435) |
 | [042](042-calmer-new-transaction-form.md) | Calmer new-transaction form | P2 | M | MED | 035, 039 | DONE (reviewed after two revisions, 1b2c7f4 and 82d4dae: names, action bar, kind selector, dark selected state; merged to main at fe28435) |
 | [043](043-transaction-totals-fit-phones.md) | Transaction summary totals fit on narrow screens | P1 | S | LOW | 035–042 | DONE (reviewed, fe28435: rows below `xl` instead of `sm`, because seven-figure amounts overflowed three columns up to 1024px; measured in dark pt-PT only; merged to main at fe28435) |
+| [044](044-reset-never-fails-silently.md) | "Delete all data" never does nothing without saying why | P1 | S | LOW | — | DONE (reviewed 2026-12-04, `54eaf3d` and `7fc3040` on `advisor/044-reset-feedback`: type check and 853 tests pass; merged to main. `7fc3040` adds `ScrollToReset` so `/setup#reset` and refused resets show the section; browser checks in dev and production builds were run by the executor only) |
+| [045](045-complete-portable-export.md) | A JSON export imported into a fresh install gives the same data and balances back | P1 | M | MED | — | DONE (reviewed 2026-12-04 after one revision, `4c42fae` on `advisor/045-complete-export`, stacked on the 044 branch: type check and 860 tests pass, scope clean; merged to main. Known gap: a generated occurrence ticked as recurring can still start a second series when its original is unticked, or already exists in the database being imported into) |
+| [046](046-import-a-saved-backup.md) | Import a saved JSON backup straight from the list | P2 | S | LOW | — | DONE (reviewed 2026-12-04, `e483f96` on `advisor/046-import-saved-backup`, stacked on the 044 and 045 branches: type check and 862 tests pass, scope clean; merged to main. Browser check up to the preview was run by the executor only, in pt-PT) |
+| [047](047-undo-from-a-safety-copy.md) | Undo a reset or an import inside the app (restore a `.db` copy) | P1 | M | HIGH | 044, 046 | DONE (reviewed 2026-12-04, `89209f6` on `advisor/047-restore-safety-copy`, stacked on the 044–046 branches: type check and 873 tests pass, scope clean, safety copy is written before the first delete; merged to main. Browser run of reset → undo was by the executor only, with `window.confirm` stubbed. Restoring a copy without a Trading 212 connection removes the current one with only the general warning) |
+| [048](048-update-all-balances.md) | Update all account balances on one screen | P2 | S–M | LOW | — | DONE (reviewed 2026-12-04, `a9c258d` on `advisor/048-update-all-balances`, stacked on the 044–047 branches: type check and 883 tests pass, scope clean; merged to main. Browser check at 375 px in pt-PT was by the executor only; the API-synced Trading 212 state was not exercised. Opening the screen from a scrolled dashboard keeps some scroll) |
+| [049](049-bank-statement-import.md) | Import a bank's CSV statement by choosing its columns | P2 | M | MED | 045 | DONE (reviewed 2026-12-04, `e0a7dc0` on `advisor/049-bank-import`, stacked on the 044–048 branches: type check, 905 tests and production build pass, scope clean; merged to main. Browser check at 375 px in pt-PT was by the executor only, with the file attached by script. No real bank file tried. Known limits: no delimiter selector when no header is recognised; a debit/credit row with `0,00` in the unused column is reported unreadable) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
+
+## Data management (044–049), 2026-12-04, commit `4cfcea6`
+
+Requested by the owner: reset, faster entry of values, save, export and import.
+
+- Run **one after another, 044 → 049**. They share the locale files, `actions.ts`, `backup-actions.ts` and the backup
+  page, so parallel worktrees would conflict.
+- Baseline at planning time: type check passes, 850 tests in 40 files pass. Findings come from reading the code; none
+  was reproduced in the running app.
+- **Decisions to confirm**: 044 raises the reset limit from 3 to 10 per hour. 045 moves the backup format to version 2,
+  so older releases refuse new files. 047 replaces all data from a chosen copy (after saving the current state); `.db`
+  files still cannot be downloaded or uploaded. 048 records only the fields that are filled in. 049 was designed without
+  a real bank file; try your own export after it lands.
+- Not planned: receipts inside the portable export (needs a zip-or-embedded format decision); partial reset (keep
+  categories, rules, budget and goals); one-tap "salary received", income/transfer home-screen shortcuts and a
+  "Duplicate" button.
+- Not audited: save speed (not measured), Trading 212, reports, simulators, general security.
 
 ## Azulejo and switchable themes (035–042), 2026-12-02, commit `3ee86b5`
 

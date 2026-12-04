@@ -3,11 +3,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { snapshotUploadsTo } from './uploads';
-import { BACKUP_DIR, DATA_DIR, getDb, fromCents as e, toCents as c } from './db';
+import { BACKUP_DIR, DATA_DIR, getDb, getSetting, fromCents as e, toCents as c } from './db';
 import {
   BACKUP_FORMAT,
   BACKUP_VERSION,
   categoryRef,
+  cleanSettings,
   emptyData,
   goalKeyOf,
   itemKeyOf,
@@ -15,12 +16,15 @@ import {
   type BackupData,
   type BackupFile,
   type BBudgetItem,
+  type BSettings,
   type RestorePlan,
 } from './backup-format';
 import { currentMonth, isActiveInMonth } from './dates';
-import { accountBalances, getProfile, listBudgetItems, listCategories, listGoalsStored, listMonthBudgets, listSnapshots, listTransactions } from './repo';
+import { getInterestConfig } from './interest-repo';
+import { getNotificationPrefs } from './notifications';
+import { accountBalances, getHiddenAccounts, getOnboarding, getProfile, listBudgetItems, listCategories, listGoalsStored, listMonthBudgets, listMonthIncomes, listSnapshots, listTransactions } from './repo';
 import { listRules } from './rules-repo';
-import { ACCOUNT_IDS } from './types';
+import { ACCOUNT_IDS, type Transaction } from './types';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
@@ -42,6 +46,44 @@ export interface Period {
 const inRange = (date: string, p: Period | null) => !p || ((!p.from || date >= p.from) && (!p.to || date <= p.to));
 const monthInRange = (month: string, p: Period | null) => !p || ((!p.from || month >= p.from.slice(0, 7)) && (!p.to || month <= p.to.slice(0, 7)));
 
+/** Exported setting name -> row of the settings table. Only these rows ever travel in a backup. */
+const SETTING_ROWS: Record<keyof BSettings, string> = {
+  interest: 'interest',
+  hiddenAccounts: 'hidden_accounts',
+  notifications: 'notifications',
+  backupSchedule: 'backup_schedule',
+  onboarding: 'onboarding',
+};
+
+/** The preferences the user has saved; one never saved is left out, so importing does not pin today's default. */
+function readSettings(): BSettings | null {
+  const read: Record<keyof BSettings, () => unknown> = {
+    interest: getInterestConfig,
+    hiddenAccounts: getHiddenAccounts,
+    notifications: getNotificationPrefs,
+    // Read directly: backup-schedule.ts imports this module. cleanSettings() validates the value.
+    backupSchedule: () => getSetting(SETTING_ROWS.backupSchedule),
+    onboarding: getOnboarding,
+  };
+  const saved = (Object.keys(read) as (keyof BSettings)[]).filter((k) => getSetting(SETTING_ROWS[k]) != null);
+  return cleanSettings(Object.fromEntries(saved.map((k) => [k, read[k]()])));
+}
+
+/** What `Transaction` does not carry: how far each recurring series got, and a per-file label linking it to its occurrences. */
+function recurringFields(exported: Transaction[]) {
+  const rows = getDb().prepare('SELECT id, last_generated, parent_id, recurring FROM transactions').all() as Row[];
+  const lastGenerated = new Map(rows.map((r) => [r.id as number, r.last_generated as string | null]));
+  const roots = new Set(rows.filter((r) => r.recurring && r.parent_id == null).map((r) => r.id as number));
+  const labels = new Map<number, string>();
+  const labelOf = (t: Transaction): string | null => {
+    const root = roots.has(t.id) ? t.id : !t.recurring && t.parentId != null && roots.has(t.parentId) ? t.parentId : null;
+    if (root == null) return null;
+    if (!labels.has(root)) labels.set(root, `s${labels.size + 1}`);
+    return labels.get(root)!;
+  };
+  return new Map(exported.map((t) => [t.id, { lastGenerated: t.recurring ? (lastGenerated.get(t.id) ?? null) : null, series: labelOf(t) }]));
+}
+
 /** Everything the app holds, in the portable format (optionally limited to a period for dated records). */
 export function readBackupData(period: Period | null = null): BackupData {
   const categories = listCategories();
@@ -50,10 +92,11 @@ export function readBackupData(period: Period | null = null): BackupData {
   const data = emptyData();
 
   data.categories = categories.map((cat) => ({ ref: categoryRef(cat), key: cat.key, name: cat.name, color: cat.color, kind: cat.kind, monthlyBudget: cat.monthlyBudget, builtin: cat.builtin }));
-  data.transactions = listTransactions()
+  const transactions = listTransactions()
     .filter((t) => inRange(t.date, period))
-    .reverse()
-    .map((t) => ({
+    .reverse();
+  const recurring = recurringFields(transactions);
+  data.transactions = transactions.map((t) => ({
       date: t.date,
       amount: t.amount,
       type: t.type,
@@ -67,10 +110,12 @@ export function readBackupData(period: Period | null = null): BackupData {
       notes: t.notes,
       recurring: t.recurring,
       recurrence: t.recurrence,
+      createdAt: t.createdAt ?? null,
+      ...recurring.get(t.id)!,
     }));
   data.snapshots = listSnapshots()
     .filter((s) => inRange(s.date, period))
-    .map((s) => ({ date: s.date, account: s.account, value: s.value, invested: s.invested, notes: s.notes }));
+    .map((s) => ({ date: s.date, account: s.account, value: s.value, invested: s.invested, notes: s.notes, createdAt: s.createdAt ?? null }));
   data.goals = listGoalsStored().map((g) => ({ kind: g.kind, name: g.name, target: g.target, current: g.current, monthly: g.monthly, targetDate: g.targetDate, color: g.color, account: g.account }));
   const toItem = (i: { name: string; kind: string; amount: number; categoryId: number | null; account: string | null; startMonth: string | null; endMonth: string | null }): BBudgetItem => ({
     name: i.name,
@@ -90,9 +135,27 @@ export function readBackupData(period: Period | null = null): BackupData {
     .map((r) => ({ date: r.date, totalValue: e(r.total_value), invested: e(r.invested), cash: e(r.cash), unrealized: e(r.unrealized), growthPct: r.growth_pct, currency: r.currency }));
   data.rules = listRules().flatMap((r) => {
     const cat = ref(r.categoryId);
-    return cat ? [{ text: r.text, account: r.account, category: cat }] : [];
+    return cat ? [{ text: r.text, account: r.account, category: cat, enabled: r.enabled }] : [];
   });
+  data.monthIncomes = listMonthIncomes().filter((m) => monthInRange(m.month, period));
+  data.interestCredits = (getDb().prepare('SELECT * FROM interest_credits ORDER BY month, account').all() as Row[])
+    .filter((r) => inRange(r.credit_date, period))
+    .map((r) => ({
+      account: r.account,
+      month: r.month,
+      creditDate: r.credit_date,
+      opening: e(r.opening),
+      deposits: e(r.deposits),
+      withdrawals: e(r.withdrawals),
+      gross: e(r.gross),
+      tax: e(r.tax),
+      net: e(r.net),
+      closing: e(r.closing),
+      annualRate: r.annual_rate,
+      taxRate: r.tax_rate,
+    }));
   data.profile = Object.fromEntries(Object.entries(getProfile()).filter(([, v]) => typeof v === 'number'));
+  data.settings = readSettings();
   return data;
 }
 
@@ -269,21 +332,31 @@ export function applyRestore(plan: RestorePlan, fileTransactions: BackupData['tr
 
     // transactions
     const insertTx = db.prepare(
-      `INSERT INTO transactions (date, amount, type, description, category_id, subcategory, account, to_account, payment_method, merchant, notes, recurring, recurrence, last_generated)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO transactions (date, amount, type, description, category_id, subcategory, account, to_account, payment_method, merchant, notes, recurring, recurrence, last_generated, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, datetime('now')))`,
     );
+    const seriesIds = new Map<string, number>();
+    const occurrences: { id: number; series: string }[] = [];
     for (const t of plan.transactions.create) {
       // A recurring series resumes after the latest occurrence already present in the file, so nothing is generated twice.
-      let last: string | null = t.recurring ? t.date : null;
-      if (t.recurring) for (const o of fileTransactions) if (o.date > (last as string) && txKey({ ...o, date: t.date }) === txKey(t)) last = o.date;
-      insertTx.run(t.date, c(t.amount), t.type, t.description, idOf(t.category), t.subcategory, t.account, t.toAccount, t.paymentMethod, t.merchant, t.notes, t.recurring ? 1 : 0, t.recurring ? t.recurrence : null, last);
+      // Version 2 files say how far the series got; for older ones it is worked out from the occurrences.
+      let last: string | null = t.recurring ? (t.lastGenerated ?? t.date) : null;
+      if (t.recurring && !t.lastGenerated) for (const o of fileTransactions) if (o.date > (last as string) && txKey({ ...o, date: t.date }) === txKey(t)) last = o.date;
+      const info = insertTx.run(t.date, c(t.amount), t.type, t.description, idOf(t.category), t.subcategory, t.account, t.toAccount, t.paymentMethod, t.merchant, t.notes, t.recurring ? 1 : 0, t.recurring ? t.recurrence : null, last, t.createdAt ?? null);
+      if (t.series) {
+        if (t.recurring) seriesIds.set(t.series, Number(info.lastInsertRowid));
+        else occurrences.push({ id: Number(info.lastInsertRowid), series: t.series });
+      }
       created++;
     }
+    // Linked after all inserts: an occurrence may come before its series in the file.
+    const setParent = db.prepare('UPDATE transactions SET parent_id = ? WHERE id = ?');
+    for (const o of occurrences) if (seriesIds.has(o.series)) setParent.run(seriesIds.get(o.series), o.id);
 
     // snapshots
-    const insertSnap = db.prepare('INSERT INTO snapshots (date, account, value, invested, notes) VALUES (?, ?, ?, ?, ?)');
+    const insertSnap = db.prepare('INSERT INTO snapshots (date, account, value, invested, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)');
     for (const s of plan.snapshots.create) {
-      insertSnap.run(s.date, s.account, c(s.value), c(s.invested), s.notes);
+      insertSnap.run(s.date, s.account, c(s.value), c(s.invested), s.notes, s.createdAt ?? null);
       created++;
     }
 
@@ -341,8 +414,48 @@ export function applyRestore(plan: RestorePlan, fileTransactions: BackupData['tr
       const categoryId = idOf(r.category);
       if (!categoryId) continue;
       const sort = (db.prepare('SELECT COALESCE(MAX(sort), 0) + 1 AS s FROM category_rules').get() as Row).s;
-      db.prepare('INSERT INTO category_rules (sort, enabled, match_text, account, category_id) VALUES (?, 1, ?, ?, ?)').run(sort, r.text, r.account, categoryId);
+      db.prepare('INSERT INTO category_rules (sort, enabled, match_text, account, category_id) VALUES (?, ?, ?, ?, ?)').run(sort, r.enabled === false ? 0 : 1, r.text, r.account, categoryId);
       created++;
+    }
+
+    // monthly income
+    const cents = (v: number | null) => (v == null ? null : c(v));
+    const upsertIncome = db.prepare(
+      `INSERT INTO month_income (month, normal_days, holiday_days, salary_per_day, meal_per_day, salary_confirmed, meal_confirmed, expected_salary, expected_meal,
+         salary_expected_date, salary_paid_date, meal_expected_date, meal_paid_date)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+       ON CONFLICT(month) DO UPDATE SET normal_days=excluded.normal_days, holiday_days=excluded.holiday_days, salary_per_day=excluded.salary_per_day,
+         meal_per_day=excluded.meal_per_day, salary_confirmed=excluded.salary_confirmed, meal_confirmed=excluded.meal_confirmed,
+         expected_salary=excluded.expected_salary, expected_meal=excluded.expected_meal, salary_expected_date=excluded.salary_expected_date,
+         salary_paid_date=excluded.salary_paid_date, meal_expected_date=excluded.meal_expected_date, meal_paid_date=excluded.meal_paid_date,
+         updated_at=datetime('now')`,
+    );
+    const saveIncome = (m: BackupData['monthIncomes'][number]) =>
+      upsertIncome.run(m.month, m.normalDays, m.holidayDays, cents(m.salaryPerDay), cents(m.mealPerDay), m.salaryConfirmed ? 1 : 0, m.mealConfirmed ? 1 : 0,
+        cents(m.expectedSalary), cents(m.expectedMeal), m.salaryExpectedDate, m.salaryPaidDate, m.mealExpectedDate, m.mealPaidDate);
+    for (const m of plan.monthIncomes.create) {
+      saveIncome(m);
+      created++;
+    }
+    for (const { item: m } of plan.monthIncomes.update) {
+      saveIncome(m);
+      updated++;
+    }
+
+    // interest credits: a month already booked here stays as it is
+    for (const i of plan.interestCredits.create) {
+      db.prepare(
+        `INSERT OR IGNORE INTO interest_credits (account, month, credit_date, opening, deposits, withdrawals, gross, tax, net, closing, annual_rate, tax_rate)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+      ).run(i.account, i.month, i.creditDate, c(i.opening), c(i.deposits), c(i.withdrawals), c(i.gross), c(i.tax), c(i.net), c(i.closing), i.annualRate, i.taxRate);
+      created++;
+    }
+
+    // settings: only the ones the file differs on
+    if (plan.settings) {
+      const save = db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)');
+      for (const k of plan.settings.changes as (keyof BSettings)[]) save.run(SETTING_ROWS[k], JSON.stringify(plan.settings.value[k]));
+      updated++;
     }
 
     // profile: only the fields the file differs on

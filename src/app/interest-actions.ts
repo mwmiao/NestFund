@@ -45,5 +45,5 @@ export async function saveInterestConfigAction(fd: FormData) {
   if (typeof bank === 'string' && (!bank.trim() || cleanBankName(bank))) saveSavingsBankName(bank);
   else if (bank !== null) redirect('/portfolio?bankError=1#savings');
   revalidatePath('/', 'layout');
-  redirect('/portfolio?saved=1#savings');
+  redirect('/portfolio?saved=1&section=savings#savings');
 }

@@ -118,7 +118,7 @@ describe('moving the savings to another bank', () => {
     repo.accountBalances();
     const booked = credits();
 
-    expect(await redirected(interestActions.saveInterestConfigAction(settingsForm({ annualRate: '2,5', rateFrom: '2026-12-16' })))).toBe('/portfolio?saved=1#savings');
+    expect(await redirected(interestActions.saveInterestConfigAction(settingsForm({ annualRate: '2,5', rateFrom: '2026-12-16' })))).toBe('/portfolio?saved=1&section=savings#savings');
 
     expect(repo.getSavingsBankName()).toBe('Banco Novo');
     expect(interest.getInterestConfig()).toMatchObject({ annualRate: 0.03, rateChanges: [{ from: '2026-12-16', annualRate: 0.025 }] });

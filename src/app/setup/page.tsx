@@ -3,7 +3,7 @@ import { dismissOnboardingAction, resetDataAction, setupBalancesAction, setupGoa
 import { AccountBadge } from '@/components/AccountBadge';
 import { ConfirmButton } from '@/components/ConfirmButton';
 import { FixedExpensesForm } from '@/components/setup/FixedExpensesForm';
-import { ScrollToReset } from '@/components/setup/ScrollToReset';
+import { ScrollToSection } from '@/components/ScrollToSection';
 import { Alert, Card, Field, PageHeader } from '@/components/ui';
 import { getI18n, pageTitle } from '@/i18n/server';
 import { restoreHref } from '@/lib/db-restore';
@@ -207,7 +207,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       <section id="reset" className="mt-10 scroll-mt-20 rounded-card border border-negative/30 p-4 sm:p-5">
         <h2 className="text-sm font-semibold text-negative">{t('setup.resetTitle')}</h2>
         <p className="muted mt-1 text-sm">{t('setup.resetHint')}</p>
-        <ScrollToReset refused={resetError !== null} />
+        <ScrollToSection id="reset" force={resetError !== null} />
         {resetError && (
           <div className="mt-3">
             <Alert tone="danger">{t(RESET_ERROR_MESSAGE[resetError])}</Alert>

@@ -3,6 +3,7 @@ import { deleteSnapshotAction, saveSnapshotAction } from '@/app/actions';
 import { AccountBadge } from '@/components/AccountBadge';
 import { LinesChart } from '@/components/charts/LazyCharts';
 import { ConfirmButton } from '@/components/ConfirmButton';
+import { ScrollToSection } from '@/components/ScrollToSection';
 import { InterestSection } from '@/components/portfolio/InterestSection';
 import { Alert, Badge, Card, Empty, Field, Hint, PageHeader } from '@/components/ui';
 import { getI18n, pageTitle } from '@/i18n/server';
@@ -20,8 +21,10 @@ import { AmountInput } from '@/components/AmountInput';
 const dayMonth = (iso: string) => formatDate(iso).slice(0, 5);
 
 export const generateMetadata = pageTitle('portfolio.title');
-export default async function PortfolioPage({ searchParams }: { searchParams: Promise<{ bankError?: string }> }) {
-  const { bankError } = await searchParams;
+export default async function PortfolioPage({ searchParams }: { searchParams: Promise<{ bankError?: string; section?: string }> }) {
+  const { bankError, section } = await searchParams;
+  // The savings settings answer in their own card, further down than the screen reaches on a phone.
+  const answered = bankError === '1' || section === 'savings';
   const { t, locale, savingsBank } = await getI18n();
   const money = (v: number) => formatMoney(v, locale);
   materializeRecurring();
@@ -154,6 +157,8 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pr
           <div className="text-2xl font-semibold tabular-nums tracking-tight">{money(tr.balance)}</div>
           <div className="muted mt-1 text-xs">{tr.since ? t('portfolio.statusManual', { date: formatDate(tr.since) }) : t('accounts.noCheckIn')}</div>
           <InterestSection bankError={bankError === '1'} />
+          {/* A new key per answer, so saving twice in a row scrolls twice. */}
+          <ScrollToSection key={answered ? Date.now() : 'idle'} id="savings" force={answered} />
           <div className="mt-4">
             <LinesChart data={trChart} xKey="label" label={savingsBank} height={160} series={[{ key: 'value', name: t('portfolio.value'), color: ACCOUNTS.traderepublic.color }]} />
           </div>

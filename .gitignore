@@ -12,3 +12,11 @@ npm-debug.log*
 
 # graphify output
 graphify-out/
+
+# Claude Code: share settings, hooks and skills; keep local state out
+.claude/worktrees/
+.claude/settings.local.json
+# planning-with-files scratch
+task_plan.md
+findings.md
+progress.md

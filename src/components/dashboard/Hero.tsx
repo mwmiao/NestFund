@@ -53,7 +53,7 @@ export function Hero({
   return (
     <section className="mb-4">
       {/* Each "i" takes the hero's own colour: its usual muted one disappears on the block. */}
-      <div className="rounded-card bg-hero p-4 text-on-hero sm:p-7">
+      <div className={`bg-hero p-4 text-on-hero sm:p-7 ${tiles.length > 0 ? 'rounded-t-card' : 'rounded-card'}`}>
         <div className="text-sm [&_button]:border-current [&_button]:text-on-hero">
           {t('dashboard.netWorth')}
           <Hint text={t('dashboard.netWorthHint')} />
@@ -81,7 +81,7 @@ export function Hero({
       </div>
 
       {tiles.length > 0 && (
-        <ul className="grid grid-cols-6 sm:flex sm:flex-wrap">
+        <ul className="grid grid-cols-6 overflow-hidden rounded-b-card sm:flex sm:flex-wrap">
           {tiles.map((tile, i) => (
             // Scaled up so a wrapped row whose shares add up to less than 1 is still filled.
             <li key={tile.id} className={`${spans[i]} sm:col-auto`} style={{ flexGrow: tile.grow * 100, flexBasis: '8rem' }}>

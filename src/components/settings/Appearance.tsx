@@ -13,6 +13,7 @@ const SWATCHES: Record<Palette, string[]> = {
   caderneta: ['#dce8e1', '#14315c', '#a8332b', '#a9c3b8'],
   talao: ['#ffffff', '#161616', '#bfbfb8', '#55554f'],
   ledger: ['#f4efe4', '#1d5a40', '#8a6418', '#1b2621'],
+  lousa: ['#f3f1ed', '#18161e', '#4c2eb8', '#dee9f6'],
 };
 const MODES = ['light', 'dark'] as const;
 
@@ -43,7 +44,7 @@ export function Appearance({ palette, theme }: { palette: Palette; theme: 'dark'
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label={t('settings.appearance')}>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" role="radiogroup" aria-label={t('settings.appearance')}>
         {PALETTES.map((p) => (
           <button
             key={p}

@@ -170,7 +170,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: colorOf(c.categoryId) }} aria-hidden />
                     <span className="min-w-0 flex-1 truncate">{nameOf(c.categoryId)}</span>
                     <span className="muted text-xs tabular-nums">{formatPercent(c.total / spentTotal, locale, 0)}</span>
-                    <span className="w-24 text-right tabular-nums">{money(c.total)}</span>
+                    <span className="min-w-24 shrink-0 text-right tabular-nums">{money(c.total)}</span>
                   </div>
                   <div className="mt-1.5">
                     <ProgressBar value={c.total / maxTop} color={colorOf(c.categoryId)} label={nameOf(c.categoryId)} size="sm" />
@@ -188,7 +188,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                   <span className="muted w-4 tabular-nums">{i + 1}</span>
                   <span className="min-w-0 flex-1 truncate">{s.label}</span>
                   <span className="muted text-xs">{t('reports.times', { n: s.count })}</span>
-                  <span className="w-20 text-right tabular-nums">{money(s.total)}</span>
+                  <span className="min-w-20 shrink-0 text-right tabular-nums">{money(s.total)}</span>
                 </li>
               ))}
             </ol>

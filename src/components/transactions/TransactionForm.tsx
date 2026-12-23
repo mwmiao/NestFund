@@ -53,8 +53,9 @@ function AccountChips({ name, value, onChange, exclude, accounts }: { name: stri
   // Empty cells in the last row (two columns on a phone, three from `sm` up) are taken by the last account.
   const gapsNarrow = (2 - (shown.length % 2)) % 2;
   const gapsWide = (3 - (shown.length % 3)) % 3;
+  // The rounded box clips its cells, so the focus ring is drawn inside each one.
   return (
-    <div className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3" role="radiogroup">
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-control border border-line bg-line sm:grid-cols-3" role="radiogroup">
       <input type="hidden" name={name} value={value} />
       {shown.map((a, index) => {
         const active = a === value;
@@ -68,7 +69,7 @@ function AccountChips({ name, value, onChange, exclude, accounts }: { name: stri
             role="radio"
             aria-checked={active}
             onClick={() => onChange(a)}
-            className={`${stretch} relative flex min-h-12 min-w-0 items-center gap-2 px-2 py-1 text-left text-[13px] font-medium leading-tight transition focus-visible:z-10 ${active ? 'bg-brand-700 text-white outline outline-2 -outline-offset-2 outline-control-edge' : 'bg-surface text-subtle hover:text-ink'}`}
+            className={`${stretch} relative flex min-h-12 min-w-0 items-center gap-2 px-2 py-1 text-left text-[13px] font-medium leading-tight transition focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-offset-0 ${active ? 'bg-brand-700 text-white focus-visible:ring-white outline outline-2 -outline-offset-2 outline-control-edge' : 'bg-surface text-subtle hover:text-ink focus-visible:ring-ink'}`}
           >
             <span className="h-2.5 w-2.5 shrink-0" style={{ background: accountColor(a) }} aria-hidden />
             {/* A long name wraps rather than being cut: two accounts must never look alike. */}

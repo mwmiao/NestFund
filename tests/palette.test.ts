@@ -9,7 +9,7 @@ type RGB = [number, number, number];
 type Vars = Record<string, string>;
 type Mode = 'light' | 'dark';
 
-const PALETTES = ['azulejo', 'caderneta', 'talao', 'ledger'] as const;
+import { PALETTES } from '@/lib/palettes';
 const selector = (p: string, mode: Mode) =>
   p === 'azulejo' ? (mode === 'light' ? ':root' : '.dark') : `${mode === 'light' ? ':root' : '.dark'}[data-palette='${p}']`;
 const block = (sel: string): Vars => {

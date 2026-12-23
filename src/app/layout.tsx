@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
 import { Suspense } from 'react';
 import '@fontsource-variable/inter';
-import '@fontsource-variable/ibm-plex-sans';
+import '@fontsource-variable/geist';
 import '@fontsource-variable/source-serif-4';
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource/courier-prime/400.css';

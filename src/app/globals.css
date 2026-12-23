@@ -287,7 +287,7 @@
     --bar-negative: 232 120 110;
   }
 
-  /* Lousa: a slate notebook. IBM Plex Sans sets text and amounts alike: plain, unmistakable digits that line up in columns.
+  /* Lousa: a slate notebook. Geist sets text and amounts alike: plain, unmistakable digits that line up in columns.
      One violet accent; each account keeps a soft tint of its own. */
   :root[data-palette='lousa'] {
     --canvas: 243 241 237;
@@ -327,8 +327,8 @@
     --on-tile-cash: 24 22 30;
     --tile-other: 234 231 225;
     --on-tile-other: 24 22 30;
-    --font-sans: 'IBM Plex Sans Variable', system-ui, sans-serif;
-    --font-display: 'IBM Plex Sans Variable', system-ui, sans-serif;
+    --font-sans: 'Geist Variable', system-ui, sans-serif;
+    --font-display: 'Geist Variable', system-ui, sans-serif;
     --radius-card: 1rem;
     --radius-control: 0.625rem;
     --radius-chip: 9999px;

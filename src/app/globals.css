@@ -2,29 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Digits and number punctuation only, so an amount inside a sentence is Maple Mono and the words around it are not. */
-@font-face {
-  font-family: 'Maple Digits';
-  font-weight: 400;
-  font-display: swap;
-  src: url('../../node_modules/@fontsource/maple-mono/files/maple-mono-latin-400-normal.woff2') format('woff2');
-  unicode-range: U+0025, U+002B-002E, U+0030-0039, U+20AC, U+2212;
-}
-@font-face {
-  font-family: 'Maple Digits';
-  font-weight: 600;
-  font-display: swap;
-  src: url('../../node_modules/@fontsource/maple-mono/files/maple-mono-latin-600-normal.woff2') format('woff2');
-  unicode-range: U+0025, U+002B-002E, U+0030-0039, U+20AC, U+2212;
-}
-@font-face {
-  font-family: 'Maple Digits';
-  font-weight: 700;
-  font-display: swap;
-  src: url('../../node_modules/@fontsource/maple-mono/files/maple-mono-latin-700-normal.woff2') format('woff2');
-  unicode-range: U+0025, U+002B-002E, U+0030-0039, U+20AC, U+2212;
-}
-
 /* ---------------------------------------------------------------- design tokens
    Five palettes, each with a light and a dark block. :root and .dark are Azulejo, the default. A new colour must be
    added to every palette. No nested braces inside these blocks: the contrast tests parse them. */
@@ -82,8 +59,6 @@
     --control-edge: var(--brand-700); /* boundary of filled buttons and selected cells, resolved per palette */
     --font-sans: 'Bricolage Grotesque Variable', system-ui, sans-serif;
     --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-    --font-figure: var(--font-display); /* amounts and totals; a theme may give them their own face */
-    --display-stretch: normal; /* width of the display face, for variable fonts with a width axis */
     --radius-card: 0px;
     --radius-control: 0px;
     --radius-chip: 0px;
@@ -312,8 +287,8 @@
     --bar-negative: 232 120 110;
   }
 
-  /* Lousa: a slate notebook. Mona Sans carries the interface, widened for headings; Maple Mono sets every amount,
-     so columns of figures line up like chalk on a board. One violet accent; each account keeps a soft tint of its own. */
+  /* Lousa: a slate notebook. IBM Plex Sans sets text and amounts alike: plain, unmistakable digits that line up in columns.
+     One violet accent; each account keeps a soft tint of its own. */
   :root[data-palette='lousa'] {
     --canvas: 243 241 237;
     --surface: 255 254 251;
@@ -352,10 +327,8 @@
     --on-tile-cash: 24 22 30;
     --tile-other: 234 231 225;
     --on-tile-other: 24 22 30;
-    --font-sans: 'Mona Sans Variable', system-ui, sans-serif;
-    --font-display: 'Mona Sans Variable', system-ui, sans-serif;
-    --font-figure: 'Maple Mono', ui-monospace, monospace;
-    --display-stretch: 112%;
+    --font-sans: 'IBM Plex Sans Variable', system-ui, sans-serif;
+    --font-display: 'IBM Plex Sans Variable', system-ui, sans-serif;
     --radius-card: 1rem;
     --radius-control: 0.625rem;
     --radius-chip: 9999px;
@@ -432,13 +405,6 @@
   [data-palette='lousa'] body {
     caret-color: rgb(var(--accent));
     scrollbar-color: rgb(var(--line)) rgb(var(--canvas));
-  }
-  /* Mona Sans draws slashed zeros with its tabular numerals; here the digits come from Maple Mono. */
-  [data-palette='lousa'] .tabular-nums:not(.figure) {
-    font-family: 'Maple Digits', var(--font-sans);
-  }
-  .font-display {
-    font-stretch: var(--display-stretch);
   }
   summary::-webkit-details-marker {
     display: none;
@@ -519,7 +485,6 @@
   /* Section heading inside cards and pages, in the theme's display face. */
   .section-title {
     @apply text-balance font-display text-[1.05rem] font-semibold tracking-tight text-ink;
-    font-stretch: var(--display-stretch);
   }
   .eyebrow {
     @apply text-xs font-semibold text-subtle;
@@ -571,9 +536,8 @@
   }
   /* Figures in the theme's display face, with lining and tabular numerals. */
   .figure {
-    font-family: var(--font-figure);
+    @apply font-display tabular-nums;
     font-variant-numeric: lining-nums tabular-nums;
-    font-variant-ligatures: none; /* a monospace's code ligatures have no place in an amount */
   }
   /* The rule under a total; each theme draws its own, or none. */
   .total {

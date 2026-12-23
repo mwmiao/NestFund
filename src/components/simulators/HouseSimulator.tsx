@@ -76,7 +76,7 @@ export function HouseSimulator({ defaults }: { defaults: HouseDefaults }) {
       ) : (
         <>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {[
           [t('sim.downPayment'), result.downPayment],
           [t('sim.purchaseCosts'), result.purchaseCosts],

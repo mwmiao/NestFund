@@ -8,11 +8,11 @@ export function MonthPicker({ month, basePath, locale, labels }: { month: string
   const isCurrent = month === currentMonth();
   return (
     <div className="flex items-center gap-1">
-      <Link href={link(addMonths(month, -1))} className="btn-secondary !px-2.5" aria-label={labels.prev}>
+      <Link href={link(addMonths(month, -1))} className="btn-secondary min-w-11 !px-2.5" aria-label={labels.prev}>
         <Icon d={GLYPHS.left} className="h-4 w-4" />
       </Link>
       <span className="min-w-[9.5rem] text-center text-sm font-medium">{monthLabel(month, locale)}</span>
-      <Link href={link(addMonths(month, 1))} className="btn-secondary !px-2.5" aria-label={labels.next}>
+      <Link href={link(addMonths(month, 1))} className="btn-secondary min-w-11 !px-2.5" aria-label={labels.next}>
         <Icon d={GLYPHS.right} className="h-4 w-4" />
       </Link>
       {!isCurrent && (

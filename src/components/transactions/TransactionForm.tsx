@@ -12,7 +12,8 @@ import { splitCategoriesForKind, suggestCategory, type HistoryHints, type RuleLi
 import { accountName } from '@/lib/labels';
 import type { RecentEntry } from '@/lib/tx-recent';
 import { TX_FORM_ERROR_MESSAGE, transferNeedsDestination, type TxFormError } from '@/lib/tx-form-error';
-import { ACCOUNTS, PAYMENT_METHODS, RECURRENCES, TX_TYPES, isSpending, type AccountId, type Transaction, type TxType } from '@/lib/types';
+import { ACCOUNTS, PAYMENT_METHODS, RECURRENCES, TX_TYPES, isSpending, type AccountId, type Transaction, type TxType, accountColor } from '@/lib/types';
+import { DateField } from '@/components/DateField';
 
 type Kind = 'spending' | 'income' | 'transfer';
 const KINDS: Kind[] = ['spending', 'income', 'transfer'];
@@ -49,14 +50,18 @@ function shiftDay(iso: string, days: number) {
 function AccountChips({ name, value, onChange, exclude, accounts }: { name: string; value: AccountId | ''; onChange: (a: AccountId) => void; exclude?: AccountId; accounts: readonly AccountId[] }) {
   const { t } = useI18n();
   const shown = accounts.filter((a) => a !== exclude);
-  // Empty cells in the last row: two columns on a phone, three from `sm` up.
+  // Empty cells in the last row (two columns on a phone, three from `sm` up) are taken by the last account.
   const gapsNarrow = (2 - (shown.length % 2)) % 2;
   const gapsWide = (3 - (shown.length % 3)) % 3;
+  // The rounded box clips its cells, so the focus ring is drawn inside each one.
   return (
-    <div className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3" role="radiogroup">
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-control border border-line bg-line sm:grid-cols-3" role="radiogroup">
       <input type="hidden" name={name} value={value} />
-      {shown.map((a) => {
+      {shown.map((a, index) => {
         const active = a === value;
+        // The last account stretches across the empty cells of its row, so no blank box is left looking like a missing option.
+        const last = index === shown.length - 1;
+        const stretch = last ? `${gapsNarrow === 1 ? 'col-span-2' : ''} ${gapsWide === 2 ? 'sm:col-span-3' : gapsWide === 1 ? 'sm:col-span-2' : 'sm:col-span-1'}` : '';
         return (
           <button
             key={a}
@@ -64,18 +69,14 @@ function AccountChips({ name, value, onChange, exclude, accounts }: { name: stri
             role="radio"
             aria-checked={active}
             onClick={() => onChange(a)}
-            className={`relative flex min-h-12 min-w-0 items-center gap-2 px-2 py-1 text-left text-[13px] font-medium leading-tight transition focus-visible:z-10 ${active ? 'bg-brand-700 text-white outline outline-2 -outline-offset-2 outline-control-edge' : 'bg-surface text-subtle hover:text-ink'}`}
+            className={`${stretch} relative flex min-h-12 min-w-0 items-center gap-2 px-2 py-1 text-left text-[13px] font-medium leading-tight transition focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-offset-0 ${active ? 'bg-brand-700 text-white focus-visible:ring-white outline outline-2 -outline-offset-2 outline-control-edge' : 'bg-surface text-subtle hover:text-ink focus-visible:ring-ink'}`}
           >
-            <span className="h-2.5 w-2.5 shrink-0" style={{ background: ACCOUNTS[a].color }} aria-hidden />
+            <span className="h-2.5 w-2.5 shrink-0" style={{ background: accountColor(a) }} aria-hidden />
             {/* A long name wraps rather than being cut: two accounts must never look alike. */}
             <span className="min-w-0 break-words">{accountName(a, t)}</span>
           </button>
         );
       })}
-      {/* Fill the last row, so the line colour behind the grid only shows between cells. */}
-      {Array.from({ length: Math.max(gapsNarrow, gapsWide) }, (_, i) => (
-        <span key={i} className={`bg-surface ${i < gapsNarrow ? 'block' : 'hidden'} ${i < gapsWide ? 'sm:block' : 'sm:hidden'}`} aria-hidden />
-      ))}
     </div>
   );
 }
@@ -232,7 +233,7 @@ export function TransactionForm({
 
       <div>
         <Field label={t('tx.description')}>
-          <input name="description" list="tx-descriptions" value={description} onChange={(e) => setDescription(e.target.value)} enterKeyHint="done" placeholder={categories.find((c) => String(c.id) === categoryId)?.label ?? t(`tx.kinds.${kind}`)} className="input" />
+          <input name="description" list="tx-descriptions" value={description} onChange={(e) => setDescription(e.target.value)} enterKeyHint="done" placeholder={t('tx.descriptionPlaceholder')} className="input" />
           <datalist id="tx-descriptions">
             {recents.map((r) => (
               <option key={r.description} value={r.description} />
@@ -357,11 +358,11 @@ export function TransactionForm({
             [today, t('common.today')],
             [yesterday, t('common.yesterday')],
           ].map(([value, label]) => (
-            <button key={value} type="button" aria-pressed={date === value} onClick={() => setDate(value)} className={`chip !min-h-10 !px-3.5 !text-[13px] ${date === value ? 'chip-active' : ''}`}>
+            <button key={value} type="button" aria-pressed={date === value} onClick={() => setDate(value)} className={`chip !min-h-11 !px-3.5 !text-[13px] ${date === value ? 'chip-active' : ''}`}>
               {label}
             </button>
           ))}
-          <input type="date" name="date" required value={date} onChange={(e) => setDate(e.target.value)} aria-label={t('common.date')} className="input !w-auto min-w-0 flex-1 basis-36" />
+          <DateField name="date" required value={date} onValueChange={setDate} aria-label={t('common.date')} className="input min-w-0" />
         </div>
       </div>
 
@@ -419,6 +420,7 @@ export function TransactionForm({
               <input
                 type="file"
                 name="attachment"
+                aria-label={t('tx.attachment')}
                 accept="image/*,application/pdf"
                 className="block w-full text-sm file:mr-3 file:rounded-control file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:text-ink"
               />
@@ -427,14 +429,14 @@ export function TransactionForm({
                   <a href={`/api/attachments/${encodeURIComponent(transaction.attachment)}`} target="_blank" rel="noreferrer" className="link">
                     {t('tx.attachmentCurrent')}
                   </a>
-                  <label className="flex items-center gap-1">
+                  <label className="flex min-h-11 items-center gap-1">
                     <input type="checkbox" name="removeAttachment" value="1" /> {t('tx.removeAttachment')}
                   </label>
                 </div>
               )}
             </div>
             <div>
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex min-h-11 items-center gap-2 text-sm">
                 <input type="checkbox" name="recurring" value="1" checked={recurring} onChange={(e) => setRecurring(e.target.checked)} className="h-4 w-4 accent-emerald-600" />
                 {t('tx.recurring')}
               </label>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
 import { Suspense } from 'react';
 import '@fontsource-variable/inter';
+import '@fontsource-variable/geist';
 import '@fontsource-variable/source-serif-4';
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource/courier-prime/400.css';
@@ -36,11 +37,15 @@ export const metadata: Metadata = {
   other: { 'apple-mobile-web-app-capable': 'yes' },
 };
 
+/** Before first paint: with no saved theme, follow the device's light/dark setting. */
+const THEME_BOOT = "if(!/(?:^|; )theme=/.test(document.cookie)){document.documentElement.classList.toggle('dark',matchMedia('(prefers-color-scheme: dark)').matches)}";
+
 /** The look chosen on this device: a palette, and light or dark. */
 async function appearance() {
   const jar = await cookies();
-  const theme: 'dark' | 'light' = jar.get('theme')?.value === 'light' ? 'light' : 'dark';
-  return { theme, palette: asPalette(jar.get(PALETTE_COOKIE)?.value) };
+  const chosen = jar.get('theme')?.value;
+  // Until a theme is chosen on this device the device's own setting decides (see THEME_BOOT); the server renders dark meanwhile.
+  return { theme: (chosen === 'light' ? 'light' : 'dark') as 'dark' | 'light', palette: asPalette(jar.get(PALETTE_COOKIE)?.value) };
 }
 
 export async function generateViewport(): Promise<Viewport> {
@@ -65,7 +70,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { locale, savingsBank, t } = await getI18n();
   const { theme, palette } = await appearance();
   return (
-    <html lang={locale} className={theme === 'dark' ? 'dark' : ''} data-palette={palette}>
+    <html lang={locale} className={theme === 'dark' ? 'dark' : ''} data-palette={palette} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body className="min-h-screen">
         <a
           href="#main-content"
@@ -75,13 +83,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         <I18nProvider locale={locale} savingsBank={savingsBank}>
           <AccountsProvider visible={accountsOrAll()}>
-            <Sidebar theme={theme} />
-            <Header theme={theme} />
+            <Sidebar />
+            <Header />
             <div className="lg:pl-60">
               <main
                 id="main-content"
                 tabIndex={-1}
-                className="mx-auto max-w-5xl 2xl:max-w-7xl uw:max-w-none px-4 pb-32 pt-5 outline-none focus-visible:ring-0 focus-visible:ring-offset-0 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8"
+                className="mx-auto max-w-5xl 2xl:max-w-7xl uw:max-w-none px-4 pb-24 pt-5 outline-none focus-visible:ring-0 focus-visible:ring-offset-0 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8"
               >
                 {children}
               </main>

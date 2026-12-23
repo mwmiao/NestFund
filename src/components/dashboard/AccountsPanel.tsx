@@ -11,7 +11,7 @@ import { useI18n } from '@/i18n/client';
 import { toInputDecimal } from '@/lib/format';
 import { accountName } from '@/lib/labels';
 import { txEditHref } from '@/lib/tx-links';
-import { ACCOUNTS, type AccountId } from '@/lib/types';
+import { ACCOUNTS, type AccountId, accountColor } from '@/lib/types';
 
 export interface AccountRow {
   id: AccountId;
@@ -57,9 +57,6 @@ export function AccountsPanel({ rows, recentTransfers, today }: { rows: AccountR
           </button>
           <Link href="/balances" className="link px-1">
             {t('dashboard.updateAll')}
-          </Link>
-          <Link href="/portfolio" className="link px-1">
-            {t('dashboard.seeAll')}
           </Link>
         </div>
       </div>
@@ -149,8 +146,8 @@ export function AccountsPanel({ rows, recentTransfers, today }: { rows: AccountR
           return (
             <li key={row.id} className="py-1">
               <div className="flex items-center gap-2">
-                <Link href={`/transactions?account=${row.id}`} className="-ml-2 flex min-w-0 flex-1 items-center gap-3 rounded-control px-2 py-2 transition hover:bg-raised/60">
-                  <span aria-hidden className="h-3 w-3 shrink-0" style={{ background: meta.color }} />
+                <Link href={`/transactions?account=${row.id}`} className="-ml-2 flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-control px-2 py-2 transition hover:bg-raised/60">
+                  <span aria-hidden className="h-3 w-3 shrink-0" style={{ background: accountColor(meta.id) }} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline gap-2">
                       <span className="flex-1 text-sm font-medium leading-snug">{accountName(row.id, t)}</span>

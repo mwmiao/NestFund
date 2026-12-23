@@ -8,7 +8,7 @@ type RGB = [number, number, number];
 type Vars = Record<string, string>;
 type Mode = 'light' | 'dark';
 
-const PALETTES = ['azulejo', 'caderneta', 'talao', 'ledger'] as const;
+import { PALETTES } from '@/lib/palettes';
 const selector = (p: string, mode: Mode) =>
   p === 'azulejo' ? (mode === 'light' ? ':root' : '.dark') : `${mode === 'light' ? ':root' : '.dark'}[data-palette='${p}']`;
 const block = (sel: string): Vars => {
@@ -62,6 +62,10 @@ describe.each(PALETTES)('text contrast (WCAG AA, 4.5:1), %s', (p) => {
     it(`control edge against the surface, 3:1 (${mode})`, () => expect(ratio(token(vars, 'control-edge'), token(vars, 'surface'))).toBeGreaterThanOrEqual(3));
     for (const id of ACCOUNT_IDS) {
       it(`${id} tile text (${mode})`, () => readable(token(vars, `on-tile-${id}`), token(vars, `tile-${id}`)));
+      // Non-text contrast: the account's dot or chart line must stand out on any surface.
+      for (const bg of ['surface', 'canvas']) {
+        it(`${id} account mark on ${bg}, 3:1 (${mode})`, () => expect(ratio(token(vars, `acct-${id}`), token(vars, bg))).toBeGreaterThanOrEqual(3));
+      }
     }
   }
 });

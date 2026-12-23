@@ -7,6 +7,7 @@ import { SubmitButton } from '@/components/SubmitButton';
 import { Alert } from '@/components/ui';
 import { addDays, rateOn } from '@/lib/interest';
 import { MAX_BANK_NAME } from '@/lib/savings-bank';
+import { DateField } from '@/components/DateField';
 
 /** A stored rate as the percentage typed: 0.28 is "28", not "28,000000000000004". */
 const percentInput = (rate: number) => toInputDecimal(Math.round(rate * 1e6) / 1e4);
@@ -132,7 +133,7 @@ export async function InterestSection({ bankError = false }: { bankError?: boole
       <details className="mt-3" open={bankError}>
         <summary className="link inline-flex cursor-pointer select-none">{t('interest.configure')}</summary>
         <form action={saveInterestConfigAction} className="mt-3 grid grid-cols-2 gap-3">
-          <label className="col-span-2 flex items-center gap-2 text-sm">
+          <label className="col-span-2 flex min-h-11 items-center gap-2 text-sm">
             <input type="checkbox" name="enabled" value="1" defaultChecked={config.enabled} className="h-4 w-4 accent-emerald-600" />
             {t('interest.enabled')}
           </label>
@@ -146,7 +147,7 @@ export async function InterestSection({ bankError = false }: { bankError?: boole
           </label>
           <label className="block">
             <span className="label">{t('interest.rateFrom')}</span>
-            <input type="date" name="rateFrom" defaultValue={today} className="input" />
+            <DateField name="rateFrom" defaultValue={today} required />
           </label>
           <label className="col-span-2 block sm:col-span-1">
             <span className="label">{t('interest.tax')} (%)</span>

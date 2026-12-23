@@ -38,7 +38,7 @@ export async function TransactionList({
   from?: string;
 }) {
   const { t } = await getI18n();
-  if (!transactions.length) return <EmptyState title={t('tx.emptyTitle')} hint={t('tx.emptyHint')} action={{ href: '/transactions/new', label: t('common.quickAdd') }} />;
+  if (!transactions.length) return <EmptyState art="transactions" title={t('tx.emptyTitle')} hint={t('tx.emptyHint')} action={{ href: '/transactions/new', label: t('common.quickAdd') }} />;
   const catById = new Map(categories.map((c) => [c.id, c]));
 
   // Grouped by day, like a bank statement, with each day's spending total.
@@ -52,7 +52,7 @@ export async function TransactionList({
         return (
           <section key={date}>
             <div className="mb-1.5 flex items-center justify-between border-b border-line px-0.5 pb-1 text-xs font-medium text-subtle">
-              <h3 className="first-letter:uppercase">{dayLabel(date, locale, t)}</h3>
+              <h2 className="first-letter:uppercase">{dayLabel(date, locale, t)}</h2>
               {!compact && daySpent > 0 && <span className="figure">−{formatMoney(daySpent, locale)}</span>}
             </div>
             <ul className="divide-y divide-line/70">

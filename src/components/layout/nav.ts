@@ -31,6 +31,10 @@ export const PRIMARY_NAV: NavItem[] = [
   { href: '/portfolio', key: 'nav.portfolio', icon: I.portfolio },
 ];
 
+/** The bottom bar on phones: Home, Transactions, the add button in the middle, Budget and "More". Goals and Portfolio live in the sheet. */
+export const MOBILE_TABS: NavItem[] = PRIMARY_NAV.filter((i) => i.href !== '/goals' && i.href !== '/portfolio');
+export const MOBILE_SHEET_EXTRA: NavItem[] = PRIMARY_NAV.filter((i) => i.href === '/goals' || i.href === '/portfolio');
+
 /** Analysis: reading the numbers. */
 export const ANALYSE_NAV: NavItem[] = [
   { href: '/reports', key: 'nav.reports', icon: I.reports },
@@ -60,4 +64,9 @@ export function isActive(pathname: string, href: string) {
 /** True on pages that live in the "More" sheet (Reports, Simulators, Categories, Rules, Settings). */
 export function isMoreActive(pathname: string) {
   return NAV_GROUPS.some((g) => g.items.some((i) => isActive(pathname, i.href)));
+}
+
+/** On phones the "More" tab also holds Goals (see MOBILE_TABS). */
+export function isMobileMoreActive(pathname: string) {
+  return isMoreActive(pathname) || MOBILE_SHEET_EXTRA.some((i) => isActive(pathname, i.href));
 }

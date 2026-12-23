@@ -15,7 +15,7 @@ export default async function RestorePreviewPage({ searchParams }: { searchParam
   if (!seen.ok) redirect(`/settings/backup?restoreError=${seen.error}`);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <PageHeader title={t('backup.restoreTitle')} subtitle={<span className="break-all font-mono text-xs">{name}</span>} />
 
       <div className="mb-4">

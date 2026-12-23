@@ -1,4 +1,4 @@
-export const PALETTES = ['azulejo', 'caderneta', 'talao', 'ledger'] as const;
+export const PALETTES = ['azulejo', 'caderneta', 'talao', 'ledger', 'lousa'] as const;
 export type Palette = (typeof PALETTES)[number];
 export const PALETTE_COOKIE = 'palette';
 export const asPalette = (v: string | undefined): Palette => PALETTES.find((p) => p === v) ?? 'azulejo';
@@ -9,4 +9,5 @@ export const CANVAS: Record<Palette, { light: string; dark: string }> = {
   caderneta: { light: '#dce8e1', dark: '#0b171b' },
   talao: { light: '#e7e7e2', dark: '#0e0e0e' },
   ledger: { light: '#f4efe4', dark: '#0c1411' },
+  lousa: { light: '#f3f1ed', dark: '#111016' },
 };

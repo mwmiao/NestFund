@@ -2,15 +2,17 @@ import Link from 'next/link';
 import { Card, Dot, EmptyState, ProgressBar } from '@/components/ui';
 import type { TFunction } from '@/i18n/config';
 import type { MonthSummary } from '@/lib/calc';
-import { formatMoney, formatPercent } from '@/lib/format';
+import type { SpendingVerdict } from '@/lib/personal-budget';
+import { formatMoney } from '@/lib/format';
 import { categoryName } from '@/lib/labels';
 import type { Category } from '@/lib/types';
 
-/** Dashboard card: variable spending against what can be spent, plus the top categories. */
+/** Dashboard card: this month's top spending categories, against their limits where set. */
 export function MonthBudgetCard({
   month,
   summary: s,
   hasIncome,
+  verdict,
   categories,
   t,
   locale,
@@ -18,32 +20,27 @@ export function MonthBudgetCard({
   month: string;
   summary: MonthSummary;
   hasIncome: boolean;
+  /** The month's one spending verdict; the hero shows it, so this card only lists where the money went. */
+  verdict: SpendingVerdict;
   categories: Category[];
   t: TFunction;
   locale: string;
 }) {
   const money = (v: number) => formatMoney(v, locale);
   const catById = new Map(categories.map((c) => [c.id, c]));
-  // Same "what is there to spend" as the Budget page: income minus fixed costs, ETF and savings.
-  const spendable = Math.max(s.income - s.fixed - s.etf - s.savings, 0);
   return (
     <Card
-      title={t('dashboard.thisMonth')}
+      title={t('dashboard.byCategory')}
       actions={
         <Link href={`/budget?m=${month}`} className="link">
           {t('nav.budget')}
         </Link>
       }
     >
-      {hasIncome ? (
+      {hasIncome || verdict.basis === 'personal' ? (
         <>
-          <div className="mb-2 flex items-baseline justify-between gap-2 text-sm">
-            <span className="muted">{t('dashboard.spentOf', { spent: money(s.variableSpent), total: money(spendable) })}</span>
-            <span className="font-medium tabular-nums">{spendable > 0 ? formatPercent(s.variableSpent / spendable, locale, 0) : '—'}</span>
-          </div>
-          <ProgressBar value={spendable > 0 ? s.variableSpent / spendable : 0} tone="auto" label={t('dashboard.thisMonth')} />
           {s.byCategory.length > 0 ? (
-            <ul className="mt-5 space-y-3">
+            <ul className="space-y-3">
               {s.byCategory.slice(0, 5).map((r) => {
                 const cat = r.categoryId != null ? catById.get(r.categoryId) : undefined;
                 const limit = cat?.monthlyBudget ?? 0;
@@ -53,6 +50,7 @@ export function MonthBudgetCard({
                       <Dot color={cat?.color ?? '#71717a'} />
                       <span className="flex-1 truncate">{categoryName(cat, t)}</span>
                       <span className="tabular-nums">
+                        {limit > 0 && r.total > limit && <span className="text-negative">▲ </span>}
                         {money(r.total)}
                         {limit > 0 && <span className="muted"> / {money(limit)}</span>}
                       </span>
@@ -63,7 +61,7 @@ export function MonthBudgetCard({
               })}
             </ul>
           ) : (
-            <p className="muted mt-5 text-sm">{t('dashboard.noSpendingYet')}</p>
+            <p className="muted text-sm">{t('dashboard.noSpendingYet')}</p>
           )}
         </>
       ) : (

@@ -51,7 +51,7 @@ export default async function ImportPreviewPage({ searchParams }: { searchParams
   };
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <PageHeader title={t('backup.previewTitle')} subtitle={t('backup.previewIntro')} />
 
       <div className="mb-4 space-y-2 empty:hidden">

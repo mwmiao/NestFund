@@ -368,13 +368,18 @@ export async function saveAllBalancesAction(fd: FormData) {
 /** Sets the monthly everyday-spending budget shown on the dashboard, or hides it (`hide`). */
 export async function savePersonalBudgetAction(fd: FormData) {
   const back = safeBack(fd, '/');
-  if (fd.get('hide') === '1') repo.savePersonalBudget(null);
-  else {
-    const amount = optNum(fd, 'amount');
-    // An unreadable or zero amount changes nothing.
-    if (amount == null || amount < 0.01) redirect(back);
-    repo.savePersonalBudget({ amount });
-  }
+  const amount = optNum(fd, 'amount');
+  // An unreadable or zero amount changes nothing, and the form says why next to the field.
+  if (amount == null || amount < 0.01) redirect(`${withParam(back, 'budgetError', 'amount')}#personal-budget`);
+  repo.savePersonalBudget({ amount });
+  refresh();
+  redirect(withParam(back, 'saved', '1'));
+}
+
+/** Removes the personal budget (after a confirm in the page), so the verdict falls back to the plan or to none. */
+export async function removePersonalBudgetAction(fd: FormData) {
+  const back = safeBack(fd, '/');
+  repo.savePersonalBudget(null);
   refresh();
   redirect(withParam(back, 'saved', '1'));
 }

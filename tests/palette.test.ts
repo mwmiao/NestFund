@@ -9,7 +9,7 @@ type RGB = [number, number, number];
 type Vars = Record<string, string>;
 type Mode = 'light' | 'dark';
 
-const PALETTES = ['azulejo', 'caderneta', 'talao', 'ledger'] as const;
+import { PALETTES } from '@/lib/palettes';
 const selector = (p: string, mode: Mode) =>
   p === 'azulejo' ? (mode === 'light' ? ':root' : '.dark') : `${mode === 'light' ? ':root' : '.dark'}[data-palette='${p}']`;
 const block = (sel: string): Vars => {
@@ -45,7 +45,6 @@ const lum = (c: RGB) => {
 const ratio = (a: RGB, b: RGB) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
 
 const identity: [string, string][] = [
-  ...Object.values(ACCOUNTS).map((a) => [`account ${a.id}`, a.color] as [string, string]),
   ...DEFAULT_CATEGORIES.map(([key, color]) => [`category ${key}`, color] as [string, string]),
 ];
 

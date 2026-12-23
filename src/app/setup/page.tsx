@@ -14,6 +14,7 @@ import { ONBOARDING_STEPS, accountBalances, getOnboarding, getProfile, hasSample
 import { SubmitButton } from '@/components/SubmitButton';
 import { AmountInput } from '@/components/AmountInput';
 import { GLYPHS, Icon } from '@/components/layout/Icon';
+import { MonthField } from '@/components/MonthField';
 
 type Step = OnboardingStep | 'done';
 
@@ -54,7 +55,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   );
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-3xl">
       <PageHeader title={t('setup.title')} subtitle={t('setup.subtitle')} />
 
       <div className="mb-4 space-y-2 empty:hidden">
@@ -87,7 +88,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                   current ? 'border-brand-500 bg-brand-500/10' : 'border-line '
                 }`}
               >
-                <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold ${done ? 'bg-brand-700 text-white' : 'bg-raised '}`}>
+                <span className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-semibold ${done ? 'bg-brand-700 text-white' : 'bg-raised '}`}>
                   {done ? (
                     <>
                       <Icon d={GLYPHS.check} className="h-3.5 w-3.5" />
@@ -166,7 +167,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                     <Field label={`${t('goals.monthly')} (€)`}>{amountInput(`${kind}Monthly`, g?.monthly)}</Field>
                   </div>
                   <Field label={`${t('goals.targetDate')} (${t('common.optional')})`}>
-                    <input type="month" name={`${kind}Date`} defaultValue={g?.targetDate ?? ''} className="input" />
+                    <MonthField name={`${kind}Date`} defaultValue={g?.targetDate ?? ''} />
                   </Field>
                 </fieldset>
               );

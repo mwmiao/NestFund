@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { EmptyArt, type EmptyArtName } from '@/components/EmptyArt';
 import type { ReactNode } from 'react';
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
@@ -165,9 +166,11 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 /** Friendly empty state with a single clear next action. Never shows invented numbers. */
-export function EmptyState({ title, hint, action, compact = false }: { title: string; hint?: string; action?: { href: string; label: string }; compact?: boolean }) {
+/** A full-size empty state may carry a drawing; compact ones, inside cards, stay text only. */
+export function EmptyState({ title, hint, action, compact = false, art }: { title: string; hint?: string; action?: { href: string; label: string }; compact?: boolean; art?: EmptyArtName }) {
   return (
     <div className={`flex flex-col items-center px-4 text-center ${compact ? 'py-5' : 'py-8'}`}>
+      {art && !compact && <EmptyArt name={art} className="mb-3 h-20 w-20" />}
       <p className="font-medium">{title}</p>
       {hint && <p className="muted mt-1 max-w-sm text-sm">{hint}</p>}
       {action && (

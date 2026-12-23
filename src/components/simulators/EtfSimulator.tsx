@@ -40,7 +40,7 @@ export function EtfSimulator({ defaults }: { defaults: { monthlyContribution: nu
         <NumberField label={t('sim.annualReturn')} value={v.annualReturn} onChange={set('annualReturn')} suffix="%" />
         <NumberField label={t('sim.horizon')} value={v.years} onChange={set('years')} />
       </div>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {[
           [t('sim.contributed'), last.contributed, ''],
           [t('sim.projectedValue'), last.value, 'text-positive'],

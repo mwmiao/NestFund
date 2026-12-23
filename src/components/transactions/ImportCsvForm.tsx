@@ -14,6 +14,7 @@ export function ImportCsvForm() {
         name="file"
         accept=".csv,text/csv"
         required
+        aria-label={t('tx.import')}
         className="block w-full text-sm file:mr-3 file:rounded-control file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:text-ink"
       />
       <p className="muted text-xs">{t('tx.importHint')}</p>

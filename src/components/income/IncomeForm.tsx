@@ -7,6 +7,7 @@ import { formatMoney, parseDecimal, parseMoney, toInputDecimal } from '@/lib/for
 import { estimateFromDays, paidDayEquivalents } from '@/lib/payday';
 import { SubmitButton } from '@/components/SubmitButton';
 import { AmountInput } from '@/components/AmountInput';
+import { DateField } from '@/components/DateField';
 
 export interface IncomeFormInitial {
   month: string;
@@ -56,13 +57,13 @@ export function IncomeForm({ init, expectedSalaryText, expectedMealText }: { ini
             <span className="label">{t('income.salary')} (€)</span>
             <AmountInput name="salary" value={salary} onChange={(e) => setSalary(e.target.value)} placeholder="0,00" className="input tabular-nums" />
           </label>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-sm">
             <input type="checkbox" name="salaryConfirmed" defaultChecked={init.salaryConfirmed} className="h-4 w-4 accent-brand-500" />
             {t('income.receivedConfirm')}
           </label>
           <label className="block">
             <span className="label">{t('income.paidDate')}</span>
-            <input type="date" name="salaryPaidDate" defaultValue={init.salaryPaidDate} className="input" />
+            <DateField name="salaryPaidDate" defaultValue={init.salaryPaidDate} />
             <span className="muted mt-1 block text-xs">{expectedSalaryText}</span>
           </label>
         </div>
@@ -71,13 +72,13 @@ export function IncomeForm({ init, expectedSalaryText, expectedMealText }: { ini
             <span className="label">{t('income.meal')} (€)</span>
             <AmountInput name="meal" value={meal} onChange={(e) => setMeal(e.target.value)} placeholder="0,00" className="input tabular-nums" />
           </label>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-sm">
             <input type="checkbox" name="mealConfirmed" defaultChecked={init.mealConfirmed} className="h-4 w-4 accent-brand-500" />
             {t('income.receivedConfirm')}
           </label>
           <label className="block">
             <span className="label">{t('income.mealPaidDate')}</span>
-            <input type="date" name="mealPaidDate" defaultValue={init.mealPaidDate} className="input" />
+            <DateField name="mealPaidDate" defaultValue={init.mealPaidDate} />
             <span className="muted mt-1 block text-xs">{expectedMealText}</span>
           </label>
         </div>

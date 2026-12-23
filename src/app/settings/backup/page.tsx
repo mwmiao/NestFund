@@ -8,6 +8,7 @@ import { formatDateTime } from '@/lib/dates';
 import { restoreHref } from '@/lib/db-restore';
 import { SubmitButton } from '@/components/SubmitButton';
 import { GLYPHS, Icon } from '@/components/layout/Icon';
+import { DateField } from '@/components/DateField';
 
 const DATASETS = ['transactions', 'accounts', 'snapshots', 'categories', 'budgets', 'goals', 't212'] as const;
 const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
@@ -35,7 +36,7 @@ export default async function BackupPage({
   );
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <PageHeader
         title={t('backup.title')}
         subtitle={
@@ -124,11 +125,11 @@ export default async function BackupPage({
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span className="label">{t('backup.from')}</span>
-              <input type="date" name="from" className="input" />
+              <DateField name="from" />
             </label>
             <label className="block">
               <span className="label">{t('backup.to')}</span>
-              <input type="date" name="to" className="input" />
+              <DateField name="to" />
             </label>
           </div>
           <p className="muted text-xs">{t('backup.periodHint')}</p>

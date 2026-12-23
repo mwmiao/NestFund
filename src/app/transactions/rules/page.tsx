@@ -57,7 +57,7 @@ export default async function RulesPage({ searchParams }: { searchParams: Promis
           </Field>
           <Field label={t('rules.ifAccount')}>{accountSelect()}</Field>
           <Field label={t('rules.thenCategory')}>{categorySelect()}</Field>
-          <label className="flex items-center gap-2 text-sm sm:col-span-2">
+          <label className="flex min-h-11 items-center gap-2 text-sm sm:col-span-2">
             <input type="checkbox" name="applyAfter" value="1" className="h-4 w-4 accent-emerald-600" />
             {t('rules.applyAfter')}
           </label>
@@ -67,7 +67,7 @@ export default async function RulesPage({ searchParams }: { searchParams: Promis
 
       {rules.length === 0 ? (
         <Card>
-          <EmptyState title={t('rules.empty')} hint={t('rules.emptyHint')} />
+          <EmptyState art="rules" title={t('rules.empty')} hint={t('rules.emptyHint')} />
         </Card>
       ) : (
         <ol className="space-y-3">

@@ -14,9 +14,10 @@ import { etfStatusText, etfSummary } from '@/lib/portfolio';
 import { accountBalances, listSnapshots, materializeRecurring, visibleAccounts } from '@/lib/repo';
 import { T212LiveStatus } from '@/components/portfolio/T212LiveStatus';
 import { getT212Status, listT212History } from '@/lib/t212';
-import { ACCOUNTS } from '@/lib/types';
+import { ACCOUNTS, accountColor } from '@/lib/types';
 import { SubmitButton } from '@/components/SubmitButton';
 import { AmountInput } from '@/components/AmountInput';
+import { DateField } from '@/components/DateField';
 
 const dayMonth = (iso: string) => formatDate(iso).slice(0, 5);
 
@@ -60,7 +61,7 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pr
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="eyebrow flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full" style={{ background: ACCOUNTS.trading212.color }} aria-hidden />
+              <span className="h-2 w-2 rounded-full" style={{ background: accountColor('trading212') }} aria-hidden />
               Trading 212 · {t('accounts.purpose.trading212')}
             </div>
             <div className="figure mt-2 text-[2.25rem] font-semibold leading-tight tracking-tight">{money(etf.value)}</div>
@@ -123,7 +124,7 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pr
             label={t('portfolio.evolution')}
             height={220}
             series={[
-              { key: 'value', name: t('t212.totalValue'), color: ACCOUNTS.trading212.color },
+              { key: 'value', name: t('t212.totalValue'), color: accountColor('trading212') },
               { key: 'invested', name: t('t212.investedCapital'), color: 'rgb(var(--chart-muted))' },
             ]}
           />
@@ -160,7 +161,7 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pr
           {/* A new key per answer, so saving twice in a row scrolls twice. */}
           <ScrollToSection key={answered ? Date.now() : 'idle'} id="savings" force={answered} />
           <div className="mt-4">
-            <LinesChart data={trChart} xKey="label" label={savingsBank} height={160} series={[{ key: 'value', name: t('portfolio.value'), color: ACCOUNTS.traderepublic.color }]} />
+            <LinesChart data={trChart} xKey="label" label={savingsBank} height={160} series={[{ key: 'value', name: t('portfolio.value'), color: accountColor('traderepublic') }]} />
           </div>
         </Card>
 
@@ -194,7 +195,7 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pr
             </select>
           </Field>
           <Field label={t('common.date')}>
-            <input type="date" name="date" defaultValue={todayISO()} className="input" />
+            <DateField name="date" defaultValue={todayISO()} required />
           </Field>
           <Field label={`${t('portfolio.value')} (€)`}>
             <AmountInput name="value" signed required className="input tabular-nums" />

@@ -24,7 +24,7 @@ export default async function BalancesPage({ searchParams }: { searchParams: Pro
   const firstTyped = accounts.find((a) => !isSynced(a));
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-3xl">
       <PageHeader title={t('balances.title')} subtitle={t('balances.hint')} />
 
       <div className="mb-4 empty:hidden">{(error === 'amount' || error === 'none') && <Alert tone="danger">{t(`balances.errors.${error}`)}</Alert>}</div>
@@ -49,8 +49,9 @@ export default async function BalancesPage({ searchParams }: { searchParams: Pro
                       signed
                       autoFocus={a === firstTyped}
                       enterKeyHint="done"
-                      placeholder={toInputDecimal(b.balance)}
-                      aria-label={name}
+                      id={`balance-${a}`}
+                      placeholder={`${toInputDecimal(b.balance)} €`}
+                      aria-label={`${name} (€)`}
                       className="input tabular-nums"
                     />
                   )}

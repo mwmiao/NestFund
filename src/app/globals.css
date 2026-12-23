@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ---------------------------------------------------------------- design tokens
-   Four palettes, each with a light and a dark block. :root and .dark are Azulejo, the default. A new colour must be
+   Five palettes, each with a light and a dark block. :root and .dark are Azulejo, the default. A new colour must be
    added to every palette. No nested braces inside these blocks: the contrast tests parse them. */
 @layer base {
   :root {
@@ -44,6 +44,14 @@
     --on-tile-cash: 255 255 255;
     --tile-other: 76 88 115;
     --on-tile-other: 255 255 255;
+    /* One mark colour per account (dots, chart lines), the tile's hue deepened or lifted to 3:1 on any surface. */
+    --acct-ctt: 178 58 40;
+    --acct-revolut: 29 95 138;
+    --acct-trading212: 150 108 0;
+    --acct-traderepublic: 107 63 160;
+    --acct-meal_card: 184 90 16;
+    --acct-cash: 23 112 92;
+    --acct-other: 76 88 115;
     --chart-1: var(--info); /* resolved per palette, so declared once */
     --chart-2: var(--positive);
     --chart-3: var(--accent);
@@ -75,6 +83,13 @@
     --bar-positive: 79 191 148;
     --bar-caution: 242 194 48;
     --bar-negative: 236 117 99;
+    --acct-ctt: 242 132 112;
+    --acct-revolut: 110 172 222;
+    --acct-trading212: 242 194 48;
+    --acct-traderepublic: 184 152 232;
+    --acct-meal_card: 240 160 92;
+    --acct-cash: 92 200 160;
+    --acct-other: 162 172 198;
     --control-edge: var(--brand-400); /* the dark fill alone is too close to a dark surface */
     color-scheme: dark;
   }
@@ -116,7 +131,8 @@
     --on-tile-cash: var(--ink);
     --tile-other: var(--raised);
     --on-tile-other: var(--ink);
-    --font-sans: 'Courier Prime', ui-monospace, monospace;
+    /* Prose and controls stay in a plain sans; the monospace carries headings and figures, where it reads as a ledger. */
+    --font-sans: 'Inter Variable', system-ui, sans-serif;
     --font-display: 'Courier Prime', ui-monospace, monospace;
     --radius-card: 2px;
     --radius-control: 2px;
@@ -180,7 +196,7 @@
     --on-tile-cash: var(--ink);
     --tile-other: var(--raised);
     --on-tile-other: var(--ink);
-    --font-sans: 'IBM Plex Mono', ui-monospace, monospace;
+    --font-sans: 'Inter Variable', system-ui, sans-serif;
     --font-display: 'IBM Plex Mono', ui-monospace, monospace;
     --radius-card: 0px;
     --radius-control: 0px;
@@ -271,8 +287,93 @@
     --bar-negative: 232 120 110;
   }
 
+  /* Lousa: a slate notebook. Geist sets text and amounts alike: plain, unmistakable digits that line up in columns.
+     One violet accent; each account keeps a soft tint of its own. */
+  :root[data-palette='lousa'] {
+    --canvas: 243 241 237;
+    --surface: 255 254 251;
+    --raised: 234 231 225;
+    --line: 214 209 200;
+    --ink: 24 22 30;
+    --subtle: 88 84 98;
+    --accent: 88 56 200;
+    --positive: 20 108 72;
+    --caution: 138 80 0;
+    --negative: 174 36 52;
+    --info: 52 82 168;
+    --bar-positive: 38 150 104;
+    --bar-caution: 222 160 28;
+    --bar-negative: 210 72 84;
+    --brand-50: 245 243 254;
+    --brand-100: 234 229 252;
+    --brand-300: 196 182 246;
+    --brand-400: 170 150 242;
+    --brand-500: 120 92 222;
+    --brand-600: 92 62 204;
+    --brand-700: 76 46 184;
+    --hero: 24 22 30;
+    --on-hero: 243 241 237;
+    --tile-ctt: 250 226 220;
+    --on-tile-ctt: 24 22 30;
+    --tile-revolut: 222 233 246;
+    --on-tile-revolut: 24 22 30;
+    --tile-trading212: 248 236 196;
+    --on-tile-trading212: 24 22 30;
+    --tile-traderepublic: 234 226 250;
+    --on-tile-traderepublic: 24 22 30;
+    --tile-meal_card: 252 231 210;
+    --on-tile-meal_card: 24 22 30;
+    --tile-cash: 218 239 228;
+    --on-tile-cash: 24 22 30;
+    --tile-other: 234 231 225;
+    --on-tile-other: 24 22 30;
+    --font-sans: 'Geist Variable', system-ui, sans-serif;
+    --font-display: 'Geist Variable', system-ui, sans-serif;
+    --radius-card: 1rem;
+    --radius-control: 0.625rem;
+    --radius-chip: 9999px;
+    --shadow-card: 0 1px 2px rgb(24 22 30 / 0.04), 0 6px 18px -10px rgb(24 22 30 / 0.18);
+    --total-rule: 2px solid rgb(var(--brand-400)); /* sits on the dark hero, where the accent is too dim */
+    --label-transform: none;
+    --label-spacing: 0.01em;
+  }
+  .dark[data-palette='lousa'] {
+    --canvas: 17 16 22;
+    --surface: 25 24 32;
+    --raised: 37 35 46;
+    --line: 58 55 72;
+    --ink: 240 237 231;
+    --subtle: 168 163 180;
+    --accent: 186 166 255;
+    --positive: 112 208 162;
+    --caution: 236 188 92;
+    --negative: 246 138 146;
+    --info: 160 180 250;
+    --bar-positive: 92 192 148;
+    --bar-caution: 236 188 92;
+    --bar-negative: 236 116 126;
+    --hero: 44 34 92;
+    --on-hero: 246 243 255;
+    --tile-ctt: 70 32 30;
+    --on-tile-ctt: 240 237 231;
+    --tile-revolut: 26 46 70;
+    --on-tile-revolut: 240 237 231;
+    --tile-trading212: 66 54 14;
+    --on-tile-trading212: 240 237 231;
+    --tile-traderepublic: 48 36 80;
+    --on-tile-traderepublic: 240 237 231;
+    --tile-meal_card: 72 42 18;
+    --on-tile-meal_card: 240 237 231;
+    --tile-cash: 20 56 44;
+    --on-tile-cash: 240 237 231;
+    --tile-other: 44 42 52;
+    --on-tile-other: 240 237 231;
+  }
+
   html {
     -webkit-tap-highlight-color: transparent;
+    /* Room for the scrollbar on every page, so headings don't shift sideways between short and long pages. */
+    scrollbar-gutter: stable;
   }
   /* Very wide screens (the `uw` breakpoint): everything is sized in rem, so it all grows together. */
   @media (min-width: 2200px) {
@@ -295,6 +396,15 @@
   /* One visible, consistent focus style for keyboard users. */
   :focus-visible {
     @apply outline-none ring-2 ring-brand-500/70 ring-offset-2 ring-offset-canvas;
+  }
+  /* Lousa themes the parts the browser draws: selection, caret and scrollbar. */
+  [data-palette='lousa'] ::selection {
+    background: rgb(var(--brand-300) / 0.55);
+    color: rgb(var(--ink));
+  }
+  [data-palette='lousa'] body {
+    caret-color: rgb(var(--accent));
+    scrollbar-color: rgb(var(--line)) rgb(var(--canvas));
   }
   summary::-webkit-details-marker {
     display: none;
@@ -367,14 +477,14 @@
     @apply btn text-subtle hover:bg-raised hover:text-ink;
   }
   .muted {
-    @apply text-subtle;
+    @apply text-pretty text-subtle;
   }
   .table-row {
     @apply border-b border-line/70 last:border-0;
   }
   /* Section heading inside cards and pages, in the theme's display face. */
   .section-title {
-    @apply font-display text-[1.05rem] font-semibold tracking-tight text-ink;
+    @apply text-balance font-display text-[1.05rem] font-semibold tracking-tight text-ink;
   }
   .eyebrow {
     @apply text-xs font-semibold text-subtle;
@@ -388,10 +498,41 @@
     @apply border-transparent bg-ink text-canvas hover:text-canvas;
   }
   .link {
-    @apply text-sm font-medium text-brand-700 hover:underline dark:text-brand-400;
+    @apply relative text-sm font-medium text-brand-700 hover:underline dark:text-brand-400;
+  }
+  /* On touch screens the tap area grows past the text without moving anything. */
+  @media (pointer: coarse) {
+    .link::after {
+      content: '';
+      position: absolute;
+      inset: -0.875rem -0.5rem; /* 16px text + 2 × 14px = 44px */
+    }
   }
   .skeleton {
     @apply animate-pulse rounded-control bg-raised;
+  }
+  /* Chart placeholder: faint grid lines and a baseline so it reads as "a chart is coming", plus a visible label. */
+  .chart-skeleton {
+    position: relative;
+    background-image:
+      linear-gradient(rgb(var(--subtle) / 0.3), rgb(var(--subtle) / 0.3)),
+      repeating-linear-gradient(to bottom, rgb(var(--subtle) / 0.14) 0 1px, transparent 1px 25%);
+    background-size:
+      100% 1px,
+      100% 100%;
+    background-position:
+      0 calc(100% - 24px),
+      0 0;
+    background-repeat: no-repeat;
+  }
+  .chart-skeleton-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8125rem;
+    color: rgb(var(--subtle));
   }
   /* Figures in the theme's display face, with lining and tabular numerals. */
   .figure {

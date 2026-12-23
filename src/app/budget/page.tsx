@@ -3,7 +3,7 @@ import { IncomeForm } from '@/components/income/IncomeForm';
 import { ConfirmButton } from '@/components/ConfirmButton';
 import { MonthPicker } from '@/components/MonthPicker';
 import Link from 'next/link';
-import { Alert, Card, Dot, Empty, EmptyState, Field, Hint, PageHeader, ProgressBar, budgetTone, toneText } from '@/components/ui';
+import { Alert, Card, Dot, Empty, EmptyState, Field, Hint, PageHeader, ProgressBar, Stat, budgetTone, toneText } from '@/components/ui';
 import { getI18n, pageTitle } from '@/i18n/server';
 import type { TFunction } from '@/i18n/config';
 import { computeMonthSummary } from '@/lib/calc';
@@ -13,11 +13,14 @@ import { currentMonth, formatDate, isActiveInMonth, isMonth, monthLabel } from '
 import { formatMoney, formatPercent, toInputDecimal } from '@/lib/format';
 import { AccountBadge } from '@/components/AccountBadge';
 import { accountName, categoryName } from '@/lib/labels';
-import { ensureMonthBudget, getMonthIncome, getProfile, lastDailyRates, listBudgetItems, listCategories, listTransactions, visibleAccounts } from '@/lib/repo';
+import { hasSpendingPlan, spendingVerdict, type PersonalBudget, type SpendingVerdict } from '@/lib/personal-budget';
+import { PersonalBudgetForm, VerdictMeter } from '@/components/budget/SpendingVerdict';
+import { ensureMonthBudget, getMonthIncome, getPersonalBudget, getProfile, lastDailyRates, listBudgetItems, listCategories, listTransactions, visibleAccounts } from '@/lib/repo';
 import { BUDGET_ITEM_KINDS, type BudgetItem, type Category } from '@/lib/types';
 import { SubmitButton } from '@/components/SubmitButton';
 import { AmountInput } from '@/components/AmountInput';
 import { GLYPHS, Icon } from '@/components/layout/Icon';
+import { MonthField } from '@/components/MonthField';
 
 function ItemForm({ item, categories, t }: { item?: BudgetItem; categories: Category[]; t: TFunction }) {
   return (
@@ -59,10 +62,10 @@ function ItemForm({ item, categories, t }: { item?: BudgetItem; categories: Cate
         </select>
       </Field>
       <Field label={t('budget.startMonth')}>
-        <input type="month" name="startMonth" defaultValue={item?.startMonth ?? ''} className="input" />
+        <MonthField name="startMonth" defaultValue={item?.startMonth ?? ''} />
       </Field>
       <Field label={t('budget.endMonth')}>
-        <input type="month" name="endMonth" defaultValue={item?.endMonth ?? ''} className="input" />
+        <MonthField name="endMonth" defaultValue={item?.endMonth ?? ''} />
       </Field>
       <div className="col-span-2 flex gap-2 sm:col-span-4">
         <SubmitButton savedTick className={item ? 'btn-secondary' : 'btn-primary'}>{item ? t('common.save') : t('common.add')}</SubmitButton>
@@ -72,9 +75,70 @@ function ItemForm({ item, categories, t }: { item?: BudgetItem; categories: Cate
   );
 }
 
+/**
+ * The month's one spending verdict, drawn exactly as on the dashboard, with the personal budget edited right beside it.
+ * Without any limit it shows plain spending, the budget form open, and the plan's other ways to set one.
+ */
+function SpendingVerdictBlock({
+  verdict: v,
+  budget,
+  month,
+  error,
+  className = 'mt-5',
+  t,
+  money,
+}: {
+  verdict: SpendingVerdict;
+  budget: PersonalBudget | null;
+  month: string;
+  /** The last amount sent was zero or unreadable. */
+  error: boolean;
+  className?: string;
+  t: TFunction;
+  money: (n: number) => string;
+}) {
+  const back = `/budget?m=${month}`;
+  if (v.basis === 'none') {
+    return (
+      <div id="personal-budget" className={`${className} scroll-mt-28`}>
+        <div className="flex justify-between text-sm">
+          <span className="muted">{t('budget.spentEveryday')}</span>
+          <span className="font-medium tabular-nums">{money(v.spent)}</span>
+        </div>
+        <div className="mt-3 rounded-control border border-dashed border-line p-3 text-sm">
+          <p className="text-pretty">{t('budget.noSpendingPlan')}</p>
+          <div className="mt-3">
+            <PersonalBudgetForm budget={budget} back={back} error={error} t={t} />
+          </div>
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+            <a href="#items" className="link">
+              {t('budget.addItem')}
+            </a>
+            <Link href="/transactions/categories" className="link">
+              {t('budget.setLimits')}
+            </Link>
+          </p>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className={className}>
+      <VerdictMeter verdict={v} tone="surface" t={t} money={money} />
+      {/* Keyed on the amount so the form closes once a new budget is saved. */}
+      <details id="personal-budget" key={budget?.amount ?? 'none'} open={error || undefined} className="mt-2 scroll-mt-28">
+        <summary className="link inline-flex min-h-9 cursor-pointer select-none items-center">{t(budget ? 'dashboard.personalizeEdit' : 'budget.setPersonalBudget')}</summary>
+        <div className="mt-2">
+          <PersonalBudgetForm budget={budget} back={back} error={error} t={t} />
+        </div>
+      </details>
+    </div>
+  );
+}
+
 export const generateMetadata = pageTitle('budget.title');
-export default async function BudgetPage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
-  const { m } = await searchParams;
+export default async function BudgetPage({ searchParams }: { searchParams: Promise<{ m?: string; budgetError?: string }> }) {
+  const { m, budgetError } = await searchParams;
   const month = isMonth(m) ? m : currentMonth();
   const { t, locale } = await getI18n();
   const money = (v: number) => formatMoney(v, locale);
@@ -103,6 +167,9 @@ export default async function BudgetPage({ searchParams }: { searchParams: Promi
   const planned = budget.items.reduce((sum, i) => sum + i.amount, 0);
   // Same "what's left to spend" as the dashboard: income minus fixed costs, ETF and savings.
   const spendable = Math.max(s.income - s.fixed - s.etf - s.savings, 0);
+  // One verdict for everyday spending, the same one the dashboard shows: the personal budget, else a plan with spending lines.
+  const personalBudget = getPersonalBudget();
+  const verdict = spendingVerdict({ budget: personalBudget, spent: s.variableSpent, planSpendable: spendable, planHasSpending: hasSpendingPlan(budget.items, categories) });
   const planRows = categories
     .filter((c) => c.kind === 'expense' && ((c.monthlyBudget ?? 0) > 0 || spentByCat.has(c.id)))
     .map((c) => ({ c, limit: c.monthlyBudget ?? 0, spent: spentByCat.get(c.id) ?? 0 }))
@@ -129,7 +196,7 @@ export default async function BudgetPage({ searchParams }: { searchParams: Promi
       )}
 
       {/* Jump links: the page is long, so say what is on it and let people go straight there. */}
-      <nav aria-label={t('budget.title')} className="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+      <nav aria-label={t('budget.title')} className="sticky top-14 z-20 -mx-4 mb-4 flex gap-1.5 overflow-x-auto border-b border-line bg-canvas px-4 py-2 sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-10 lg:px-10">
         {(
           [
             ['summary', 'budget.jump.summary'],
@@ -145,36 +212,25 @@ export default async function BudgetPage({ searchParams }: { searchParams: Promi
       </nav>
 
       {/* 1 — the month at a glance */}
-      <section id="summary" className="card mb-4 scroll-mt-20">
+      <section id="summary" className="mb-8 scroll-mt-28">
         {hasIncome ? (
           <>
-            <dl className="grid grid-cols-3 gap-3">
-              <div>
-                <dt className="eyebrow">{s.salaryReceived != null ? t('dashboard.salaryReceived') : t('dashboard.income')}</dt>
-                <dd className="mt-1 text-lg font-semibold tabular-nums sm:text-xl">{money(s.income)}</dd>
-              </div>
-              <div>
-                <dt className="eyebrow">{t('budget.planned')}</dt>
-                <dd className="mt-1 text-lg font-semibold tabular-nums sm:text-xl">{money(planned)}</dd>
-              </div>
-              <div>
-                <dt className="eyebrow">{t('dashboard.availableToAssign')}</dt>
-                <dd className={`mt-1 text-lg font-semibold tabular-nums sm:text-xl ${s.plannedAvailable < 0 ? 'text-negative' : 'text-positive'}`}>{money(s.plannedAvailable)}</dd>
-                <dd className="muted mt-0.5 text-xs">{t('dashboard.availableToAssignHint')}</dd>
-              </div>
+            <dl className="grid grid-cols-1 border-y-2 border-ink sm:grid-cols-3">
+              <Stat boxed={false} label={s.salaryReceived != null ? t('dashboard.salaryReceived') : t('dashboard.income')} value={money(s.income)} />
+              <Stat boxed={false} label={t('budget.planned')} value={money(planned)} />
+              <Stat boxed={false} label={t('dashboard.availableToAssign')} value={money(s.plannedAvailable)} tone={s.plannedAvailable < 0 ? 'negative' : 'positive'} hint={t('dashboard.availableToAssignHint')} />
             </dl>
-            <div className="mt-5">
-              <div className="mb-1.5 flex justify-between text-sm">
-                <span className="muted">{t('budget.spentVsAvailable')}</span>
-                <span className="tabular-nums">
-                  {money(s.variableSpent)} <span className="muted">/ {money(spendable)}</span>
-                </span>
-              </div>
-              <ProgressBar value={spendable > 0 ? s.variableSpent / spendable : 0} tone="auto" label={t('budget.spentVsAvailable')} />
-            </div>
+            <SpendingVerdictBlock verdict={verdict} budget={personalBudget} month={month} error={budgetError === 'amount'} t={t} money={money} />
             <details className="mt-4 border-t border-line pt-3">
               <summary className="link inline-flex cursor-pointer select-none">{t('budget.breakdown')}</summary>
               <dl className="mt-3 grid gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
+                {/* With a personal budget the plan's spending money is background, not a second verdict. */}
+                {verdict.basis === 'personal' && (
+                  <div className="flex justify-between">
+                    <dt className="muted">{t('budget.planSpendable')}</dt>
+                    <dd className="tabular-nums">{money(spendable)}</dd>
+                  </div>
+                )}
                 {breakdown
                   .filter(([, v]) => v > 0)
                   .map(([label, value]) => (
@@ -194,22 +250,27 @@ export default async function BudgetPage({ searchParams }: { searchParams: Promi
             </details>
           </>
         ) : (
-          <EmptyState compact title={t('income.notDefined')} hint={t('income.notDefinedHint')} action={{ href: '#income', label: t('income.define') }} />
+          // A personal budget needs no income, so its verdict (or the form to set one) leads; the missing income follows it.
+          <>
+            <SpendingVerdictBlock verdict={verdict} budget={personalBudget} month={month} error={budgetError === 'amount'} className="" t={t} money={money} />
+            <div className="mt-5">
+              <EmptyState compact title={t('income.notDefined')} hint={t('income.notDefinedHint')} action={{ href: '#income', label: t('income.define') }} />
+            </div>
+          </>
         )}
       </section>
 
       {/* 2 — planned vs spent, per category */}
-      <Card
-        id="by-category"
-        title={t('budget.byCategory')}
-        subtitle={t('budget.byCategoryHint')}
-        className="mb-4"
-        actions={
-          <Link href="/transactions/categories" className="link">
+      <section id="by-category" className="mb-8 scroll-mt-28">
+        <div className="mb-3 flex items-start justify-between gap-3 border-t-2 border-ink pt-2">
+          <div className="min-w-0">
+            <h2 className="section-title">{t('budget.byCategory')}</h2>
+            <p className="muted mt-0.5 text-xs">{t('budget.byCategoryHint')}</p>
+          </div>
+          <Link href="/transactions/categories" className="link shrink-0">
             {t('budget.setLimits')}
           </Link>
-        }
-      >
+        </div>
         {planRows.length === 0 ? (
           <Empty>{t('budget.noCategoryData')}</Empty>
         ) : (
@@ -242,7 +303,7 @@ export default async function BudgetPage({ searchParams }: { searchParams: Promi
             })}
           </ul>
         )}
-      </Card>
+      </section>
 
       {/* 3 — budget lines */}
       <Card id="items" title={t('budget.template')} subtitle={isPast ? t('budget.pastMonthHint') : `${t('budget.templateSub')} ${t('budget.templateHint')}`} className="mb-4">
@@ -305,7 +366,7 @@ export default async function BudgetPage({ searchParams }: { searchParams: Promi
       </Card>
 
       {/* 4 — the month's income, entered by hand every month */}
-      <section className="card mb-4 scroll-mt-4" id="income">
+      <section className="card mb-4 scroll-mt-28" id="income">
         <h2 className="section-title">{t('income.title')}</h2>
         <p className="muted mb-4 mt-1 text-xs">{t('income.formHint')}</p>
         {diff.total != null && (

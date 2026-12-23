@@ -1,10 +1,19 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { useI18n } from '@/i18n/client';
 
 // Recharts is the biggest dependency of the app (~120 kB). Charts load after the page is already usable, in their own chunk,
 // with a placeholder of the same height so the layout does not jump.
-const placeholder = (height: number) => <div className="skeleton w-full" style={{ height }} aria-hidden />;
+function ChartSkeleton({ height }: { height: number }) {
+  const { t } = useI18n();
+  return (
+    <div className="chart-skeleton skeleton w-full" style={{ height }} role="status">
+      <span className="chart-skeleton-label">{t('common.loading')}</span>
+    </div>
+  );
+}
+const placeholder = (height: number) => <ChartSkeleton height={height} />;
 
 type Mod = typeof import('./Charts');
 

@@ -12,7 +12,7 @@ export default async function NewTransactionPage({ searchParams }: { searchParam
   const again = parseAgainParams(sp);
   const { t } = await getI18n();
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-3xl">
       <PageHeader title={t('tx.new')} />
       <Card>
         <TransactionForm

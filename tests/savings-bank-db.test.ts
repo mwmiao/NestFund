@@ -162,12 +162,20 @@ describe('moving the savings to another bank', () => {
 });
 
 describe('savePersonalBudgetAction', () => {
-  it('sets, keeps on an unreadable amount, and hides the budget', async () => {
+  it('sets the budget, and keeps it with an error on an unreadable or zero amount', async () => {
     expect(await redirected(actions.savePersonalBudgetAction(form({ amount: '350,50', back: '/?m=2026-11' })))).toBe('/?m=2026-11&saved=1');
     expect(repo.getPersonalBudget()).toEqual({ amount: 350.5 });
-    expect(await redirected(actions.savePersonalBudgetAction(form({ amount: 'abc', back: '/' })))).toBe('/');
+    expect(await redirected(actions.savePersonalBudgetAction(form({ amount: 'abc', back: '/budget?m=2026-11' })))).toBe('/budget?m=2026-11&budgetError=amount#personal-budget');
+    expect(await redirected(actions.savePersonalBudgetAction(form({ amount: '0', back: '/budget' })))).toBe('/budget?budgetError=amount#personal-budget');
     expect(repo.getPersonalBudget()).toEqual({ amount: 350.5 });
-    expect(await redirected(actions.savePersonalBudgetAction(form({ amount: '350,50', hide: '1', back: 'https://example.com' })))).toBe('/?saved=1');
+  });
+
+  it('removes the budget only through its own action', async () => {
+    repo.savePersonalBudget({ amount: 200 });
+    // The old "hide" field no longer deletes anything from the save form.
+    expect(await redirected(actions.savePersonalBudgetAction(form({ amount: '200', hide: '1', back: '/budget' })))).toBe('/budget?saved=1');
+    expect(repo.getPersonalBudget()).toEqual({ amount: 200 });
+    expect(await redirected(actions.removePersonalBudgetAction(form({ back: 'https://example.com' })))).toBe('/?saved=1');
     expect(repo.getPersonalBudget()).toBeNull();
   });
 });

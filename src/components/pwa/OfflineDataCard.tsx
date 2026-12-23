@@ -58,7 +58,7 @@ export function OfflineDataCard() {
         </button>
       )}
       {ios && !standalone && <p className="rounded-control bg-raised px-3 py-2">{t('pwa.iosHint')}</p>}
-      <p className="muted text-xs">{t('pwa.whatIsStored')}</p>
+      <p className="muted max-w-[56ch] text-pretty text-xs">{t('pwa.whatIsStored')}</p>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className="btn-secondary" onClick={clear}>
           {t('pwa.clear')}

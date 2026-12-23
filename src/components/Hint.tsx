@@ -19,7 +19,7 @@ export function Hint({ text }: { text: string }) {
         popoverTarget={id}
         aria-label={t('common.moreInfo')}
         aria-describedby={id}
-        className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-line text-xs font-semibold leading-none text-subtle hover:text-ink"
+        className="relative inline-flex h-5 w-5 items-center justify-center rounded-full border border-line text-xs font-semibold leading-none text-subtle hover:text-ink after:absolute after:-inset-3 after:content-['']"
       >
         i
       </button>

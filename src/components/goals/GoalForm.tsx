@@ -11,6 +11,7 @@ import { accountName } from '@/lib/labels';
 import { GOAL_KINDS, type AccountId, type Goal } from '@/lib/types';
 import { SubmitButton } from '@/components/SubmitButton';
 import { AmountInput } from '@/components/AmountInput';
+import { MonthField } from '@/components/MonthField';
 
 /**
  * Create/edit a goal. A goal linked to an account takes its progress from that account's
@@ -65,7 +66,7 @@ export function GoalForm({ goal, manualCurrent }: { goal?: Goal; manualCurrent?:
       )}
 
       <Field label={`${t('goals.targetDate')} (${t('common.optional')})`}>
-        <input type="month" name="targetDate" defaultValue={goal?.targetDate ?? ''} className="input" />
+        <MonthField name="targetDate" defaultValue={goal?.targetDate ?? ''} />
       </Field>
       <Field label={t('common.color')}>
         <input type="color" name="color" defaultValue={goal?.color ?? '#3a8a62'} className="h-[2.75rem] w-16 cursor-pointer rounded-control border border-line bg-transparent p-1" />

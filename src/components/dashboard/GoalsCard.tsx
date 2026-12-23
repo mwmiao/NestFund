@@ -15,7 +15,7 @@ export function GoalsCard({ goals, t, locale }: { goals: Goal[]; t: TFunction; l
       actions={
         goals.length > 0 && (
           <Link href="/goals" className="link">
-            {t('dashboard.seeAll')}
+            {t('dashboard.seeAllGoals')}
           </Link>
         )
       }

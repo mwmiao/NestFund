@@ -45,7 +45,7 @@ export default async function BankImportPage({ searchParams }: { searchParams: P
 
   if (!sp.token) {
     return (
-      <div className="mx-auto max-w-3xl">
+      <div className="max-w-3xl">
         {header}
         {error}
         <Card title={t('bank.uploadTitle')} subtitle={t('bank.uploadHint')}>
@@ -116,7 +116,7 @@ export default async function BankImportPage({ searchParams }: { searchParams: P
   );
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       {header}
       {error}
 

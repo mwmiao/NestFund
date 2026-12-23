@@ -19,7 +19,7 @@ export default async function EditTransactionPage({ params, searchParams }: { pa
   const { t } = await getI18n();
   const back = txBackTarget(from, tx.date);
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-3xl">
       <PageHeader
         title={t('tx.editTitle')}
         subtitle={tx.parentId ? t('tx.generated') : undefined}

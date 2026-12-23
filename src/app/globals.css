@@ -44,6 +44,14 @@
     --on-tile-cash: 255 255 255;
     --tile-other: 76 88 115;
     --on-tile-other: 255 255 255;
+    /* One mark colour per account (dots, chart lines), the tile's hue deepened or lifted to 3:1 on any surface. */
+    --acct-ctt: 178 58 40;
+    --acct-revolut: 29 95 138;
+    --acct-trading212: 150 108 0;
+    --acct-traderepublic: 107 63 160;
+    --acct-meal_card: 184 90 16;
+    --acct-cash: 23 112 92;
+    --acct-other: 76 88 115;
     --chart-1: var(--info); /* resolved per palette, so declared once */
     --chart-2: var(--positive);
     --chart-3: var(--accent);
@@ -75,6 +83,13 @@
     --bar-positive: 79 191 148;
     --bar-caution: 242 194 48;
     --bar-negative: 236 117 99;
+    --acct-ctt: 242 132 112;
+    --acct-revolut: 110 172 222;
+    --acct-trading212: 242 194 48;
+    --acct-traderepublic: 184 152 232;
+    --acct-meal_card: 240 160 92;
+    --acct-cash: 92 200 160;
+    --acct-other: 162 172 198;
     --control-edge: var(--brand-400); /* the dark fill alone is too close to a dark surface */
     color-scheme: dark;
   }
@@ -116,7 +131,8 @@
     --on-tile-cash: var(--ink);
     --tile-other: var(--raised);
     --on-tile-other: var(--ink);
-    --font-sans: 'Courier Prime', ui-monospace, monospace;
+    /* Prose and controls stay in a plain sans; the monospace carries headings and figures, where it reads as a ledger. */
+    --font-sans: 'Inter Variable', system-ui, sans-serif;
     --font-display: 'Courier Prime', ui-monospace, monospace;
     --radius-card: 2px;
     --radius-control: 2px;
@@ -180,7 +196,7 @@
     --on-tile-cash: var(--ink);
     --tile-other: var(--raised);
     --on-tile-other: var(--ink);
-    --font-sans: 'IBM Plex Mono', ui-monospace, monospace;
+    --font-sans: 'Inter Variable', system-ui, sans-serif;
     --font-display: 'IBM Plex Mono', ui-monospace, monospace;
     --radius-card: 0px;
     --radius-control: 0px;
@@ -273,6 +289,8 @@
 
   html {
     -webkit-tap-highlight-color: transparent;
+    /* Room for the scrollbar on every page, so headings don't shift sideways between short and long pages. */
+    scrollbar-gutter: stable;
   }
   /* Very wide screens (the `uw` breakpoint): everything is sized in rem, so it all grows together. */
   @media (min-width: 2200px) {
@@ -367,14 +385,14 @@
     @apply btn text-subtle hover:bg-raised hover:text-ink;
   }
   .muted {
-    @apply text-subtle;
+    @apply text-pretty text-subtle;
   }
   .table-row {
     @apply border-b border-line/70 last:border-0;
   }
   /* Section heading inside cards and pages, in the theme's display face. */
   .section-title {
-    @apply font-display text-[1.05rem] font-semibold tracking-tight text-ink;
+    @apply text-balance font-display text-[1.05rem] font-semibold tracking-tight text-ink;
   }
   .eyebrow {
     @apply text-xs font-semibold text-subtle;
@@ -388,10 +406,41 @@
     @apply border-transparent bg-ink text-canvas hover:text-canvas;
   }
   .link {
-    @apply text-sm font-medium text-brand-700 hover:underline dark:text-brand-400;
+    @apply relative text-sm font-medium text-brand-700 hover:underline dark:text-brand-400;
+  }
+  /* On touch screens the tap area grows past the text without moving anything. */
+  @media (pointer: coarse) {
+    .link::after {
+      content: '';
+      position: absolute;
+      inset: -0.875rem -0.5rem; /* 16px text + 2 × 14px = 44px */
+    }
   }
   .skeleton {
     @apply animate-pulse rounded-control bg-raised;
+  }
+  /* Chart placeholder: faint grid lines and a baseline so it reads as "a chart is coming", plus a visible label. */
+  .chart-skeleton {
+    position: relative;
+    background-image:
+      linear-gradient(rgb(var(--subtle) / 0.3), rgb(var(--subtle) / 0.3)),
+      repeating-linear-gradient(to bottom, rgb(var(--subtle) / 0.14) 0 1px, transparent 1px 25%);
+    background-size:
+      100% 1px,
+      100% 100%;
+    background-position:
+      0 calc(100% - 24px),
+      0 0;
+    background-repeat: no-repeat;
+  }
+  .chart-skeleton-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8125rem;
+    color: rgb(var(--subtle));
   }
   /* Figures in the theme's display face, with lining and tabular numerals. */
   .figure {

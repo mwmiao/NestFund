@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { setPaletteAction, setThemeAction } from '@/app/actions';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { useI18n } from '@/i18n/client';
@@ -23,6 +23,9 @@ export function Appearance({ palette, theme }: { palette: Palette; theme: 'dark'
   const { t } = useI18n();
   const router = useRouter();
   const [pending, start] = useTransition();
+  // With no saved theme the device's own setting applies, which only the browser knows.
+  const [mode, setMode] = useState(theme);
+  useEffect(() => setMode(document.documentElement.classList.contains('dark') ? 'dark' : 'light'), [theme]);
 
   const choosePalette = (next: Palette) =>
     start(async () => {
@@ -33,6 +36,7 @@ export function Appearance({ palette, theme }: { palette: Palette; theme: 'dark'
   const chooseTheme = (next: 'dark' | 'light') =>
     start(async () => {
       document.documentElement.classList.toggle('dark', next === 'dark');
+      setMode(next);
       await setThemeAction(next);
       router.refresh();
     });
@@ -62,7 +66,7 @@ export function Appearance({ palette, theme }: { palette: Palette; theme: 'dark'
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2" role="radiogroup" aria-label={t('common.theme')}>
           {MODES.map((m) => (
-            <button key={m} type="button" role="radio" aria-checked={m === theme} disabled={pending} className={`px-4 ${option(m === theme)}`} onClick={() => chooseTheme(m)}>
+            <button key={m} type="button" role="radio" aria-checked={m === mode} disabled={pending} className={`px-4 ${option(m === mode)}`} onClick={() => chooseTheme(m)}>
               {t(`common.${m}`)}
             </button>
           ))}

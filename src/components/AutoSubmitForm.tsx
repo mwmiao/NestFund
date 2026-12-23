@@ -10,10 +10,11 @@ export function AutoSubmitForm({ children, onChange, ...rest }: FormHTMLAttribut
   return (
     <form
       {...rest}
+      data-autosubmit
       onChange={(e) => {
         onChange?.(e);
         const el = e.target as unknown as HTMLInputElement | HTMLSelectElement;
-        const auto = el.tagName === 'SELECT' || (el.tagName === 'INPUT' && ['month', 'date'].includes((el as HTMLInputElement).type));
+        const auto = !el.hasAttribute('data-field-part') && (el.tagName === 'SELECT' || (el.tagName === 'INPUT' && ['month', 'date'].includes((el as HTMLInputElement).type)));
         if (auto && el.form?.checkValidity()) el.form.requestSubmit();
       }}
     >

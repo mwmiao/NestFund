@@ -12,7 +12,7 @@ export default async function NotificationSettingsPage() {
   const prefs = getNotificationPrefs();
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <PageHeader
         title={t('notifications.settingsTitle')}
         subtitle={

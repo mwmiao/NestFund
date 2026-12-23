@@ -9,8 +9,9 @@ import { formatMoney } from '@/lib/format';
 import { accountName, categoryName } from '@/lib/labels';
 import { listCategories, listTransactionsPage, materializeRecurring, transactionTotals, visibleAccounts } from '@/lib/repo';
 import { parseTxFilters } from '@/lib/tx-filters';
-import { ACCOUNTS, PAYMENT_METHODS, TX_TYPES, type AccountId } from '@/lib/types';
+import { ACCOUNTS, PAYMENT_METHODS, TX_TYPES, type AccountId, accountColor } from '@/lib/types';
 import { GLYPHS, Icon } from '@/components/layout/Icon';
+import { MonthField } from '@/components/MonthField';
 
 const FILTER_ACCOUNTS: AccountId[] = ['ctt', 'revolut', 'meal_card', 'trading212', 'traderepublic', 'cash'];
 
@@ -96,7 +97,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         {filters.q && <input type="hidden" name="q" value={filters.q} />}
         <div className="grid grid-cols-[1fr_auto] gap-2">
           <input form="tx-search" type="search" name="q" defaultValue={filters.q ?? ''} placeholder={t('tx.search')} aria-label={t('tx.search')} className="input" />
-          <input type="month" name="month" defaultValue={filters.month ?? ''} className="input w-auto" aria-label={t('common.month')} />
+          <MonthField name="month" defaultValue={filters.month ?? ''} className="input w-auto" aria-label={t('common.month')} />
         </div>
 
         {/* Account chips: one tap to see a single account; the meal card is clearly separate. */}
@@ -106,7 +107,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
           </Link>
           {FILTER_ACCOUNTS.filter((a) => shownAccounts.includes(a)).map((a) => (
             <Link key={a} href={query({ account: a })} className={`chip shrink-0 ${filters.account === a ? 'chip-active' : ''}`} aria-current={filters.account === a ? 'true' : undefined}>
-              <span className="h-2 w-2 rounded-full" style={{ background: ACCOUNTS[a].color }} aria-hidden />
+              <span className="h-2 w-2 rounded-full" style={{ background: accountColor(a) }} aria-hidden />
               {accountName(a, t)}
             </Link>
           ))}

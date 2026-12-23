@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { accountColor } from '@/lib/types';
 import { BarsChart, LinesChart } from '@/components/charts/LazyCharts';
 import { IncomeHistory } from '@/components/income/IncomeHistory';
 import { Card, Empty, Stat } from '@/components/ui';
@@ -112,7 +113,7 @@ export async function HistoryView() {
               xKey="label"
               label={t('history.etfEvolution')}
               series={[
-                { key: 'value', name: t('portfolio.value'), color: 'rgb(var(--chart-1))' },
+                { key: 'value', name: t('portfolio.value'), color: accountColor('trading212') },
                 { key: 'invested', name: t('portfolio.invested'), color: 'rgb(var(--chart-muted))' },
               ]}
             />
@@ -121,7 +122,7 @@ export async function HistoryView() {
           )}
         </Card>
         <Card title={t('history.houseEvolution')}>
-          {cashChart.length >= 2 ? <LinesChart data={cashChart} xKey="label" label={t('history.houseEvolution')} series={[{ key: 'value', name: accountName('traderepublic', t), color: 'rgb(var(--chart-3))' }]} /> : emptyBalances}
+          {cashChart.length >= 2 ? <LinesChart data={cashChart} xKey="label" label={t('history.houseEvolution')} series={[{ key: 'value', name: accountName('traderepublic', t), color: accountColor('traderepublic') }]} /> : emptyBalances}
         </Card>
         <Card title={t('history.spendingByCategory')} className="lg:col-span-2">
           {byMonth.size >= 1 ? <BarsChart data={[...byMonth.values()]} xKey="label" label={t('history.spendingByCategory')} stacked series={spendSeries} height={300} /> : emptyMonths}

@@ -51,23 +51,25 @@ export default async function NotificationsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <PageHeader
         title={t('notifications.title')}
         actions={
-          <Link href="/settings/notifications" className="btn-secondary">
-            {t('notifications.configure')}
-          </Link>
+          anyEnabled ? (
+            <Link href="/settings/notifications" className="btn-secondary">
+              {t('notifications.configure')}
+            </Link>
+          ) : undefined
         }
       />
 
       {!anyEnabled ? (
         <Card>
-          <EmptyState title={t('notifications.offTitle')} hint={t('notifications.offHint')} action={{ href: '/settings/notifications', label: t('notifications.configure') }} />
+          <EmptyState art="notifications" title={t('notifications.offTitle')} hint={t('notifications.offHint')} action={{ href: '/settings/notifications', label: t('notifications.configure') }} />
         </Card>
       ) : list.length === 0 ? (
         <Card>
-          <EmptyState title={t('notifications.noneTitle')} hint={t('notifications.noneHint')} />
+          <EmptyState art="notifications" title={t('notifications.noneTitle')} hint={t('notifications.noneHint')} />
         </Card>
       ) : (
         <>
